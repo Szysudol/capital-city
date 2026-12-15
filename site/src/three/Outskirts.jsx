@@ -13,9 +13,9 @@ import { SCENE } from '../theme'
 const tankGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.13, 10).translate(0, 0.065, 0)
 const tankRoof = new THREE.ConeGeometry(0.085, 0.07, 10).translate(0, 0.035, 0)
 
-export default function Outskirts({ low, center }) {
+export default function Outskirts({ low, centers }) {
   const parts = useMemo(() => {
-    const { blocks, buildings } = farLayout(low, center)
+    const { blocks, buildings } = farLayout(low, centers)
     const pads = blocks.map((b) => ({ p: [b.x, -0.005, b.z], s: [3.6, 0.025, 3.6] }))
     const parks = blocks.filter((b) => b.park)
     const grass = parks.map((b) => ({ p: [b.x, 0.01, b.z], s: [3.3, 0.02, 3.3] }))
@@ -32,7 +32,7 @@ export default function Outskirts({ low, center }) {
     const tanks = buildings.filter((b) => b.roof === 'tank').map((b) => ({ p: [b.x + b.w * 0.2, b.h + 0.02, b.z + b.d * 0.15] }))
     const tankTops = tanks.map((t) => ({ p: [t.p[0], t.p[1] + 0.13, t.p[2]] }))
     return { pads, grass, paths, walls, caps, units, tanks, tankTops }
-  }, [low, center])
+  }, [low, centers])
 
   const facade = useMemo(() => { const t = backgroundFacade(); t.repeat.set(1, 2); return t }, [])
 

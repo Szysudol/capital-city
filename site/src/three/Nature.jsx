@@ -175,9 +175,9 @@ function localSpots(low) {
 }
 
 /** Trees out in the wider city near a district: parks, courtyards, streets, and palms along the boardwalk. */
-function islandSpots(low, center) {
-  const near = (t, r) => Math.hypot(t.x - center[0], t.z - center[1]) < r
-  const list = farLayout(low, center).trees.filter((t) => near(t, t.street ? 38 : 52))
+function islandSpots(low, centers) {
+  const near = (t, r) => centers.some(([x, z]) => Math.hypot(t.x - x, t.z - z) < r)
+  const list = farLayout(low, centers).trees.filter((t) => near(t, t.street ? 38 : 52))
   for (const [x, z] of spotsAlong(coastLine(SAND + BOARDWALK + 0.22, 110), low ? 2.2 : 1.4, 0.5)) {
     if (near({ x, z }, 50)) list.push({ x, z, kind: 'palm', s: 1.05 })
   }
@@ -251,8 +251,8 @@ export function DistrictGreen({ low, reduce, active }) {
   )
 }
 
-/** The trees of the wider city around the district you are in. */
-export function IslandTrees({ low, center }) {
-  const spots = useMemo(() => islandSpots(low, center), [low, center])
+/** The trees of the wider city around the district you are in (and the one you are leaving, during a flight). */
+export function IslandTrees({ low, centers }) {
+  const spots = useMemo(() => islandSpots(low, centers), [low, centers])
   return <Trees spots={spots} seed={2} />
 }

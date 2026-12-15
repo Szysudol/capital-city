@@ -6,6 +6,8 @@ export default function TopBar() {
   const index = useStore((s) => s.index)
   const ticker = useStore((s) => s.ticker)
   const setTicker = useStore((s) => s.setTicker)
+  // start downloading a company's numbers as soon as a finger or pointer lands on its button, so the switch doesn't wait
+  const preload = (t) => () => useStore.getState().loadCompany(t, true)
   const here = index ? districtFor(index, ticker) : DISTRICTS[0]
   const inDistrict = (d) => index?.companies.filter((c) => c.category === d.category) ?? []
 
@@ -25,6 +27,8 @@ export default function TopBar() {
               className={`district ${d.id === here.id ? 'is-on' : ''}`}
               disabled={!list.length}
               onClick={() => d.id !== here.id && setTicker(list[0].ticker)}
+              onPointerEnter={list.length ? preload(list[0].ticker) : undefined}
+              onPointerDown={list.length ? preload(list[0].ticker) : undefined}
               aria-pressed={d.id === here.id}
               title={list.length ? `Fly to ${d.name}` : 'Companies coming soon'}
             >
@@ -41,6 +45,8 @@ export default function TopBar() {
             className={`tile ${c.ticker === ticker ? 'is-on' : ''}`}
             style={{ '--brand': c.style.accent, '--n': n }}
             onClick={() => setTicker(c.ticker)}
+            onPointerEnter={preload(c.ticker)}
+            onPointerDown={preload(c.ticker)}
             aria-pressed={c.ticker === ticker}
           >
             <span className="tile-mark" aria-hidden="true">

@@ -9,6 +9,8 @@ import { districtOf } from './theme'
 const base = import.meta.env.BASE_URL
 const getJSON = (path) => fetch(`${base}data/${path}`).then((r) => r.json())
 
+const loading = {} // ticker -> its download in progress
+
 export const useStore = create((set, get) => ({
   index: null,          // data/index.json: companies, periods, metric labels
   companies: {},        // ticker -> company file
@@ -68,12 +70,13 @@ export const useStore = create((set, get) => ({
     set({ index })
     return index
   },
-  loadCompany: async (ticker) => {
+  /** Download a company's numbers (once; asking again while it downloads reuses the same download). */
+  loadCompany: async (ticker, only) => {
     if (!get().companies[ticker]) {
-      const data = await getJSON(`companies/${ticker}.json`)
-      set((s) => ({ companies: { ...s.companies, [ticker]: data } }))
+      loading[ticker] ??= getJSON(`companies/${ticker}.json`).then((data) => set((s) => ({ companies: { ...s.companies, [ticker]: data } })))
+      await loading[ticker]
     }
-    if (get().selected) get().loadInsights()
+    if (!only && get().selected) get().loadInsights()
   },
   /** Explanations are only downloaded once someone opens a building's details. */
   loadInsights: async () => {

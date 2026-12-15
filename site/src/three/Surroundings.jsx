@@ -29,7 +29,25 @@ import { roadTexture } from './textures'
 import { HILL, lot, LOT, SIGN_D, SIGN_RIM, SIGN_W, SIGN_X } from './layout'
 import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
 
-export default function Surroundings({ low, reduce, portrait, district }) {
+/**
+ * districts: the ones to draw, the one you are in first. While the camera
+ * flies to another district, the one you are leaving stays drawn until it is
+ * lost in the haze, so nothing vanishes in front of you.
+ */
+export default function Surroundings({ low, reduce, portrait, districts }) {
+  const centers = useMemo(() => districts.map((d) => d.center), [districts])
+  return (
+    <group>
+      {districts.map((d, i) => <DistrictCore key={d.id} district={d} active={i === 0} low={low} reduce={reduce} portrait={portrait} />)}
+      <IslandTrees low={low} centers={centers} />
+      <Outskirts low={low} centers={centers} />
+      <Coast low={low} reduce={reduce} />
+    </group>
+  )
+}
+
+/** One district: its hill, roads, rows and plaques, landmarks, their grounds, and its traffic. */
+function DistrictCore({ district, active, low, reduce, portrait }) {
   const center = district.center
   return (
     <group>
@@ -38,16 +56,14 @@ export default function Surroundings({ low, reduce, portrait, district }) {
         <Hill />
         <Roads />
         <Lamps />
-        <DistrictGreen low={low} reduce={reduce} active />
+        <DistrictGreen low={low} reduce={reduce} active={active} />
         <group position-y={HILL}>
           <RowPaving />
+          <Lots />
           <RowSigns portrait={portrait} />
         </group>
       </group>
-      <IslandTrees low={low} center={center} />
-      <Outskirts low={low} center={center} />
       {district.id === 'downtown' && <Transit reduce={reduce} />}
-      <Coast low={low} reduce={reduce} />
       <Landmarks reduce={reduce} district={district.id} />
       <Grounds district={district.id} low={low} reduce={reduce} />
       {!reduce && <Vehicles low={low} center={center} />}
@@ -281,6 +297,18 @@ function RowPaving() {
       </mesh>
     )
   })
+}
+/** The block in the row's colour that each tower stands on (part of the district, so it stays put while towers come and go). */
+function Lots() {
+  const items = useMemo(() => STREETS.flatMap((street, i) => street.metrics.map((m) => {
+    const [x, z] = lot(m)
+    return { p: [x, 0, z], s: [LOT, 0.05, LOT], color: ROW_TINTS[i] }
+  })), [])
+  return (
+    <Many geometry={box} items={items} receiveShadow>
+      <meshStandardMaterial roughness={0.6} />
+    </Many>
+  )
 }
 const ROW_PAVING = ROW_TINTS.map((c) => '#' + new THREE.Color(c).lerp(new THREE.Color('#d9d3c7'), 0.35).getHexString())
 

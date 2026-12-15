@@ -130,6 +130,17 @@ svg { fill: currentColor; }
   animation: rise 0.8s 0.2s var(--smooth) both;
 }
 .readout > * { pointer-events: auto; }
+.readout-head { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+/* the company you are looking at: its name on its own colour */
+.now {
+  margin: 0; padding: 7px 16px 6px; border-radius: 14px;
+  background: var(--brand); color: var(--on-brand);
+  font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 10px 24px color-mix(in srgb, var(--brand) 35%, transparent);
+  animation: now-in 0.6s var(--spring) both;
+}
+@keyframes now-in { from { transform: translateX(14px) scale(0.92); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .period { font-family: var(--display); font-weight: 700; font-size: 58px; line-height: 0.95; letter-spacing: -0.01em; display: inline-flex; overflow: hidden; padding: 0 2px 4px; font-variant-numeric: tabular-nums; }
 .digit { display: inline-block; animation: roll 0.55s var(--spring) both; }
 .period-sub { margin: 2px 0 10px; font-size: 12px; color: var(--muted); }
@@ -371,6 +382,8 @@ svg { fill: currentColor; }
 
   .readout { top: 10px; right: 12px; }
   .period { font-size: 40px; }
+  .readout-head { flex-direction: column; align-items: flex-end; gap: 3px; }
+  .readout-head .now { order: 2; font-size: 16px; padding: 4px 10px 3px; border-radius: 9px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
   .period-sub { display: none; }
   .headline-stats dt { font-size: 10.5px; }
   .headline-stats dd { font-size: 13px; min-width: 0; }
@@ -466,6 +479,8 @@ svg { fill: currentColor; }
 
   .readout { top: 6px; }
   .period { font-size: 28px; padding-bottom: 2px; }
+  .readout-head { flex-direction: row; align-items: center; gap: 8px; }
+  .readout-head .now { order: 0; font-size: 14px; }
 
   /* the headline beside the Dollars / Per $100 switch, then the time machine on one line */
   .dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 10px; bottom: calc(var(--sheet-peek) + 4px + env(safe-area-inset-bottom)); }

@@ -1,17 +1,19 @@
 // One tower in the city. Its height is the dollar value of one item. Every
 // company gets the same modern skyscraper (stone lobby, glass curtain wall,
 // corner fins, a set-back upper tier, a lit crown and a rooftop plant room);
-// only the colours change. It springs to new heights and rises in a wave when
-// the company changes. A flag on its roof says what it is (see Flag.jsx).
+// only the colours change. It springs to new heights as time moves. When the
+// company changes, the towers first sink in their old colours, change while
+// they are down (once the new company's numbers have arrived), then rise again
+// in a wave. A flag on its roof says what it is (see Flag.jsx).
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { easing } from 'maath'
 import * as THREE from 'three'
 import { curtainWall, FLOORS_PER_TILE, lobbyTexture } from './textures'
-import { ROW_TINTS, SCENE, STREETS } from '../theme'
+import { SCENE } from '../theme'
 import { useStore } from '../store'
-import { HILL, live, LOT, lot, origin } from './layout'
+import { HILL, live, lot, origin } from './layout'
 import Flag from './Flag'
 
 // ---------- Shared shapes (built once). All have their base at y = 0. ----------
@@ -30,7 +32,7 @@ function spring(s, key, target, dt, stiffness = 140, damping = 17) {
   s[key] += nv * dt
 }
 
-export default function Building({ metric, value, height, style, reduce, order, ticker, facing, flagSize = 1 }) {
+export default function Building({ metric, value: newValue, height, style: newStyle, ready, reduce, order, ticker, facing, flagSize = 1 }) {
   const flag = useRef()
   const root = useRef(), podium = useRef(), lower = useRef(), upper = useRef(), fins = useRef(), ledge = useRef()
   const crown = useRef(), roof = useRef()
@@ -38,19 +40,27 @@ export default function Building({ metric, value, height, style, reduce, order, 
   const selected = useStore((s) => s.selected === metric)
   const anySelected = useStore((s) => s.selected !== null)
   const { hover, select } = useStore.getState()
-  const missing = value == null
   const [homeX, homeZ] = lot(metric)
+
+  // Which company the tower is dressed as. After a switch it keeps the old one
+  // until it has sunk out of sight and the new company's numbers are here.
+  const [worn, setWorn] = useState({ ticker: null, style: newStyle, value: null })
+  const current = worn.ticker === ticker
+  const style = current ? newStyle : worn.style
+  const value = current ? newValue : worn.value
+  const missing = value == null
   const target = missing ? 0 : Math.max(height, 0.06)
+  const next = useRef()
+  next.current = { ticker, style: newStyle, value: newValue, ready }
 
   // Animation state lives here (not in React state) so it can change every frame cheaply.
-  const anim = useMemo(() => ({ h: 0, lift: 0, startAt: 0 }), [])
+  const anim = useMemo(() => ({ h: 0, lift: 0, flag: 0, startAt: Infinity, switchedAt: 0, landing: 0 }), [])
 
-  // Rise in a wave whenever the company changes (and on first load).
-  // rise in a wave when the company changes (after landing, if flying to another district)
+  // When the company changes, note when (and whether the camera is flying to another district first).
   useEffect(() => {
-    const landing = useStore.getState().traveling ? 1.9 : 0
-    anim.startAt = performance.now() / 1000 + (reduce ? 0 : landing + 0.25 + order * 0.07)
-  }, [ticker, anim, order, reduce])
+    anim.switchedAt = performance.now() / 1000
+    anim.landing = useStore.getState().traveling ? 1.9 : 0.25
+  }, [ticker, anim])
   // A little bounce when tapped.
   useEffect(() => { if (selected && !reduce) anim.v_h = (anim.v_h ?? 0) + 2.5 }, [selected, anim, reduce])
 
@@ -68,10 +78,9 @@ export default function Building({ metric, value, height, style, reduce, order, 
       frame: new THREE.MeshStandardMaterial({ color: style.frame, roughness: 0.4, metalness: 0.55 }),
       accent: new THREE.MeshStandardMaterial({ color: style.accent, emissive: style.accent, emissiveIntensity: 0.6, roughness: 0.3 }),
       plant: new THREE.MeshStandardMaterial({ color: '#b9b4aa', roughness: 0.9 }),
-      // the foundation is in the row's colour: blue for revenue, green for cash
-      lot: new THREE.MeshStandardMaterial({ color: ROW_TINTS[STREETS.findIndex((r) => r.metrics.includes(metric))] ?? SCENE.lot, roughness: 0.6 }),
     }
-  }, [style, metric])
+  }, [style])
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats])
   useEffect(() => {
     const c = value < 0 ? SCENE.loss : style.accent
     mats.accent.color.set(c)
@@ -82,7 +91,17 @@ export default function Building({ metric, value, height, style, reduce, order, 
   useFrame((_, rawDt) => {
     if (!root.current) return
     const dt = Math.min(rawDt, 1 / 30)
-    const waiting = performance.now() / 1000 < anim.startAt
+    const now = performance.now() / 1000
+
+    // 0. Changing company: once sunk (and the numbers are here), put on the new
+    //    company and rise in a wave, after the camera lands if it is flying
+    const n = next.current
+    if (!current && n.ready && anim.h <= 0.02 && anim.putOn !== n.ticker) {
+      anim.putOn = n.ticker // (React shows the change on its next render; don't repeat it meanwhile)
+      setWorn({ ticker: n.ticker, style: n.style, value: n.value })
+      anim.startAt = reduce ? 0 : Math.max(now + 0.05, anim.switchedAt + anim.landing) + order * 0.07
+    }
+    const waiting = (!current && anim.putOn !== n.ticker) || now < anim.startAt
 
     // 1. Height (springy), and a little lift when hovered or tapped
     const goal = waiting ? 0 : target
@@ -132,8 +151,15 @@ export default function Building({ metric, value, height, style, reduce, order, 
     mats.upper.roughnessMap.repeat.copy(mats.upper.map.repeat)
     mats.upper.roughnessMap.offset.copy(mats.upper.map.offset)
 
-    // 3. The flag stands on the roof (or on the ground, if there is no tower)
-    if (flag.current) { flag.current.position.y = missing ? 0 : top + (H > 0.35 ? 0.03 : 0); flag.current.scale.setScalar((missing ? 0.65 : 1) * flagSize) }
+    // 3. The flag stands on the roof (or on the ground, if there is no tower);
+    //    it folds away while the towers change company and unfolds as they rise
+    if (reduce) anim.flag = waiting ? 0 : 1
+    else easing.damp(anim, 'flag', waiting ? 0 : 1, waiting ? 0.06 : 0.18, dt)
+    if (flag.current) {
+      flag.current.visible = anim.flag > 0.01
+      flag.current.position.y = missing ? 0 : top + (H > 0.35 ? 0.03 : 0)
+      flag.current.scale.setScalar((missing ? 0.65 : 1) * flagSize * anim.flag)
+    }
     live[metric].top = HILL + 0.05 + anim.lift + top
 
     // 4. Fade the others when one tower is selected
@@ -153,8 +179,7 @@ export default function Building({ metric, value, height, style, reduce, order, 
 
   return (
     <group>
-      {/* the stone plaza the tower stands on */}
-      <mesh geometry={box} material={mats.lot} position={[homeX, 0, homeZ]} scale={[LOT, 0.05, LOT]} receiveShadow />
+      {/* (the coloured block it stands on belongs to the district: Lots in Surroundings.jsx) */}
       {missing && (
         <lineSegments geometry={outline} position={[homeX, 0.07, homeZ]}>
           <lineBasicMaterial color="#9a9890" />

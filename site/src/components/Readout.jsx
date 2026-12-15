@@ -1,13 +1,14 @@
-// Top right: the period in big type (each digit rolls when it changes, like
-// an odometer), which part of the company's own fiscal year it is, and three
-// headline numbers that count up and down as time moves.
+// Top right: the company you are looking at, in its own colour, beside the
+// period in big type (each digit rolls when it changes, like an odometer);
+// which part of the company's own fiscal year it is; and three headline
+// numbers that count up and down as time moves.
 
 import { monthYear } from '../lib/format'
 import Rolling from '../lib/Rolling'
 import { periodLabel, useCompanyYear, useStore } from '../store'
 
 export default function Readout() {
-  const { company, year } = useCompanyYear()
+  const { company, year, meta } = useCompanyYear()
   const period = useStore((s) => s.period)
   const panelOpen = useStore((s) => s.panelOpen)
   const setPanelOpen = useStore((s) => s.setPanelOpen)
@@ -17,10 +18,18 @@ export default function Readout() {
 
   return (
     <div className="readout">
-      <div className="period" aria-label={label}>
-        {[...label].map((ch, i) => (
-          <span key={`${i}-${ch}`} className="digit" aria-hidden="true">{ch === ' ' ? ' ' : ch}</span>
-        ))}
+      <div className="readout-head">
+        {meta && (
+          // a new badge (and its pop-in) each time the company changes
+          <p key={meta.ticker} className="now" style={{ '--brand': meta.color, '--on-brand': inkOn(meta.color) }} aria-live="polite">
+            <span className="sr-only">Showing </span>{meta.name}
+          </p>
+        )}
+        <div className="period" aria-label={label}>
+          {[...label].map((ch, i) => (
+            <span key={`${i}-${ch}`} className="digit" aria-hidden="true">{ch === ' ' ? ' ' : ch}</span>
+          ))}
+        </div>
       </div>
       <p className="period-sub">
         {year ? <>{company.name}’s {year.fiscalLabel} · {monthYear(year.start)} – {monthYear(year.end)}</> : <>No report yet</>}
@@ -36,4 +45,10 @@ export default function Readout() {
       </button>
     </div>
   )
+}
+
+/** Black or white writing, whichever reads better on this colour. */
+function inkOn(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#141414' : '#ffffff'
 }

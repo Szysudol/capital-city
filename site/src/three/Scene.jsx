@@ -96,17 +96,19 @@ export default function Scene() {
 }
 
 function City({ reduce, low }) {
-  const { year, max, meta, per100 } = useCompanyYear()
+  const { company, year, max, meta, per100 } = useCompanyYear()
   const ticker = useStore((s) => s.ticker)
+  const traveling = useStore((s) => s.traveling)
   const scale = max ? MAX_HEIGHT / max : 0
   // On tall screens (phones), turn the city so the streets run away from the
   // viewer: it then fills the screen's height instead of being squeezed sideways.
   const portrait = useThree((s) => s.size.width < s.size.height)
-  if (!meta) return null
   // the district this company belongs to: its towers stand at that district's centre
-  const district = districtOf(meta.category)
-  origin.x = district.center[0]
-  origin.z = district.center[1]
+  const district = meta ? districtOf(meta.category) : null
+  const { drawn, towersAt } = useDistricts(district, traveling, reduce)
+  if (!meta || !towersAt) return null
+  origin.x = towersAt.center[0]
+  origin.z = towersAt.center[1]
 
   // the flags face the way the camera starts out (the city is turned on tall screens)
   const facing = facingFor(portrait)
@@ -114,7 +116,7 @@ function City({ reduce, low }) {
   let order = 0
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
-      <Surroundings low={low} reduce={reduce} portrait={portrait} district={district} />
+      <Surroundings low={low} reduce={reduce} portrait={portrait} districts={drawn} />
       <group position={[origin.x, HILL, origin.z]}>{/* the towers stand on the hill */}
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = shown(year, metric, per100)
@@ -125,6 +127,7 @@ function City({ reduce, low }) {
             value={v}
             height={v == null ? 0 : Math.min(Math.abs(v) * scale, MAX_HEIGHT * 1.2)}
             style={meta.style}
+            ready={!!company && !!year}
             reduce={reduce}
             order={order++}
             ticker={ticker}
@@ -136,6 +139,29 @@ function City({ reduce, low }) {
       </group>
     </group>
   )
+}
+
+/**
+ * Which districts to draw, and where the towers stand. Flying to another
+ * district, the one you leave stays drawn until you land (by then it is lost
+ * in the haze), and the towers sink where they are before moving over, so
+ * nothing vanishes or jumps in front of you.
+ */
+function useDistricts(district, traveling, reduce) {
+  const [drawn, setDrawn] = useState(district ? [district] : [])
+  const [towersAt, setTowersAt] = useState(district)
+  const id = district?.id
+  useEffect(() => {
+    if (!district) return
+    setDrawn((list) => (list[0]?.id === district.id ? list : [district, ...list.filter((d) => d.id !== district.id)]))
+    if (reduce) { setTowersAt(district); return }
+    const t = setTimeout(() => setTowersAt(district), 450) // the towers are down by then
+    return () => clearTimeout(t)
+  }, [id])
+  useEffect(() => {
+    if (!traveling && district) setDrawn((list) => (list.length > 1 ? [list[0]] : list))
+  }, [traveling, id])
+  return { drawn, towersAt: towersAt ?? district }
 }
 
 /** How much of the screen the floating controls cover, so the city can sit in the free space. */
@@ -274,13 +300,14 @@ function CameraRig({ reduce }) {
       tr.t += dt
       const u = Math.min(tr.t / tr.dur, 1)
       const e = u * u * u * (u * (u * 6 - 15) + 10) // gentle start and finish
-      const lift = Math.sin(Math.PI * u)
+      const lift = Math.sin(Math.PI * e) // rise and settle as gently as it moves
       controls.target.lerpVectors(tr.fromT, tr.toT, e)
       off.copy(tr.fromDir).lerp(tr.toDir, e).normalize()
       off.y += lift * 1.8 // look down at the island on the way
       off.normalize()
       const dist = THREE.MathUtils.lerp(tr.fromDist, tr.toDist, e) + lift * tr.span * 0.28
       camera.position.copy(controls.target).addScaledVector(off, dist)
+      camera.lookAt(controls.target) // (the orbit controls, which usually aim the camera, are paused during the flight)
       haze.lift = lift
       if (u >= 1) {
         travel.current = null
@@ -310,19 +337,18 @@ function CameraRig({ reduce }) {
   return null
 }
 
-/** The sun: follows the district you are in, so its shadows are always sharp where you look. */
+/** The sun: follows the point the camera looks at (gliding along with it on a flight), so its shadows are always sharp where you look. */
 function SunLight(props) {
   const light = useRef()
   const target = useMemo(() => new THREE.Object3D(), [])
-  const portrait = useThree((s) => s.size.width < s.size.height)
-  const category = useStore((s) => s.index?.companies.find((c) => c.ticker === s.ticker)?.category)
-  useEffect(() => {
-    if (!light.current) return
-    const c = portrait ? new THREE.Vector3(-origin.z, 0, origin.x) : new THREE.Vector3(origin.x, 0, origin.z)
-    target.position.copy(c)
-    light.current.position.copy(c).addScaledVector(SUN, 24)
-    light.current.target = target
-  }, [portrait, category, target])
+  useFrame(({ controls }) => {
+    if (!light.current || !controls) return
+    if (light.current.target !== target) light.current.target = target
+    // step in whole shadow-map pixels (22 units / 2048), so shadow edges don't shimmer as it moves
+    const px = 22 / 2048
+    target.position.set(Math.round(controls.target.x / px) * px, 0, Math.round(controls.target.z / px) * px)
+    light.current.position.copy(target.position).addScaledVector(SUN, 24)
+  })
   return (
     <>
       <primitive object={target} />

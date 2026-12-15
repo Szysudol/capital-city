@@ -253,6 +253,7 @@ const PALE = new THREE.Color('#ece8e0')
 
 export function farLayout(low, near = [0, 0]) {
   const key = `${low}${near}`
+  const centers = typeof near[0] === 'number' ? [near] : near // one district's centre, or several
   if (farCache.has(key)) return farCache.get(key)
   const rand = seeded(33)
   const blocks = [], buildings = [], trees = []
@@ -263,7 +264,7 @@ export function farLayout(low, near = [0, 0]) {
     if (!clear(cx, cz, h, h)) continue
     if (![[-h, -h], [h, -h], [-h, h], [h, h]].every(([dx, dz]) => onLand(cx + dx, cz + dz, 0.1))) continue
     const r1 = rand(), r2 = rand() // drawn for every block, so the city is the same whichever blocks are kept
-    if (Math.hypot(cx - near[0], cz - near[1]) > (low ? 48 : 56)) continue // the rest is lost in the haze
+    if (!centers.some(([x, z]) => Math.hypot(cx - x, cz - z) <= (low ? 48 : 56))) continue // the rest is lost in the haze
     const park = parks.has(`${gx},${gz}`) || r1 < 0.07
     blocks.push({ x: cx, z: cz, park })
     const local = seeded(1000 + gx * 97 + gz * 13 + Math.floor(r2 * 50))
