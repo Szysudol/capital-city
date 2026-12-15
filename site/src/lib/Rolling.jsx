@@ -6,7 +6,7 @@ export default function Rolling({ value, duration = 700 }) {
   const [shown, setShown] = useState(value)
   const from = useRef(value)
   useEffect(() => {
-    if (value == null || from.current == null || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (value == null || from.current == null) {
       from.current = value
       setShown(value)
       return

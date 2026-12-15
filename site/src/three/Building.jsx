@@ -32,7 +32,7 @@ function spring(s, key, target, dt, stiffness = 140, damping = 17) {
   s[key] += nv * dt
 }
 
-export default function Building({ metric, value: newValue, height, style: newStyle, ready, reduce, order, ticker, facing, flagSize = 1 }) {
+export default function Building({ metric, value: newValue, height, style: newStyle, ready, order, ticker, facing, flagSize = 1 }) {
   const flag = useRef()
   const root = useRef(), podium = useRef(), lower = useRef(), upper = useRef(), fins = useRef(), ledge = useRef()
   const crown = useRef(), roof = useRef()
@@ -62,7 +62,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
     anim.landing = useStore.getState().traveling ? 1.9 : 0.25
   }, [ticker, anim])
   // A little bounce when tapped.
-  useEffect(() => { if (selected && !reduce) anim.v_h = (anim.v_h ?? 0) + 2.5 }, [selected, anim, reduce])
+  useEffect(() => { if (selected) anim.v_h = (anim.v_h ?? 0) + 2.5 }, [selected, anim])
 
   const mats = useMemo(() => {
     const wall = curtainWall(style)
@@ -99,19 +99,17 @@ export default function Building({ metric, value: newValue, height, style: newSt
     if (!current && n.ready && anim.h <= 0.02 && anim.putOn !== n.ticker) {
       anim.putOn = n.ticker // (React shows the change on its next render; don't repeat it meanwhile)
       setWorn({ ticker: n.ticker, style: n.style, value: n.value })
-      anim.startAt = reduce ? 0 : Math.max(now + 0.05, anim.switchedAt + anim.landing) + order * 0.07
+      anim.startAt = Math.max(now + 0.05, anim.switchedAt + anim.landing) + order * 0.07
     }
     const waiting = (!current && anim.putOn !== n.ticker) || now < anim.startAt
 
     // 1. Height (springy), and a little lift when hovered or tapped
     const goal = waiting ? 0 : target
-    if (reduce) anim.h = goal
-    else spring(anim, 'h', goal, dt)
+    spring(anim, 'h', goal, dt)
     const H = Math.max(anim.h, 0)
 
     const lift = selected ? 0.3 : hovered ? 0.12 : 0
-    if (reduce) anim.lift = lift
-    else easing.damp(anim, 'lift', lift, 0.15, dt)
+    easing.damp(anim, 'lift', lift, 0.15, dt)
     root.current.position.set(homeX, anim.lift, homeZ)
     live[metric] = { h: H, x: homeX + origin.x, y: HILL + anim.lift, z: homeZ + origin.z }
 
@@ -153,8 +151,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
 
     // 3. The flag stands on the roof (or on the ground, if there is no tower);
     //    it folds away while the towers change company and unfolds as they rise
-    if (reduce) anim.flag = waiting ? 0 : 1
-    else easing.damp(anim, 'flag', waiting ? 0 : 1, waiting ? 0.06 : 0.18, dt)
+    easing.damp(anim, 'flag', waiting ? 0 : 1, waiting ? 0.06 : 0.18, dt)
     if (flag.current) {
       flag.current.visible = anim.flag > 0.01
       flag.current.position.y = missing ? 0 : top + (H > 0.35 ? 0.03 : 0)
@@ -165,8 +162,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
     // 4. Fade the others when one tower is selected
     const opacity = anySelected && !selected ? 0.18 : 1
     for (const mat of fading) {
-      if (reduce) mat.opacity = opacity
-      else easing.damp(mat, 'opacity', opacity, 0.2, dt)
+      easing.damp(mat, 'opacity', opacity, 0.2, dt)
       const see = mat.opacity < 0.99
       if (mat.transparent !== see) { mat.transparent = see; mat.needsUpdate = true }
     }

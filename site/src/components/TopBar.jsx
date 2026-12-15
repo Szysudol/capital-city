@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react'
 import { districtFor, useStore } from '../store'
 import { DISTRICTS } from '../theme'
 
-/** Title, the four districts, and the companies in the one you are in (rows scroll sideways on phones). */
+const icon = (d) => `${import.meta.env.BASE_URL}icons/${d.id}.svg`
+
+/** Title, the four districts (each one a kind of company), and the companies in the one you are in (rows scroll sideways on phones). */
 export default function TopBar() {
   const index = useStore((s) => s.index)
   const ticker = useStore((s) => s.ticker)
@@ -10,6 +13,13 @@ export default function TopBar() {
   const preload = (t) => () => useStore.getState().loadCompany(t, true)
   const here = index ? districtFor(index, ticker) : DISTRICTS[0]
   const inDistrict = (d) => index?.companies.filter((c) => c.category === d.category) ?? []
+  // a card naming the neighborhood you're flying to, shown for the length of the flight
+  const [arriving, setArriving] = useState(null)
+  useEffect(() => {
+    if (!arriving) return
+    const id = setTimeout(() => setArriving(null), 2600)
+    return () => clearTimeout(id)
+  }, [arriving])
 
   return (
     <header className="topbar">
@@ -18,26 +28,43 @@ export default function TopBar() {
         <p className="kicker">Where Big Tech Spends</p>
         <p className="tagline"><span className="coin" aria-hidden="true">$</span> <span>Every tower is a pile of money: the taller, the more dollars. <b>Tap any tower</b> to see what it means and why it changed.</span></p>
       </div>
-      <nav className="districts" aria-label="Choose a district">
+      <div className="hoods">
+      <p className="hoods-title" id="hoods-title">Neighborhoods <span>· each one is a different kind of company</span></p>
+      <nav className="districts" aria-labelledby="hoods-title">
         {DISTRICTS.map((d) => {
           const list = inDistrict(d)
           return (
             <button
               key={d.id}
               className={`district ${d.id === here.id ? 'is-on' : ''}`}
+              style={{ '--d': d.color }}
               disabled={!list.length}
-              onClick={() => d.id !== here.id && setTicker(list[0].ticker)}
+              onClick={() => { if (d.id !== here.id) { setTicker(list[0].ticker); setArriving({ d, at: Date.now() }) } }}
               onPointerEnter={list.length ? preload(list[0].ticker) : undefined}
               onPointerDown={list.length ? preload(list[0].ticker) : undefined}
               aria-pressed={d.id === here.id}
-              title={list.length ? `Fly to ${d.name}` : 'Companies coming soon'}
+              title={list.length ? `Fly to ${d.name}: ${d.label}` : 'Companies coming soon'}
             >
-              <span className="district-name">{d.name}</span>
-              <span className="district-label">{list.length ? d.label : `${d.label} · soon`}</span>
+              <img className="district-icon" src={icon(d)} alt="" width="30" height="30" />
+              <span className="district-text">
+                <span className="district-name">{d.name}</span>
+                <span className="district-label">{list.length ? d.label : `${d.label} · soon`}</span>
+              </span>
             </button>
           )
         })}
       </nav>
+      </div>
+      {arriving && (
+        <div className="arrive" key={arriving.at} style={{ '--d': arriving.d.color }} aria-live="polite">
+          <img src={icon(arriving.d)} alt="" width="44" height="44" />
+          <span>
+            <small>Flying to</small>{' '}
+            <b>{arriving.d.name}</b>{' '}
+            <em>{arriving.d.label}</em>
+          </span>
+        </div>
+      )}
       <nav className="tiles" aria-label="Choose a company">
         {inDistrict(here).map((c, n) => (
           <button

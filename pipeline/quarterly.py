@@ -117,6 +117,11 @@ def _find(index, start, end):
     return None
 
 
+# Amounts that can never be below zero (sales, costs and cash paid out). A quarter
+# worked out by subtraction that comes out negative means the filings disagree.
+NEVER_NEGATIVE = {"revenue", "costOfRevenue", "rnd", "sga", "capex", "buybacks", "dividends", "stockComp", "acquisitions"}
+
+
 def quarter_value(index, fy_start, q_start, q_end, prev_end):
     """(value, source dict) for one quarter from one tag, or (None, None)."""
     direct = _find(index, q_start, q_end)
@@ -192,6 +197,10 @@ def normalize_quarters(companyfacts, metric_config, start_year):
                 if entry is None:
                     used = any(index(t) for t in cfg["tags"] + cfg.get("sum_of", []))
                     entry = {"value": None, "flag": "missing" if used else "not_reported"}
+                elif entry.get("derived") and entry["value"] < 0 and name in NEVER_NEGATIVE:
+                    # e.g. a later filing restated the full year below the first nine months:
+                    # the two figures don't fit together, so show nothing rather than a made-up quarter
+                    entry = {"value": None, "flag": "inconsistent", "tag": entry["tag"], "note": "year-to-date figures don't add up (negative difference)"}
                 rec["metrics"][name] = entry
 
             add_derived(rec)

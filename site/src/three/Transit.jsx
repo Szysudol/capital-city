@@ -16,12 +16,12 @@ const CARS = 4, GAP = 0.86
 const STATION_S = PATH.length - RAIL.hx + RAIL.r + STATION_X
 const TOP = RAIL.y + 0.07 // top of the track
 
-export default function Transit({ reduce }) {
+export default function Transit() {
   return (
     <group>
       <Viaduct />
       <Station />
-      <Train reduce={reduce} />
+      <Train />
       <SubwayEntrances />
     </group>
   )
@@ -97,7 +97,7 @@ const windowGeo = new THREE.BoxGeometry(0.7, 0.065, 0.226).translate(0, 0.12, 0)
 const stripeGeo = new THREE.BoxGeometry(0.805, 0.02, 0.224).translate(0, 0.055, 0)
 
 /** The train: four carriages that follow the curves, stopping at the station on every lap. */
-function Train({ reduce }) {
+function Train() {
   const bodies = useRef(), windows = useRef(), stripes = useRef()
   const d = useMemo(() => new THREE.Object3D(), [])
   const f = useMemo(() => ({}), []), b = useMemo(() => ({}), [])
@@ -105,7 +105,7 @@ function Train({ reduce }) {
   const move = PATH.length / 1.9, dwell = 6
   useFrame(({ clock }) => {
     if (!bodies.current) return
-    const tau = reduce ? 0 : clock.elapsedTime % (move + dwell)
+    const tau = clock.elapsedTime % (move + dwell)
     const head = tau < dwell ? stop : stop + PATH.length * glide((tau - dwell) / move)
     for (let i = 0; i < CARS; i++) {
       const s = head - i * GAP

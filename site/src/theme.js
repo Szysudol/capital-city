@@ -1,5 +1,5 @@
-// Everything about how the city looks lives here (plus styles.css for the 2D
-// parts), so a later design pass only needs to change these two files.
+// Everything about how the city looks lives here (plus styles.css for the
+// panels and buttons), so a later design pass only needs to change these two files.
 // Each company's own building colours and shapes are in
 // pipeline/config/companies.json ("style").
 
@@ -166,9 +166,9 @@ export const SCENE = {
  * another district flies you there. center is where its money towers stand.
  */
 export const DISTRICTS = [
-  { id: 'downtown', name: 'Downtown Bay', category: 'megacaps', label: 'Megacaps', center: [0, 0] },
-  { id: 'foundry', name: 'Foundry Row', category: 'chips', label: 'Chips', center: [78.2, 0] },
-  { id: 'heights', name: 'Cloud Heights', category: 'software', label: 'Software & AI', center: [0, 64.4] },
-  { id: 'launch', name: 'Launch Point', category: 'consumer', label: 'Consumer & space', center: [78.2, 64.4] },
+  { id: 'downtown', name: 'Downtown Bay', category: 'megacaps', label: 'Tech giants', color: '#2f6fdd', center: [0, 0] },
+  { id: 'foundry', name: 'Foundry Row', category: 'chips', label: 'Chip makers', color: '#c8701e', center: [78.2, 0] },
+  { id: 'heights', name: 'Cloud Heights', category: 'software', label: 'Software & AI', color: '#6c4ee6', center: [0, 64.4] },
+  { id: 'launch', name: 'Launch Point', category: 'consumer', label: 'Consumer & space', color: '#d9482b', center: [78.2, 64.4] },
 ]
 export const districtOf = (category) => DISTRICTS.find((d) => d.category === category) ?? DISTRICTS[0]

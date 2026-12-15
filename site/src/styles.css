@@ -346,16 +346,17 @@ svg { fill: currentColor; }
 .metric-list .chg { font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
 .source { margin-top: 16px; }
 
-/* ---------- 2D fallback city ---------- */
-.flat-city { position: absolute; inset: 170px 20px 200px; display: flex; flex-direction: column; gap: 18px; }
-.flat-street { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.flat-row { flex: 1; display: flex; gap: 6px; align-items: stretch; min-height: 0; border-bottom: 2px solid var(--line-strong); }
-.flat-bldg { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; gap: 3px; padding-bottom: 4px; }
-.flat-bar { width: 70%; border-radius: 3px 3px 0 0; border-top: 3px solid; transition: height 0.6s var(--spring); }
-.flat-bldg.is-on .flat-bar { outline: 2px solid var(--text); }
-.flat-val { font-size: 11px; font-weight: 650; }
-.flat-name { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.street-name { margin-top: 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+/* ---------- Full-page notices: reduced motion turned on, or no 3D graphics ---------- */
+.notice { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--bg); overflow-y: auto; }
+.notice-card { max-width: 460px; }
+.notice-brand { margin: 0 0 28px; font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; }
+.notice-brand em { font-style: normal; color: #2f6fdd; }
+.notice h2 { margin: 0 0 10px; font-family: var(--display); font-size: 24px; line-height: 1.15; }
+.notice p { margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+.notice ul { margin: 0; padding: 14px 16px; list-style: none; border-radius: 12px; background: rgba(0, 0, 0, 0.04); font-size: 13.5px; line-height: 1.5; }
+.notice li + li { margin-top: 6px; }
+.notice li b { font-weight: 700; }
+.stage-loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); animation: fade-in 0.6s 0.3s ease both; }
 
 /* ---------- Motion ---------- */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -431,12 +432,6 @@ svg { fill: currentColor; }
   .panel-body { height: calc(100% - var(--sheet-peek)); overflow-y: auto; padding: 0 16px 24px; }
   .panel-head { display: none; }
   .selected { margin-top: 4px; }
-  .flat-city { inset: 150px 10px 230px; }
-}
-
-/* Respect "reduce motion": no transitions or animations */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 /* Highlighted key phrases in the explanations */
@@ -455,26 +450,63 @@ svg { fill: currentColor; }
 }
 .sign-tip b { font-family: var(--display); font-size: 14px; color: var(--row); }
 
-/* ---------- District picker ---------- */
+/* ---------- District picker: four neighborhoods, one per kind of company ---------- */
+.hoods { animation: rise 0.8s 0.1s var(--smooth) both; }
+.hoods-title { margin: 0; font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); }
+.hoods-title span { font-family: var(--font); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12px; color: var(--muted); }
 /* the padding (cancelled by the negative margin) leaves room for a button lifting on hover, which the sideways scrolling would otherwise crop */
-.districts { display: flex; gap: 6px; margin: 8px -6px -6px; padding: 4px 6px 6px; overflow-x: auto; scrollbar-width: none; animation: rise 0.8s 0.1s var(--smooth) both; }
+.districts { display: flex; gap: 6px; margin: 2px -6px -6px; padding: 4px 6px 6px; overflow-x: auto; scrollbar-width: none; }
 .districts::-webkit-scrollbar { display: none; }
+/* Wide screens: wrap onto a second line rather than hide a neighborhood off the edge */
+@media (min-width: 901px) { .districts { flex-wrap: wrap; overflow: visible; } }
 .district {
-  flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 12px 7px; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(10px); border: 1px solid rgba(0, 0, 0, 0.06);
-  transition: background 0.3s, color 0.3s, transform 0.3s var(--spring);
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 12px; text-align: left;
+  background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(10px); border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: background 0.3s, color 0.3s, box-shadow 0.3s, transform 0.3s var(--spring);
 }
 .district:hover:not(:disabled) { transform: translateY(-1px); }
-.district.is-on { background: #16181b; color: #fff; border-color: #16181b; }
+.district.is-on { background: #16181b; color: #fff; border-color: #16181b; box-shadow: 0 0 0 2px var(--d), 0 8px 18px rgba(0, 0, 0, 0.14); }
 .district:disabled { opacity: 0.5; cursor: default; }
-.district-name { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: -0.01em; }
-.district-label { font-size: 10.5px; color: var(--muted); }
-.district.is-on .district-label { color: #c9c4b8; }
+.district-icon { flex: none; width: 30px; height: 30px; border-radius: 8px; transition: transform 0.4s var(--spring); }
+.district:hover:not(:disabled) .district-icon, .district.is-on .district-icon { transform: rotate(-6deg) scale(1.06); }
+.district-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.district-name { font-family: var(--display); font-weight: 700; font-size: 13px; line-height: 1.1; letter-spacing: -0.01em; }
+/* the kind of company, as a coloured tag so it reads as the district's category */
+.district-label {
+  font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+  padding: 3px 6px; border-radius: 999px; color: var(--d); background: color-mix(in srgb, var(--d) 13%, white);
+}
+.district.is-on .district-label { color: #fff; background: var(--d); }
 @media (max-width: 900px) {
-  .districts { margin-top: 4px; gap: 5px; }
-  .district { padding: 4px 9px 5px; border-radius: 9px; }
+  .hoods-title, .hoods-title span { font-size: 10px; }
+  .districts { gap: 5px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+  .district { padding: 4px 9px 4px 4px; border-radius: 10px; gap: 6px; }
+  .district-icon { width: 26px; height: 26px; border-radius: 7px; }
   .district-name { font-size: 11.5px; }
-  .district-label { font-size: 9.5px; }
+  .district-label { font-size: 9px; padding: 2px 5px; }
+}
+
+/* The card that names the neighborhood you're flying to */
+.arrive {
+  position: fixed; left: 50%; top: 42%; z-index: 30; pointer-events: none;
+  display: flex; align-items: center; gap: 14px; padding: 12px 22px 12px 12px; border-radius: 18px;
+  background: rgba(22, 24, 27, 0.88); color: #fff; backdrop-filter: blur(10px); box-shadow: 0 0 0 2px var(--d), 0 20px 40px rgba(0, 0, 0, 0.25);
+  animation: arrive 2.6s var(--smooth) both;
+}
+.arrive img { width: 44px; height: 44px; border-radius: 11px; }
+.arrive span { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.arrive small { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #c9c4b8; }
+.arrive b { font-family: var(--display); font-size: 22px; line-height: 1; white-space: nowrap; }
+.arrive em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: var(--d); }
+@keyframes arrive {
+  0% { opacity: 0; transform: translate(-50%, 12px) scale(0.96); }
+  12%, 78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -8px) scale(0.98); }
+}
+@media (max-width: 900px) {
+  .arrive { top: 46%; padding: 10px 18px 10px 10px; gap: 11px; }
+  .arrive img { width: 38px; height: 38px; }
+  .arrive b { font-size: 19px; }
 }
 
 /* ---------- Phones turned sideways: very little height, so everything goes on as few lines as possible ---------- */
@@ -484,7 +516,9 @@ svg { fill: currentColor; }
   .brand { padding-right: 0; align-self: center; }
   .brand h1 { font-size: 20px; }
   .brand .kicker, .brand .tagline { display: none; }
-  .districts { margin: -4px -6px -6px; align-self: center; }
+  .hoods { align-self: center; }
+  .hoods-title { display: none; }
+  .districts { margin: -4px -6px -6px; }
   .tiles { grid-column: 1 / -1; }
   .tile { padding: 5px 10px 5px 7px; }
   .tile-ticker { display: none; }

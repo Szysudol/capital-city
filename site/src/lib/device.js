@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/** True when the visitor has asked their device to reduce motion. Updates live. */
+/** True when the visitor has asked their device to reduce motion. Updates live, so the site opens as soon as they turn it off. */
 export function useReducedMotion() {
   const query = '(prefers-reduced-motion: reduce)'
   const [reduce, setReduce] = useState(() => window.matchMedia(query).matches)

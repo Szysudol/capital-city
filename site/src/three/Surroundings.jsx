@@ -34,20 +34,20 @@ import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
  * flies to another district, the one you are leaving stays drawn until it is
  * lost in the haze, so nothing vanishes in front of you.
  */
-export default function Surroundings({ low, reduce, portrait, districts }) {
+export default function Surroundings({ low, portrait, districts }) {
   const centers = useMemo(() => districts.map((d) => d.center), [districts])
   return (
     <group>
-      {districts.map((d, i) => <DistrictCore key={d.id} district={d} active={i === 0} low={low} reduce={reduce} portrait={portrait} />)}
+      {districts.map((d, i) => <DistrictCore key={d.id} district={d} active={i === 0} low={low} portrait={portrait} />)}
       <IslandTrees low={low} centers={centers} />
       <Outskirts low={low} centers={centers} />
-      <Coast low={low} reduce={reduce} />
+      <Coast low={low} />
     </group>
   )
 }
 
 /** One district: its hill, roads, rows and plaques, landmarks, their grounds, and its traffic. */
-function DistrictCore({ district, active, low, reduce, portrait }) {
+function DistrictCore({ district, active, low, portrait }) {
   const center = district.center
   return (
     <group>
@@ -56,18 +56,18 @@ function DistrictCore({ district, active, low, reduce, portrait }) {
         <Hill />
         <Roads />
         <Lamps />
-        <DistrictGreen low={low} reduce={reduce} active={active} />
+        <DistrictGreen low={low} active={active} />
         <group position-y={HILL}>
           <RowPaving />
           <Lots />
           <RowSigns portrait={portrait} />
         </group>
       </group>
-      {district.id === 'downtown' && <Transit reduce={reduce} />}
-      <Landmarks reduce={reduce} district={district.id} />
-      <Grounds district={district.id} low={low} reduce={reduce} />
-      {!reduce && <Vehicles low={low} center={center} />}
-      {!reduce && <People low={low} center={center} />}
+      {district.id === 'downtown' && <Transit />}
+      <Landmarks district={district.id} />
+      <Grounds district={district.id} low={low} />
+      <Vehicles low={low} center={center} />
+      <People low={low} center={center} />
     </group>
   )
 }

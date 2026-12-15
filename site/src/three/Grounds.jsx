@@ -17,10 +17,10 @@ import { seeded } from './textures'
 import { Trees } from './Nature'
 import { ParkedCars, Standing, Trucks, Walkers, walkersOn } from './Traffic'
 
-export default function Grounds({ district, low, reduce }) {
-  if (district === 'foundry') return <Foundry low={low} reduce={reduce} />
-  if (district === 'heights') return <Heights low={low} reduce={reduce} />
-  if (district === 'launch') return <Launch low={low} reduce={reduce} />
+export default function Grounds({ district, low }) {
+  if (district === 'foundry') return <Foundry low={low} />
+  if (district === 'heights') return <Heights low={low} />
+  if (district === 'launch') return <Launch low={low} />
   return null
 }
 
@@ -152,7 +152,7 @@ function Foundry({ low }) {
 
 // ---------- Cloud Heights: around the data centres and the lake ----------
 
-function Heights({ low, reduce }) {
+function Heights({ low }) {
   const parts = useMemo(() => {
     const rand = seeded(301)
     const [x0, z0, x1, z1] = ZONES.datacenters
@@ -195,13 +195,13 @@ function Heights({ low, reduce }) {
   return (
     <group>
       <Life {...parts} />
-      <Boats center={parts.lake} reduce={reduce} />
+      <Boats center={parts.lake} />
     </group>
   )
 }
 
 /** A couple of small sailing boats and a rowing boat at the jetty, rocking gently on the lake. */
-function Boats({ center: [cx, cz], reduce }) {
+function Boats({ center: [cx, cz] }) {
   const boats = [
     { x: cx - 1.6, z: cz - 4.2, r: 0.6, sail: '#f4f2ec' },
     { x: cx + 2.4, z: cz - 0.8, r: 2.2, sail: '#e2533f' },
@@ -209,7 +209,6 @@ function Boats({ center: [cx, cz], reduce }) {
   ]
   const refs = useRef([])
   useFrame(({ clock }) => {
-    if (reduce) return
     refs.current.forEach((g, i) => {
       if (!g) return
       const t = clock.elapsedTime + i * 2
@@ -239,7 +238,7 @@ function Boats({ center: [cx, cz], reduce }) {
 
 // ---------- Launch Point: around the rocket, the stadium, the turbines and the solar farm ----------
 
-function Launch({ low, reduce }) {
+function Launch({ low }) {
   const parts = useMemo(() => {
     const rand = seeded(401)
     // the launch site (see LaunchPad in Landmarks.jsx for where things stand)
@@ -310,7 +309,7 @@ function Launch({ low, reduce }) {
       <Standing spots={parts.crowd} seed={9} />
       <StadiumPlaza center={parts.stadium} />
       <Farm barns={parts.barns} />
-      <RocketSteam reduce={reduce} />
+      <RocketSteam />
     </group>
   )
 }
@@ -351,13 +350,13 @@ function Farm({ barns }) {
 
 /** Wisps of vapour drifting off the rocket as it is fuelled. */
 const puffGeo = new THREE.IcosahedronGeometry(1, 2)
-function RocketSteam({ reduce }) {
+function RocketSteam() {
   const group = useRef()
   const puffs = useMemo(() => Array.from({ length: 7 }, (_, i) => ({ k: i / 7, side: i % 2 ? 1 : -1 })), [])
   useFrame(({ clock }) => {
     group.current?.children.forEach((m, i) => {
       const { k, side } = puffs[i]
-      const u = reduce ? k : (clock.elapsedTime * 0.12 + k) % 1
+      const u = (clock.elapsedTime * 0.12 + k) % 1
       m.position.set(78.2 + side * (0.3 + u * 1.4), 0.25 + u * 0.5 + (i % 3) * 0.9, 51.7 + u * 0.6)
       m.scale.setScalar(0.12 + u * 0.4)
       m.material.opacity = 0.55 * (1 - u) * Math.min(u * 5, 1)

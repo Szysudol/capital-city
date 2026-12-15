@@ -1,12 +1,12 @@
 # Data quality report
 
-Generated 2026-12-15 22:47 UTC by `pipeline/build.py`. Do not edit by hand.
+Generated 2026-12-15 23:19 UTC by `pipeline/build.py`. Do not edit by hand.
 
 - **Tag used**: the XBRL tag each number came from, and for which calendar years.
 - **Missing**: the company reports this item in other years, but no full-year value was found for these years. Left blank on the site.
 - **Not reported**: the company never reports this item (e.g. it pays no dividends). Left blank on the site.
 - Values marked *derived* are simple arithmetic on reported numbers (e.g. sales & marketing + G&A).
-- **Quarters found**: single-quarter values found or derived (Q2/Q3 from year-to-date differences, Q4 = full year minus nine months). A quarter is left blank if any piece is missing.
+- **Quarters found**: single-quarter values found or derived (Q2/Q3 from year-to-date differences, Q4 = full year minus nine months). A quarter is left blank if any piece is missing, or if a worked-out quarter comes out negative for an amount that can't be (the filings were restated and don't fit together).
 
 ## Apple (AAPL)
 
@@ -211,7 +211,7 @@ Years: 2015–2026. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Net income | `NetIncomeLoss` (2015–2026) | — | — | 47 of 47 |
 | Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2015–2026) | — | — | 47 of 47 |
 | Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2015–2026) | — | — | 47 of 47 |
-| Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2026) | — | — | 47 of 47 |
+| Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2026) | — | — | 46 of 47 |
 | Dividends | `PaymentsOfDividendsCommonStock` (2020–2026) | 2015, 2016, 2017, 2018, 2019 | — | 24 of 47 |
 | Stock-based pay | `ShareBasedCompensation` (2015–2026) | — | — | 47 of 47 |
 | Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2019) | 2020, 2021, 2022, 2023, 2024, 2025, 2026 | — | 6 of 47 |
@@ -235,7 +235,7 @@ Years: 2015–2026. Quarters: 2015-Q1 to 2026-Q4 (48).
 | Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2026) | — | — | 46 of 48 |
 | Dividends | `PaymentsOfDividendsCommonStock` (2015–2026) | — | — | 48 of 48 |
 | Stock-based pay | `ShareBasedCompensation` (2015–2026) | — | — | 48 of 48 |
-| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2025) | 2026 | — | 40 of 48 |
+| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2025) | 2026 | — | 39 of 48 |
 | Other operating costs (derived) | — | 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026 | — | 0 of 48 |
 | Free cash flow (derived) | `operatingCashFlow - capex` (2015–2026) | — | — | 48 of 48 |
 
@@ -361,7 +361,7 @@ Years: 2019–2025. Quarters: 2019-Q1 to 2026-Q3 (31).
 | Stock buybacks | `PaymentsForRepurchaseOfEquity` (2019)<br>`PaymentsForRepurchaseOfCommonStock` (2022–2025) | 2020, 2021 | — | 17 of 31 |
 | Dividends | — | — | all years | 0 of 31 |
 | Stock-based pay | `ShareBasedCompensation` (2019–2025) | — | — | 31 of 31 |
-| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2019–2025) | — | — | 29 of 31 |
+| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2019–2025) | — | — | 28 of 31 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2019–2025) | — | — | 31 of 31 |
 | Free cash flow (derived) | `operatingCashFlow - capex` (2019–2025) | — | — | 31 of 31 |
 
@@ -403,7 +403,7 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Stock buybacks | — | — | all years | 0 of 47 |
 | Dividends | — | — | all years | 0 of 47 |
 | Stock-based pay | `ShareBasedCompensation` (2015–2025) | — | — | 47 of 47 |
-| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2025) | — | — | 20 of 47 |
+| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2025) | — | — | 18 of 47 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2025) | — | — | 47 of 47 |
 | Free cash flow (derived) | `operatingCashFlow - capex` (2015–2025) | — | — | 47 of 47 |
 

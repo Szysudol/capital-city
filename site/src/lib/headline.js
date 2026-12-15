@@ -13,9 +13,10 @@ export function headline(company, year, prev, periodName, per100) {
   const rev = m.revenue?.value
   // Per $100 of sales: the two numbers that best show what kind of business this is
   if (per100 && rev) {
-    const part = (k) => m[k]?.value == null ? null : perHundred((m[k].value / rev) * 100)
+    const part = (k) => m[k]?.value == null ? null : perHundred((Math.abs(m[k].value) / rev) * 100)
     const profit = part('netIncome'), built = part('capex')
-    if (profit && built) return `Of every $100 in sales: ${profit} profit, ${built} on buildings & equipment.`
+    const kept = m.netIncome?.value < 0 ? `a ${profit} loss` : `${profit} profit`
+    if (profit && built) return `Of every $100 in sales: ${kept}, ${built} on buildings & equipment.`
   }
   let best = null
   for (const k of CANDIDATES) {

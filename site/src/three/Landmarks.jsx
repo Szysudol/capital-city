@@ -18,14 +18,14 @@ import { BOARDWALK, box, COAST_Z, groundOf, LAND_Z, SAND, ZONES } from './cityPl
 import { seeded, waterNormals } from './textures'
 import { Trees } from './Nature'
 
-export default function Landmarks({ reduce, district }) {
-  if (district === 'foundry') return <group><Pad zone="fabs" color={PAVED} /><Harbour /><Fabs reduce={reduce} /></group>
-  if (district === 'heights') return <group><Pad zone="datacenters" color={PAVED} /><DataCenters reduce={reduce} /><Lake /><TelecomTower reduce={reduce} /></group>
+export default function Landmarks({ district }) {
+  if (district === 'foundry') return <group><Pad zone="fabs" color={PAVED} /><Harbour /><Fabs /></group>
+  if (district === 'heights') return <group><Pad zone="datacenters" color={PAVED} /><DataCenters /><Lake /><TelecomTower /></group>
   if (district === 'launch') {
     return (
       <group>
         <Pad zone="stadium" color={LAWN} /><Pad zone="turbines" color={MEADOW} /><Pad zone="rocket" color={MEADOW} />
-        <SolarFarm /><Stadium /><WindTurbines reduce={reduce} /><LaunchPad reduce={reduce} />
+        <SolarFarm /><Stadium /><WindTurbines /><LaunchPad />
       </group>
     )
   }
@@ -126,7 +126,7 @@ const coolingGeo = (() => {
 })()
 const puffGeo = new THREE.IcosahedronGeometry(1, 2)
 
-function Fabs({ reduce }) {
+function Fabs() {
   const [x0, z0, x1, z1] = ZONES.fabs
   const towers = [[x1 - 3.6, z0 + 3], [x1 - 2, z1 - 3]]
   const steam = useRef()
@@ -134,7 +134,7 @@ function Fabs({ reduce }) {
   useFrame(({ clock }) => {
     steam.current?.children.forEach((m, i) => {
       const { p, k } = puffs[i]
-      const u = reduce ? k : (clock.elapsedTime * 0.09 + k) % 1
+      const u = (clock.elapsedTime * 0.09 + k) % 1
       m.position.set(p[0] + u * 1.2, 2.3 + u * 2.4, p[1] - u * 0.4)
       m.scale.setScalar(0.38 + u * 0.9)
       m.material.opacity = 0.6 * (1 - u) * Math.min(u * 6, 1)
@@ -198,7 +198,7 @@ function Fabs({ reduce }) {
 const fanGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.06, 14).translate(0, 0.03, 0)
 const bladeGeo = new THREE.BoxGeometry(0.3, 0.01, 0.05)
 
-function DataCenters({ reduce }) {
+function DataCenters() {
   const [x0, z0, x1, z1] = ZONES.datacenters
   const zc = (z0 + z1) / 2
   const halls = [-7.4, 0, 7.4].map((dx) => ({ x: (x0 + x1) / 2 + dx, z: zc, w: 6.4, d: 2.8, h: 0.6 }))
@@ -211,7 +211,7 @@ function DataCenters({ reduce }) {
   const d = useMemo(() => new THREE.Object3D(), [])
   useFrame(({ clock }) => {
     if (!blades.current) return
-    const a = reduce ? 0 : clock.elapsedTime * 4
+    const a = clock.elapsedTime * 4
     fans.forEach((f, i) => {
       for (let k = 0; k < 2; k++) {
         d.position.set(f.p[0], f.p[1] + 0.065, f.p[2])
@@ -289,11 +289,11 @@ function Lake() {
   )
 }
 
-function TelecomTower({ reduce }) {
+function TelecomTower() {
   const light = useRef()
   const [x, , , z] = ZONES.lake
   useFrame(({ clock }) => {
-    if (light.current && !reduce) light.current.material.emissiveIntensity = clock.elapsedTime % 1.6 < 0.5 ? 3 : 0.2
+    if (light.current) light.current.material.emissiveIntensity = clock.elapsedTime % 1.6 < 0.5 ? 3 : 0.2
   })
   return (
     <group position={[x + 1.3, 0, z - 1.4]}>
@@ -409,7 +409,7 @@ function Stadium() {
   )
 }
 
-function WindTurbines({ reduce }) {
+function WindTurbines() {
   const [x0, z0, x1, z1] = ZONES.turbines
   const spots = useMemo(() => {
     const list = []
@@ -418,7 +418,7 @@ function WindTurbines({ reduce }) {
   }, [x0, z0, x1, z1])
   const rotors = useRef([])
   useFrame(({ clock }) => {
-    rotors.current.forEach((r, i) => { if (r) r.rotation.x = reduce ? i : clock.elapsedTime * 1.1 + i })
+    rotors.current.forEach((r, i) => { if (r) r.rotation.x = clock.elapsedTime * 1.1 + i })
   })
   return spots.map(([x, z], i) => (
     <group key={i} position={[x, 0, z]}>
@@ -443,11 +443,11 @@ function WindTurbines({ reduce }) {
   ))
 }
 
-function LaunchPad({ reduce }) {
+function LaunchPad() {
   const [cx, cz] = mid(ZONES.rocket)
   const beacon = useRef()
   useFrame(({ clock }) => {
-    if (beacon.current && !reduce) beacon.current.material.emissiveIntensity = clock.elapsedTime % 1.4 < 0.45 ? 3 : 0.2
+    if (beacon.current) beacon.current.material.emissiveIntensity = clock.elapsedTime % 1.4 < 0.45 ? 3 : 0.2
   })
   return (
     <group position={[cx, 0, cz]}>

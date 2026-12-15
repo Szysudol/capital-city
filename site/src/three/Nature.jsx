@@ -189,10 +189,10 @@ function islandSpots(low, centers) {
 const boxGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
 const pathGeo = ribbonGeometry([...BELT_PATH, BELT_PATH[0]], -0.12, 0.12, 0.012)
 
-function ParkBelt({ reduce }) {
+function ParkBelt({ still }) {
   const jet = useRef()
   useFrame(({ clock }) => {
-    if (jet.current && !reduce) jet.current.scale.y = 1 + Math.sin(clock.elapsedTime * 3.1) * 0.08 + Math.sin(clock.elapsedTime * 7.3) * 0.04
+    if (jet.current && !still) jet.current.scale.y = 1 + Math.sin(clock.elapsedTime * 3.1) * 0.08 + Math.sin(clock.elapsedTime * 7.3) * 0.04
   })
   return (
     <group>
@@ -241,11 +241,11 @@ function ParkBelt({ reduce }) {
 }
 
 /** A district's own greenery: the park belt and its trees. Only the district you are in casts shadows. */
-export function DistrictGreen({ low, reduce, active }) {
+export function DistrictGreen({ low, active }) {
   const spots = useMemo(() => localSpots(low), [low])
   return (
     <group>
-      <ParkBelt reduce={reduce || !active} />
+      <ParkBelt still={!active} />
       <Trees spots={spots} castShadow={active} seed={1} />
     </group>
   )

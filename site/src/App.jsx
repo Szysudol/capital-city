@@ -1,17 +1,27 @@
 import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import { periodsFor, useStore } from './store'
-import { hasWebGL } from './lib/device'
+import { hasWebGL, useReducedMotion } from './lib/device'
 import TopBar from './components/TopBar'
 import TimeMachine from './components/TimeMachine'
 import DetailPanel from './components/DetailPanel'
-import Fallback2D from './components/Fallback2D'
 import Readout from './components/Readout'
 
 // The 3D city is downloaded separately, after the page is already usable.
 const Scene = lazy(() => import('./three/Scene'))
 
+/** The site is a moving 3D city, so it only opens with motion allowed and 3D graphics available. */
 export default function App() {
+  const reduce = useReducedMotion()
   const [webgl] = useState(hasWebGL)
+  if (reduce) return <MotionNotice />
+  if (!webgl) return <Notice title="This browser can’t show the 3D city">
+    <p>Dollar Skyline is drawn in 3D, which needs WebGL graphics. They’re turned off or not supported in this browser.</p>
+    <p>Try the latest Chrome, Safari, Edge or Firefox.</p>
+  </Notice>
+  return <Site />
+}
+
+function Site() {
   useStartup()
   useShareableUrl()
   const panelOpen = useStore((s) => s.panelOpen)
@@ -21,15 +31,11 @@ export default function App() {
     // The background takes on a faint wash of the company's colour.
     <div className={`app ${panelOpen ? 'panel-open' : ''}`} style={{ '--tint': tint }}>
       <main className="stage">
-        {webgl ? (
-          <ErrorBoundary fallback={<Fallback2D />}>
-            <Suspense fallback={<Fallback2D />}>
-              <Scene />
-            </Suspense>
-          </ErrorBoundary>
-        ) : (
-          <Fallback2D />
-        )}
+        <ErrorBoundary fallback={<p className="stage-loading">Something went wrong drawing the city. Please reload the page.</p>}>
+          <Suspense fallback={<p className="stage-loading">Building the city…</p>}>
+            <Scene />
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <TopBar />
       <Readout />
@@ -56,9 +62,8 @@ function useStartup() {
       if (periods.includes(linked)) {
         s.setPeriod(linked)
       } else {
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-        s.setPeriod(reduce ? periods.at(-1) : periods[0])
-        if (!reduce) setTimeout(() => useStore.getState().setPlaying(true), 900)
+        s.setPeriod(periods[0])
+        setTimeout(() => useStore.getState().setPlaying(true), 900)
       }
     })
   }, [])
@@ -75,9 +80,37 @@ function useShareableUrl() {
   }, [ticker, period, per100])
 }
 
-/** If the 3D city crashes for any reason, show the 2D version instead. */
+/** If the 3D city crashes for any reason, say so instead of leaving a blank screen. */
 class ErrorBoundary extends Component {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
   render() { return this.state.failed ? this.props.fallback : this.props.children }
+}
+
+/** A plain page in place of the site, with a short explanation. */
+function Notice({ title, children }) {
+  return (
+    <main className="notice">
+      <div className="notice-card">
+        <p className="notice-brand">Dollar <em>Skyline</em></p>
+        <h2>{title}</h2>
+        {children}
+      </div>
+    </main>
+  )
+}
+
+function MotionNotice() {
+  return (
+    <Notice title="Please turn off reduced motion">
+      <p>Dollar Skyline is a moving 3D city, and your device is set to reduce motion, so it can’t run here.</p>
+      <p>To explore it, turn that setting off. This page opens by itself as soon as you do.</p>
+      <ul>
+        <li><b>iPhone or iPad:</b> Settings › Accessibility › Motion › Reduce Motion</li>
+        <li><b>Android:</b> Settings › Accessibility › Remove animations</li>
+        <li><b>Mac:</b> System Settings › Accessibility › Display › Reduce motion</li>
+        <li><b>Windows:</b> Settings › Accessibility › Visual effects › Animation effects (turn on)</li>
+      </ul>
+    </Notice>
+  )
 }

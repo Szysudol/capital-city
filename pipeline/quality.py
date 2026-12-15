@@ -60,7 +60,7 @@ def markdown(reports, generated_at):
         "- **Missing**: the company reports this item in other years, but no full-year value was found for these years. Left blank on the site.",
         "- **Not reported**: the company never reports this item (e.g. it pays no dividends). Left blank on the site.",
         "- Values marked *derived* are simple arithmetic on reported numbers (e.g. sales & marketing + G&A).",
-        "- **Quarters found**: single-quarter values found or derived (Q2/Q3 from year-to-date differences, Q4 = full year minus nine months). A quarter is left blank if any piece is missing.",
+        "- **Quarters found**: single-quarter values found or derived (Q2/Q3 from year-to-date differences, Q4 = full year minus nine months). A quarter is left blank if any piece is missing, or if a worked-out quarter comes out negative for an amount that can't be (the filings were restated and don't fit together).",
         "",
     ]
     for r in reports:

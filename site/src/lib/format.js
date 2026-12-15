@@ -10,11 +10,13 @@ export function money(v) {
   return `${sign}$${a.toLocaleString('en-US')}`
 }
 
-/** An amount out of every $100 of sales: "$35", "$4.2". */
+/** An amount out of every $100 of sales: "$35", "$4.2", "$0.04" (tiny amounts keep two decimals, so they don't read as $0.0). */
 export function perHundred(v) {
   if (v == null) return '—'
   const a = Math.abs(v)
-  return `${v < 0 ? '−' : ''}$${a.toFixed(a < 10 ? 1 : 0)}`
+  if (a === 0) return '$0'
+  if (a < 0.005) return `${v < 0 ? '−' : ''}<$0.01`
+  return `${v < 0 ? '−' : ''}$${a.toFixed(a < 0.1 ? 2 : a < 10 ? 1 : 0)}`
 }
 
 /** Change from prev to cur as a fraction (0.25 = +25%), or null if not comparable. */

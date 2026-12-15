@@ -17,7 +17,7 @@ import Surroundings from './Surroundings'
 const Effects = lazy(() => import('./Effects'))
 import { facingFor, HILL, HOME_DIR, live, MAX_HEIGHT, origin } from './layout'
 import { districtOf, SCENE, STREETS } from '../theme'
-import { qualityTier, useReducedMotion } from '../lib/device'
+import { qualityTier } from '../lib/device'
 import { shown, useCompanyYear, useStore } from '../store'
 
 // Where the sun is: low in the west-ish sky, about 28 degrees up.
@@ -30,7 +30,6 @@ export default function Scene() {
   const low = tier === 'low'
   const [dpr, setDpr] = useState(low ? 1.25 : 1.6)
   const [effects, setEffects] = useState(!low) // extra shading and glow, on stronger devices only
-  const reduce = useReducedMotion()
   const [autoRotate, setAutoRotate] = useState(true)
   const selected = useStore((s) => s.selected)
   const traveling = useStore((s) => s.traveling)
@@ -72,8 +71,8 @@ export default function Scene() {
         shadow-camera-far={60}
       />
 
-      <City reduce={reduce} low={low} />
-      <CameraRig reduce={reduce} />
+      <City low={low} />
+      <CameraRig />
       <OrbitControls
         makeDefault
         enablePan={false}
@@ -84,7 +83,7 @@ export default function Scene() {
         maxPolarAngle={1.38}
         minDistance={3}
         maxDistance={40}
-        autoRotate={autoRotate && !reduce && !selected && !traveling} // hold still while a building is open or while flying
+        autoRotate={autoRotate && !selected && !traveling} // hold still while a building is open or while flying
         autoRotateSpeed={0.175}
         onStart={() => setAutoRotate(false)} // stop spinning once the visitor takes over
       />
@@ -95,7 +94,7 @@ export default function Scene() {
   )
 }
 
-function City({ reduce, low }) {
+function City({ low }) {
   const { company, year, max, meta, per100 } = useCompanyYear()
   const ticker = useStore((s) => s.ticker)
   const traveling = useStore((s) => s.traveling)
@@ -105,7 +104,7 @@ function City({ reduce, low }) {
   const portrait = useThree((s) => s.size.width < s.size.height)
   // the district this company belongs to: its towers stand at that district's centre
   const district = meta ? districtOf(meta.category) : null
-  const { drawn, towersAt } = useDistricts(district, traveling, reduce)
+  const { drawn, towersAt } = useDistricts(district, traveling)
   if (!meta || !towersAt) return null
   origin.x = towersAt.center[0]
   origin.z = towersAt.center[1]
@@ -116,7 +115,7 @@ function City({ reduce, low }) {
   let order = 0
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
-      <Surroundings low={low} reduce={reduce} portrait={portrait} districts={drawn} />
+      <Surroundings low={low} portrait={portrait} districts={drawn} />
       <group position={[origin.x, HILL, origin.z]}>{/* the towers stand on the hill */}
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = shown(year, metric, per100)
@@ -128,7 +127,7 @@ function City({ reduce, low }) {
             height={v == null ? 0 : Math.min(Math.abs(v) * scale, MAX_HEIGHT * 1.2)}
             style={meta.style}
             ready={!!company && !!year}
-            reduce={reduce}
+           
             order={order++}
             ticker={ticker}
             facing={facing}
@@ -147,14 +146,13 @@ function City({ reduce, low }) {
  * in the haze), and the towers sink where they are before moving over, so
  * nothing vanishes or jumps in front of you.
  */
-function useDistricts(district, traveling, reduce) {
+function useDistricts(district, traveling) {
   const [drawn, setDrawn] = useState(district ? [district] : [])
   const [towersAt, setTowersAt] = useState(district)
   const id = district?.id
   useEffect(() => {
     if (!district) return
     setDrawn((list) => (list[0]?.id === district.id ? list : [district, ...list.filter((d) => d.id !== district.id)]))
-    if (reduce) { setTowersAt(district); return }
     const t = setTimeout(() => setTowersAt(district), 450) // the towers are down by then
     return () => clearTimeout(t)
   }, [id])
@@ -183,7 +181,7 @@ function measureFreeSpace(panelOpen, sheetOpen) {
  *  - Swoops over to a building when you tap it, and back out when you let go.
  *  - Slides the picture aside when the numbers panel opens.
  *  - Flies across the island to another district: up, over and down. */
-function CameraRig({ reduce }) {
+function CameraRig() {
   const { camera, size } = useThree()
   const controls = useThree((s) => s.controls)
   const selected = useStore((s) => s.selected)
@@ -236,20 +234,15 @@ function CameraRig({ reduce }) {
       offset.current.y = offset.current.goalY
       flight.current = { ...home.current } // includes dir: swing round to the home angle
     } else if (moved) {
-      // Another district: fly there (or jump, if motion is reduced).
-      if (reduce) {
-        flight.current = { ...home.current }
-        useStore.getState().setTraveling(false)
-      } else {
-        const fromOff = camera.position.clone().sub(controls.target)
-        travel.current = {
-          t: 0, dur: 2.6, fromT: controls.target.clone(), toT: target.clone(),
-          fromDir: fromOff.clone().normalize(), toDir: dir.clone(), fromDist: fromOff.length(), toDist: dist,
-          span: controls.target.distanceTo(target),
-        }
-        flight.current = null
-        controls.enabled = false
+      // Another district: fly there.
+      const fromOff = camera.position.clone().sub(controls.target)
+      travel.current = {
+        t: 0, dur: 2.6, fromT: controls.target.clone(), toT: target.clone(),
+        fromDir: fromOff.clone().normalize(), toDir: dir.clone(), fromDist: fromOff.length(), toDist: dist,
+        span: controls.target.distanceTo(target),
       }
+      flight.current = null
+      controls.enabled = false
     } else if (travel.current) {
       // The screen changed mid-flight: just land in the right place.
       travel.current.toT.copy(target)
@@ -260,7 +253,7 @@ function CameraRig({ reduce }) {
       // Refit (keeping the visitor's angle once the opening glide is over).
       flight.current = { ...home.current, dir: introDone.current ? null : dir }
     }
-  }, [camera, controls, size.width, size.height, panelOpen, sheetOpen, layout, district, reduce])
+  }, [camera, controls, size.width, size.height, panelOpen, sheetOpen, layout, district])
 
   // Fly to the tapped building, or back home.
   useEffect(() => {
@@ -288,8 +281,7 @@ function CameraRig({ reduce }) {
     const dt = Math.min(rawDt, 1 / 30)
     // Keep the city centred in the free space (smoothly, as the panel slides).
     const o = offset.current
-    if (reduce) { o.x = o.goalX; o.y = o.goalY }
-    else { easing.damp(o, 'x', o.goalX, 0.35, dt); easing.damp(o, 'y', o.goalY, 0.35, dt) }
+    easing.damp(o, 'x', o.goalX, 0.35, dt); easing.damp(o, 'y', o.goalY, 0.35, dt)
     if (!camera.view || Math.abs(camera.view.offsetX - o.x) > 0.1 || Math.abs(camera.view.offsetY - o.y) > 0.1) {
       camera.setViewOffset(size.width, size.height, o.x, o.y, size.width, size.height)
     }
@@ -322,14 +314,13 @@ function CameraRig({ reduce }) {
     if (!f || !controls) return
     const t = controls.target
     before.copy(t)
-    if (reduce) t.copy(f.target)
-    else easing.damp3(t, f.target, 0.45, dt)
+    easing.damp3(t, f.target, 0.45, dt)
     camera.position.add(before.sub(t).negate()) // move the camera along with its target
     off.copy(camera.position).sub(t)
     const d = off.length()
     off.normalize()
-    if (f.dir) off.lerp(f.dir, reduce ? 1 : 1 - Math.exp(-2.2 * dt)).normalize()
-    const nd = reduce ? f.dist : THREE.MathUtils.damp(d, f.dist, 2.6, dt)
+    if (f.dir) off.lerp(f.dir, 1 - Math.exp(-2.2 * dt)).normalize()
+    const nd = THREE.MathUtils.damp(d, f.dist, 2.6, dt)
     camera.position.copy(t).addScaledVector(off, nd)
     const done = t.distanceTo(f.target) < 0.01 && Math.abs(nd - f.dist) < 0.02 && (!f.dir || off.distanceTo(f.dir) < 0.002)
     if (done) { flight.current = null; if (f.dir) introDone.current = true }

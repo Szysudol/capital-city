@@ -16,16 +16,16 @@ import { SCENE } from '../theme'
 const PIER_START = COAST_Z + SAND - 0.1, PIER_END = COAST_Z - 7.2, DECK = 0.16
 const WHEEL = { z: PIER_END + 1.3, y: 1.3, r: 1.05, cars: 14 }
 
-export default function Coast({ low, reduce }) {
+export default function Coast({ low }) {
   return (
     <group>
       <Land />
-      <Sea reduce={reduce} />
+      <Sea />
       <Beach low={low} />
       <Pier />
-      <BigWheel reduce={reduce} />
-      <Lighthouse reduce={reduce} />
-      <Boats low={low} reduce={reduce} />
+      <BigWheel />
+      <Lighthouse />
+      <Boats low={low} />
     </group>
   )
 }
@@ -53,7 +53,7 @@ function Land() {
 }
 
 /** The sea: a rippled, glossy surface that reflects the sky, with lighter shallows and surf at the shore. */
-function Sea({ reduce }) {
+function Sea() {
   const water = useMemo(() => {
     // A calm, plain blue: only a very faint, slow swell catches the light.
     const normalMap = waterNormals()
@@ -69,7 +69,6 @@ function Sea({ reduce }) {
   const fade = useMemo(() => fadeTexture(1.4), [])
   const surfFade = useMemo(() => fadeTexture(0.8), [])
   useFrame(({ clock }, dt) => {
-    if (reduce) return
     water.normalMap.offset.x += dt * 0.0016
     water.normalMap.offset.y += dt * 0.001
     if (surf.current) surf.current.material.opacity = 0.55 + Math.sin(clock.elapsedTime * 1.4) * 0.25
@@ -187,12 +186,12 @@ function Pier() {
 }
 
 /** The big wheel: it turns slowly while its little cabins hang level. */
-function BigWheel({ reduce }) {
+function BigWheel() {
   const wheel = useRef(), cabins = useRef()
   const spokes = useMemo(() => Array.from({ length: WHEEL.cars }, (_, i) => (i / WHEEL.cars) * Math.PI * 2), [])
   const colors = ['#e2533f', '#f2c14e', '#2a9d8f', '#3d6bd8', '#ef8a3c', '#f7f3ea']
   useFrame(({ clock }) => {
-    const a = reduce ? 0.3 : clock.elapsedTime * 0.12
+    const a = clock.elapsedTime * 0.12
     if (wheel.current) wheel.current.rotation.z = a
     cabins.current?.children.forEach((c, i) => {
       const t = a + spokes[i]
@@ -240,14 +239,14 @@ function BigWheel({ reduce }) {
 }
 
 /** A stone breakwater running out from the corner of the bay, with a lighthouse at its end. */
-function Lighthouse({ reduce }) {
+function Lighthouse() {
   const lamp = useRef()
   const cx = COAST_X + COAST_R, cz = COAST_Z + COAST_R
   const a = Math.PI * 1.25, out = 4.2
   const start = [cx + Math.cos(a) * COAST_R, cz + Math.sin(a) * COAST_R]
   const end = [start[0] + Math.cos(a) * out, start[1] + Math.sin(a) * out]
   useFrame(({ clock }) => {
-    if (lamp.current && !reduce) lamp.current.material.emissiveIntensity = 0.8 + Math.max(0, Math.sin(clock.elapsedTime * 1.6)) * 1.6
+    if (lamp.current) lamp.current.material.emissiveIntensity = 0.8 + Math.max(0, Math.sin(clock.elapsedTime * 1.6)) * 1.6
   })
   return (
     <group>
@@ -297,7 +296,7 @@ const sailGeo = (() => {
 })()
 
 /** Sailing boats drifting in slow loops, and a ferry crossing the bay. */
-function Boats({ low, reduce }) {
+function Boats({ low }) {
   const hulls = useRef(), sails = useRef(), masts = useRef()
   const boats = useMemo(() => {
     const rand = seeded(71)
@@ -313,7 +312,7 @@ function Boats({ low, reduce }) {
   const p = useMemo(() => ({}), [])
   useFrame(({ clock }) => {
     if (!hulls.current) return
-    const t = reduce ? 0 : clock.elapsedTime
+    const t = clock.elapsedTime
     boats.forEach((b, i) => {
       b.path.at(b.s0 + t * b.speed, p)
       const bob = Math.sin(t * 1.3 + b.phase)
