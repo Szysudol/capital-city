@@ -1,0 +1,50 @@
+{
+  "_note": "Which XBRL tags hold each metric. For every year the pipeline tries the tags in order and uses the first one that has a value. 'sum_of' is a last-resort fallback: add these tags together (only if ALL of them exist for that year). The tag actually used is logged in DATA_QUALITY.md.",
+  "metrics": {
+    "revenue": {
+      "label": "Revenue", "group": "income",
+      "tags": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet"]
+    },
+    "costOfRevenue": {
+      "label": "Cost of revenue", "group": "income",
+      "tags": ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold", "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization"]
+    },
+    "rnd": {
+      "label": "R&D", "group": "income",
+      "tags": ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"]
+    },
+    "sga": {
+      "label": "Sales, general & admin", "group": "income",
+      "tags": ["SellingGeneralAndAdministrativeExpense"],
+      "sum_of": ["SellingAndMarketingExpense", "GeneralAndAdministrativeExpense"]
+    },
+    "operatingIncome": {
+      "label": "Operating profit", "group": "income",
+      "tags": ["OperatingIncomeLoss"]
+    },
+    "netIncome": {
+      "label": "Net income", "group": "income",
+      "tags": ["NetIncomeLoss", "ProfitLoss"]
+    },
+    "operatingCashFlow": {
+      "label": "Operating cash flow", "group": "cash",
+      "tags": ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+    },
+    "capex": {
+      "label": "Capital expenditures", "group": "cash",
+      "tags": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsForCapitalImprovements"]
+    },
+    "buybacks": {
+      "label": "Stock buybacks", "group": "cash",
+      "tags": ["PaymentsForRepurchaseOfCommonStock", "PaymentsForRepurchaseOfEquity"]
+    },
+    "dividends": {
+      "label": "Dividends", "group": "cash",
+      "tags": ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock"]
+    },
+    "acquisitions": {
+      "label": "Acquisitions", "group": "cash",
+      "tags": ["PaymentsToAcquireBusinessesNetOfCashAcquired", "PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets", "PaymentsToAcquireBusinessesGross"]
+    }
+  }
+}

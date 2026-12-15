@@ -1,0 +1,12 @@
+{
+  "_note": "Hand-entered numbers for years the SEC's structured data doesn't cover (e.g. pre-IPO years from an S-1 prospectus). Only fills gaps: SEC data always wins. Every entry MUST have a source link. Values are in US dollars (not millions).",
+  "_example": {
+    "ticker": "XXXX",
+    "fiscalYearEnd": "2023-12-31",
+    "fiscalYearStart": "2023-01-01",
+    "metric": "revenue",
+    "value": 1234000000,
+    "source": "https://www.sec.gov/Archives/edgar/data/.../s-1.htm (page 85, Consolidated Statements of Operations)"
+  },
+  "entries": []
+}

@@ -1,0 +1,33 @@
+// Small helpers for showing numbers and dates.
+
+export function money(v) {
+  if (v == null) return '—'
+  const a = Math.abs(v)
+  const sign = v < 0 ? '−' : ''
+  if (a >= 1e12) return `${sign}$${(a / 1e12).toFixed(2)}T`
+  if (a >= 1e9) return `${sign}$${(a / 1e9).toFixed(a >= 1e11 ? 0 : 1)}B`
+  if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(0)}M`
+  return `${sign}$${a.toLocaleString('en-US')}`
+}
+
+/** Change from prev to cur as a fraction (0.25 = +25%), or null if not comparable. */
+export function change(cur, prev) {
+  if (cur == null || prev == null || prev === 0) return null
+  return (cur - prev) / Math.abs(prev)
+}
+
+export function pct(f, signed = false) {
+  if (f == null) return '—'
+  const s = (f * 100).toFixed(Math.abs(f) < 0.1 ? 1 : 0)
+  return `${signed && f > 0 ? '+' : ''}${s}%`
+}
+
+export function monthYear(iso) {
+  if (!iso) return ''
+  return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+}
+
+/** Link to the filing on SEC EDGAR, from its accession number. */
+export function filingUrl(cik, accn) {
+  return `https://www.sec.gov/Archives/edgar/data/${cik}/${accn.replaceAll('-', '')}/${accn}-index.htm`
+}

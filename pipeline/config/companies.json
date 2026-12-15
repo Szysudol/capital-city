@@ -1,0 +1,17 @@
+{
+  "_note": "The companies the pipeline pulls. CIK = the SEC's ID number for the company. 'category' groups companies in the compare view (V2). Add the other 15 companies here in Version 2.",
+  "categories": {
+    "megacaps": "Megacaps",
+    "chips": "Chips",
+    "software": "Software & cloud",
+    "consumer": "Consumer tech",
+    "frontier": "AI & frontier"
+  },
+  "companies": [
+    { "ticker": "AAPL", "name": "Apple",     "cik": 320193,  "category": "megacaps", "color": "#c9d4e6" },
+    { "ticker": "MSFT", "name": "Microsoft", "cik": 789019,  "category": "megacaps", "color": "#8fb8f0" },
+    { "ticker": "META", "name": "Meta",      "cik": 1326801, "category": "megacaps", "color": "#7f9cf5" },
+    { "ticker": "NVDA", "name": "Nvidia",    "cik": 1045810, "category": "chips",    "color": "#9be38a" },
+    { "ticker": "TSLA", "name": "Tesla",     "cik": 1318605, "category": "frontier", "color": "#f2a38c" }
+  ]
+}

@@ -1,0 +1,73 @@
+import { Component, lazy, Suspense, useEffect, useState } from 'react'
+import { useStore } from './store'
+import { hasWebGL } from './lib/device'
+import TopBar from './components/TopBar'
+import TimeMachine from './components/TimeMachine'
+import DetailPanel from './components/DetailPanel'
+import Fallback2D from './components/Fallback2D'
+
+// The 3D city is downloaded separately, after the page is already usable.
+const Scene = lazy(() => import('./three/Scene'))
+
+export default function App() {
+  const [webgl] = useState(hasWebGL)
+  useStartup()
+  useShareableUrl()
+
+  return (
+    <div className="app">
+      <main className="stage">
+        {webgl ? (
+          <ErrorBoundary fallback={<Fallback2D />}>
+            <Suspense fallback={<Fallback2D />}>
+              <Scene />
+            </Suspense>
+          </ErrorBoundary>
+        ) : (
+          <Fallback2D />
+        )}
+      </main>
+      <TopBar />
+      <DetailPanel />
+      <TimeMachine />
+    </div>
+  )
+}
+
+/** Load the data. Open on the company/year in the link if there is one;
+ *  otherwise start at the first year and play through to today. */
+function useStartup() {
+  useEffect(() => {
+    const s = useStore.getState()
+    s.loadIndex().then((index) => {
+      const params = new URLSearchParams(location.search)
+      const periods = index.periods.annual
+      const ticker = index.companies.some((c) => c.ticker === params.get('c')) ? params.get('c') : s.ticker
+      s.setTicker(ticker)
+      if (periods.includes(params.get('y'))) {
+        s.setPeriod(params.get('y'))
+      } else {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+        s.setPeriod(reduce ? periods.at(-1) : periods[0])
+        if (!reduce) setTimeout(() => useStore.getState().setPlaying(true), 900)
+      }
+    })
+  }, [])
+}
+
+/** Keep ?c=NVDA&y=2024 in the address bar so any view can be shared as a link. */
+function useShareableUrl() {
+  const ticker = useStore((s) => s.ticker)
+  const period = useStore((s) => s.period)
+  useEffect(() => {
+    if (!period) return
+    history.replaceState(null, '', `?c=${ticker}&y=${period}`)
+  }, [ticker, period])
+}
+
+/** If the 3D city crashes for any reason, show the 2D version instead. */
+class ErrorBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? this.props.fallback : this.props.children }
+}

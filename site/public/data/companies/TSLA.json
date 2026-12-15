@@ -1,0 +1,933 @@
+{
+ "ticker": "TSLA",
+ "name": "Tesla",
+ "cik": 1318605,
+ "fiscalYearEnd": "Fiscal year ends in December",
+ "annual": [
+  {
+   "key": "2015",
+   "fiscalLabel": "FY2015",
+   "start": "2015-01-01",
+   "end": "2015-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 4046025000,
+     "tag": "Revenues",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "costOfRevenue": {
+     "value": 3122522000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "rnd": {
+     "value": 717900000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "sga": {
+     "value": 922232000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "operatingIncome": {
+     "value": -716629000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "netIncome": {
+     "value": -888663000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "operatingCashFlow": {
+     "value": -524499000,
+     "tag": "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "capex": {
+     "value": 1634850000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 12260000,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001564590-18-002956",
+     "filed": "2018-02-23"
+    },
+    "otherOperating": {
+     "value": 0,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2016",
+   "fiscalLabel": "FY2016",
+   "start": "2016-01-01",
+   "end": "2016-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 7000132000,
+     "tag": "Revenues",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "costOfRevenue": {
+     "value": 5400875000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "rnd": {
+     "value": 834408000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "sga": {
+     "value": 1432189000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "operatingIncome": {
+     "value": -667340000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "netIncome": {
+     "value": -674914000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "operatingCashFlow": {
+     "value": -123829000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "capex": {
+     "value": 1280802000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": -342719000,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "otherOperating": {
+     "value": 0,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2017",
+   "fiscalLabel": "FY2017",
+   "start": "2017-01-01",
+   "end": "2017-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 11759000000,
+     "tag": "Revenues",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "costOfRevenue": {
+     "value": 9536000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "rnd": {
+     "value": 1378000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "sga": {
+     "value": 2477000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "operatingIncome": {
+     "value": -1632000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "netIncome": {
+     "value": -1962000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "operatingCashFlow": {
+     "value": -61000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "capex": {
+     "value": 3415000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 115000000,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001564590-20-004475",
+     "filed": "2020-02-13"
+    },
+    "otherOperating": {
+     "value": 0,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2018",
+   "fiscalLabel": "FY2018",
+   "start": "2018-01-01",
+   "end": "2018-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 21461268000,
+     "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "form": "10-K",
+     "accn": "0001564590-19-003165",
+     "filed": "2019-02-19"
+    },
+    "costOfRevenue": {
+     "value": 17419000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001564590-21-004599",
+     "filed": "2021-02-08"
+    },
+    "rnd": {
+     "value": 1460000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001564590-21-004599",
+     "filed": "2021-02-08"
+    },
+    "sga": {
+     "value": 2835000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001564590-21-004599",
+     "filed": "2021-02-08"
+    },
+    "operatingIncome": {
+     "value": -388000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001564590-21-004599",
+     "filed": "2021-02-08"
+    },
+    "netIncome": {
+     "value": -976000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001564590-21-004599",
+     "filed": "2021-02-08"
+    },
+    "operatingCashFlow": {
+     "value": 2098000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0001564590-21-004599",
+     "filed": "2021-02-08"
+    },
+    "capex": {
+     "value": 2101000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001564590-21-004599",
+     "filed": "2021-02-08"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 18000000,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001564590-21-004599",
+     "filed": "2021-02-08"
+    },
+    "otherOperating": {
+     "value": 135268000,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2019",
+   "fiscalLabel": "FY2019",
+   "start": "2019-01-01",
+   "end": "2019-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 24578000000,
+     "tag": "Revenues",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "costOfRevenue": {
+     "value": 20509000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "rnd": {
+     "value": 1343000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "sga": {
+     "value": 2646000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "operatingIncome": {
+     "value": -69000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "netIncome": {
+     "value": -862000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "operatingCashFlow": {
+     "value": 2405000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "capex": {
+     "value": 1327000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 45000000,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0000950170-22-000796",
+     "filed": "2022-02-07"
+    },
+    "otherOperating": {
+     "value": 149000000,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2020",
+   "fiscalLabel": "FY2020",
+   "start": "2020-01-01",
+   "end": "2020-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 31536000000,
+     "tag": "Revenues",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "costOfRevenue": {
+     "value": 24906000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "rnd": {
+     "value": 1491000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "sga": {
+     "value": 3145000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "operatingIncome": {
+     "value": 1994000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "netIncome": {
+     "value": 721000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "operatingCashFlow": {
+     "value": 5943000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "capex": {
+     "value": 3157000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 13000000,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0000950170-23-001409",
+     "filed": "2023-01-31"
+    },
+    "otherOperating": {
+     "value": 0,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2021",
+   "fiscalLabel": "FY2021",
+   "start": "2021-01-01",
+   "end": "2021-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 53823000000,
+     "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "costOfRevenue": {
+     "value": 40217000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "rnd": {
+     "value": 2593000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "sga": {
+     "value": 4517000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "operatingIncome": {
+     "value": 6523000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "netIncome": {
+     "value": 5519000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "operatingCashFlow": {
+     "value": 11497000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "capex": {
+     "value": 6482000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 0,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001628280-24-002390",
+     "filed": "2024-01-29"
+    },
+    "otherOperating": {
+     "value": -27000000,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2022",
+   "fiscalLabel": "FY2022",
+   "start": "2022-01-01",
+   "end": "2022-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 81462000000,
+     "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "costOfRevenue": {
+     "value": 60609000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "rnd": {
+     "value": 3075000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "sga": {
+     "value": 3946000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "operatingIncome": {
+     "value": 13656000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "netIncome": {
+     "value": 12556000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "operatingCashFlow": {
+     "value": 14724000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "capex": {
+     "value": 7158000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 0,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001628280-25-003063",
+     "filed": "2025-01-30"
+    },
+    "otherOperating": {
+     "value": 176000000,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2023",
+   "fiscalLabel": "FY2023",
+   "start": "2023-01-01",
+   "end": "2023-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 96773000000,
+     "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "costOfRevenue": {
+     "value": 79113000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "rnd": {
+     "value": 3969000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "sga": {
+     "value": 4800000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "operatingIncome": {
+     "value": 8891000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "netIncome": {
+     "value": 14997000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "operatingCashFlow": {
+     "value": 13256000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "capex": {
+     "value": 8899000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 64000000,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "otherOperating": {
+     "value": 0,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2024",
+   "fiscalLabel": "FY2024",
+   "start": "2024-01-01",
+   "end": "2024-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 97690000000,
+     "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "costOfRevenue": {
+     "value": 80240000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "rnd": {
+     "value": 4540000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "sga": {
+     "value": 5150000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "operatingIncome": {
+     "value": 7076000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "netIncome": {
+     "value": 7091000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "operatingCashFlow": {
+     "value": 14923000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "capex": {
+     "value": 11342000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 0,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "otherOperating": {
+     "value": 684000000,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  },
+  {
+   "key": "2025",
+   "fiscalLabel": "FY2025",
+   "start": "2025-01-01",
+   "end": "2025-12-31",
+   "metrics": {
+    "revenue": {
+     "value": 94827000000,
+     "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "costOfRevenue": {
+     "value": 77733000000,
+     "tag": "CostOfRevenue",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "rnd": {
+     "value": 6411000000,
+     "tag": "ResearchAndDevelopmentExpense",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "sga": {
+     "value": 5834000000,
+     "tag": "SellingGeneralAndAdministrativeExpense",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "operatingIncome": {
+     "value": 4355000000,
+     "tag": "OperatingIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "netIncome": {
+     "value": 3794000000,
+     "tag": "NetIncomeLoss",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "operatingCashFlow": {
+     "value": 14747000000,
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "capex": {
+     "value": 8527000000,
+     "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "buybacks": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "dividends": {
+     "value": null,
+     "flag": "not_reported"
+    },
+    "acquisitions": {
+     "value": 0,
+     "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+     "form": "10-K",
+     "accn": "0001628280-26-003952",
+     "filed": "2026-01-29"
+    },
+    "otherOperating": {
+     "value": 494000000,
+     "derived": true,
+     "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome"
+    }
+   }
+  }
+ ],
+ "quarterly": []
+}

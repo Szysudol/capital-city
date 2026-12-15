@@ -1,0 +1,186 @@
+{
+ "generatedAt": "2026-12-15 20:08 UTC",
+ "categories": {
+  "megacaps": "Megacaps",
+  "chips": "Chips",
+  "software": "Software & cloud",
+  "consumer": "Consumer tech",
+  "frontier": "AI & frontier"
+ },
+ "companies": [
+  {
+   "ticker": "AAPL",
+   "name": "Apple",
+   "cik": 320193,
+   "category": "megacaps",
+   "color": "#c9d4e6",
+   "fiscalYearEnd": "Fiscal year ends in September",
+   "annual": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "ticker": "MSFT",
+   "name": "Microsoft",
+   "cik": 789019,
+   "category": "megacaps",
+   "color": "#8fb8f0",
+   "fiscalYearEnd": "Fiscal year ends in June",
+   "annual": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "ticker": "META",
+   "name": "Meta",
+   "cik": 1326801,
+   "category": "megacaps",
+   "color": "#7f9cf5",
+   "fiscalYearEnd": "Fiscal year ends in December",
+   "annual": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ]
+  },
+  {
+   "ticker": "NVDA",
+   "name": "Nvidia",
+   "cik": 1045810,
+   "category": "chips",
+   "color": "#9be38a",
+   "fiscalYearEnd": "Fiscal year ends in January",
+   "annual": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ]
+  },
+  {
+   "ticker": "TSLA",
+   "name": "Tesla",
+   "cik": 1318605,
+   "category": "frontier",
+   "color": "#f2a38c",
+   "fiscalYearEnd": "Fiscal year ends in December",
+   "annual": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ]
+  }
+ ],
+ "periods": {
+  "annual": [
+   "2015",
+   "2016",
+   "2017",
+   "2018",
+   "2019",
+   "2020",
+   "2021",
+   "2022",
+   "2023",
+   "2024",
+   "2025",
+   "2026"
+  ],
+  "quarterly": []
+ },
+ "metrics": {
+  "revenue": {
+   "label": "Revenue",
+   "group": "income"
+  },
+  "costOfRevenue": {
+   "label": "Cost of revenue",
+   "group": "income"
+  },
+  "rnd": {
+   "label": "R&D",
+   "group": "income"
+  },
+  "sga": {
+   "label": "Sales, general & admin",
+   "group": "income"
+  },
+  "operatingIncome": {
+   "label": "Operating profit",
+   "group": "income"
+  },
+  "netIncome": {
+   "label": "Net income",
+   "group": "income"
+  },
+  "operatingCashFlow": {
+   "label": "Operating cash flow",
+   "group": "cash"
+  },
+  "capex": {
+   "label": "Capital expenditures",
+   "group": "cash"
+  },
+  "buybacks": {
+   "label": "Stock buybacks",
+   "group": "cash"
+  },
+  "dividends": {
+   "label": "Dividends",
+   "group": "cash"
+  },
+  "acquisitions": {
+   "label": "Acquisitions",
+   "group": "cash"
+  },
+  "otherOperating": {
+   "label": "Other operating costs",
+   "group": "income"
+  }
+ }
+}

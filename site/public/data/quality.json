@@ -1,0 +1,1600 @@
+{
+ "generatedAt": "2026-12-15 20:08 UTC",
+ "companies": [
+  {
+   "ticker": "AAPL",
+   "name": "Apple",
+   "years": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "metrics": [
+    {
+     "metric": "revenue",
+     "label": "Revenue",
+     "tags": [
+      {
+       "tag": "SalesRevenueNet",
+       "years": [
+        "2015"
+       ]
+      },
+      {
+       "tag": "Revenues",
+       "years": [
+        "2016"
+       ]
+      },
+      {
+       "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+       "years": [
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "costOfRevenue",
+     "label": "Cost of revenue",
+     "tags": [
+      {
+       "tag": "CostOfGoodsAndServicesSold",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "rnd",
+     "label": "R&D",
+     "tags": [
+      {
+       "tag": "ResearchAndDevelopmentExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "sga",
+     "label": "Sales, general & admin",
+     "tags": [
+      {
+       "tag": "SellingGeneralAndAdministrativeExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingIncome",
+     "label": "Operating profit",
+     "tags": [
+      {
+       "tag": "OperatingIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "netIncome",
+     "label": "Net income",
+     "tags": [
+      {
+       "tag": "NetIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingCashFlow",
+     "label": "Operating cash flow",
+     "tags": [
+      {
+       "tag": "NetCashProvidedByUsedInOperatingActivities",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "capex",
+     "label": "Capital expenditures",
+     "tags": [
+      {
+       "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "buybacks",
+     "label": "Stock buybacks",
+     "tags": [
+      {
+       "tag": "PaymentsForRepurchaseOfCommonStock",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "dividends",
+     "label": "Dividends",
+     "tags": [
+      {
+       "tag": "PaymentsOfDividends",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "acquisitions",
+     "label": "Acquisitions",
+     "tags": [
+      {
+       "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022"
+       ]
+      }
+     ],
+     "missing": [
+      "2023",
+      "2024",
+      "2025",
+      "2026"
+     ],
+     "notReported": []
+    },
+    {
+     "metric": "otherOperating",
+     "label": "Other operating costs (derived)",
+     "tags": [
+      {
+       "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    }
+   ]
+  },
+  {
+   "ticker": "MSFT",
+   "name": "Microsoft",
+   "years": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "metrics": [
+    {
+     "metric": "revenue",
+     "label": "Revenue",
+     "tags": [
+      {
+       "tag": "SalesRevenueNet",
+       "years": [
+        "2015"
+       ]
+      },
+      {
+       "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+       "years": [
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "costOfRevenue",
+     "label": "Cost of revenue",
+     "tags": [
+      {
+       "tag": "CostOfRevenue",
+       "years": [
+        "2015",
+        "2016",
+        "2017"
+       ]
+      },
+      {
+       "tag": "CostOfGoodsAndServicesSold",
+       "years": [
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "rnd",
+     "label": "R&D",
+     "tags": [
+      {
+       "tag": "ResearchAndDevelopmentExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "sga",
+     "label": "Sales, general & admin",
+     "tags": [
+      {
+       "tag": "SellingAndMarketingExpense + GeneralAndAdministrativeExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingIncome",
+     "label": "Operating profit",
+     "tags": [
+      {
+       "tag": "OperatingIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "netIncome",
+     "label": "Net income",
+     "tags": [
+      {
+       "tag": "NetIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingCashFlow",
+     "label": "Operating cash flow",
+     "tags": [
+      {
+       "tag": "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+       "years": [
+        "2015"
+       ]
+      },
+      {
+       "tag": "NetCashProvidedByUsedInOperatingActivities",
+       "years": [
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "capex",
+     "label": "Capital expenditures",
+     "tags": [
+      {
+       "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "buybacks",
+     "label": "Stock buybacks",
+     "tags": [
+      {
+       "tag": "PaymentsForRepurchaseOfCommonStock",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "dividends",
+     "label": "Dividends",
+     "tags": [
+      {
+       "tag": "PaymentsOfDividendsCommonStock",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "acquisitions",
+     "label": "Acquisitions",
+     "tags": [],
+     "missing": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025",
+      "2026"
+     ],
+     "notReported": []
+    },
+    {
+     "metric": "otherOperating",
+     "label": "Other operating costs (derived)",
+     "tags": [
+      {
+       "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    }
+   ]
+  },
+  {
+   "ticker": "META",
+   "name": "Meta",
+   "years": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ],
+   "metrics": [
+    {
+     "metric": "revenue",
+     "label": "Revenue",
+     "tags": [
+      {
+       "tag": "Revenues",
+       "years": [
+        "2015"
+       ]
+      },
+      {
+       "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+       "years": [
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "costOfRevenue",
+     "label": "Cost of revenue",
+     "tags": [
+      {
+       "tag": "CostOfRevenue",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "rnd",
+     "label": "R&D",
+     "tags": [
+      {
+       "tag": "ResearchAndDevelopmentExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "sga",
+     "label": "Sales, general & admin",
+     "tags": [
+      {
+       "tag": "SellingAndMarketingExpense + GeneralAndAdministrativeExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingIncome",
+     "label": "Operating profit",
+     "tags": [
+      {
+       "tag": "OperatingIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "netIncome",
+     "label": "Net income",
+     "tags": [
+      {
+       "tag": "NetIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingCashFlow",
+     "label": "Operating cash flow",
+     "tags": [
+      {
+       "tag": "NetCashProvidedByUsedInOperatingActivities",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "capex",
+     "label": "Capital expenditures",
+     "tags": [
+      {
+       "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "buybacks",
+     "label": "Stock buybacks",
+     "tags": [
+      {
+       "tag": "PaymentsForRepurchaseOfCommonStock",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "dividends",
+     "label": "Dividends",
+     "tags": [
+      {
+       "tag": "PaymentsOfDividends",
+       "years": [
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021"
+     ],
+     "notReported": []
+    },
+    {
+     "metric": "acquisitions",
+     "label": "Acquisitions",
+     "tags": [],
+     "missing": [],
+     "notReported": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025"
+     ]
+    },
+    {
+     "metric": "otherOperating",
+     "label": "Other operating costs (derived)",
+     "tags": [
+      {
+       "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    }
+   ]
+  },
+  {
+   "ticker": "NVDA",
+   "name": "Nvidia",
+   "years": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ],
+   "metrics": [
+    {
+     "metric": "revenue",
+     "label": "Revenue",
+     "tags": [
+      {
+       "tag": "Revenues",
+       "years": [
+        "2015",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      },
+      {
+       "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+       "years": [
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "costOfRevenue",
+     "label": "Cost of revenue",
+     "tags": [
+      {
+       "tag": "CostOfRevenue",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      },
+      {
+       "tag": "CostOfGoodsAndServicesSold",
+       "years": [
+        "2018"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "rnd",
+     "label": "R&D",
+     "tags": [
+      {
+       "tag": "ResearchAndDevelopmentExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "sga",
+     "label": "Sales, general & admin",
+     "tags": [
+      {
+       "tag": "SellingGeneralAndAdministrativeExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingIncome",
+     "label": "Operating profit",
+     "tags": [
+      {
+       "tag": "OperatingIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "netIncome",
+     "label": "Net income",
+     "tags": [
+      {
+       "tag": "NetIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingCashFlow",
+     "label": "Operating cash flow",
+     "tags": [
+      {
+       "tag": "NetCashProvidedByUsedInOperatingActivities",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "capex",
+     "label": "Capital expenditures",
+     "tags": [
+      {
+       "tag": "PaymentsToAcquireProductiveAssets",
+       "years": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020"
+     ],
+     "notReported": []
+    },
+    {
+     "metric": "buybacks",
+     "label": "Stock buybacks",
+     "tags": [
+      {
+       "tag": "PaymentsForRepurchaseOfCommonStock",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "dividends",
+     "label": "Dividends",
+     "tags": [
+      {
+       "tag": "PaymentsOfDividends",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "acquisitions",
+     "label": "Acquisitions",
+     "tags": [
+      {
+       "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+       "years": [
+        "2015",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [
+      "2016",
+      "2017"
+     ],
+     "notReported": []
+    },
+    {
+     "metric": "otherOperating",
+     "label": "Other operating costs (derived)",
+     "tags": [
+      {
+       "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    }
+   ]
+  },
+  {
+   "ticker": "TSLA",
+   "name": "Tesla",
+   "years": [
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ],
+   "metrics": [
+    {
+     "metric": "revenue",
+     "label": "Revenue",
+     "tags": [
+      {
+       "tag": "Revenues",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2019",
+        "2020"
+       ]
+      },
+      {
+       "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+       "years": [
+        "2018",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "costOfRevenue",
+     "label": "Cost of revenue",
+     "tags": [
+      {
+       "tag": "CostOfRevenue",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "rnd",
+     "label": "R&D",
+     "tags": [
+      {
+       "tag": "ResearchAndDevelopmentExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "sga",
+     "label": "Sales, general & admin",
+     "tags": [
+      {
+       "tag": "SellingGeneralAndAdministrativeExpense",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingIncome",
+     "label": "Operating profit",
+     "tags": [
+      {
+       "tag": "OperatingIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "netIncome",
+     "label": "Net income",
+     "tags": [
+      {
+       "tag": "NetIncomeLoss",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "operatingCashFlow",
+     "label": "Operating cash flow",
+     "tags": [
+      {
+       "tag": "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+       "years": [
+        "2015"
+       ]
+      },
+      {
+       "tag": "NetCashProvidedByUsedInOperatingActivities",
+       "years": [
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "capex",
+     "label": "Capital expenditures",
+     "tags": [
+      {
+       "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "buybacks",
+     "label": "Stock buybacks",
+     "tags": [],
+     "missing": [],
+     "notReported": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025"
+     ]
+    },
+    {
+     "metric": "dividends",
+     "label": "Dividends",
+     "tags": [],
+     "missing": [],
+     "notReported": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025"
+     ]
+    },
+    {
+     "metric": "acquisitions",
+     "label": "Acquisitions",
+     "tags": [
+      {
+       "tag": "PaymentsToAcquireBusinessesNetOfCashAcquired",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    },
+    {
+     "metric": "otherOperating",
+     "label": "Other operating costs (derived)",
+     "tags": [
+      {
+       "tag": "revenue - costOfRevenue - rnd - sga - operatingIncome",
+       "years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+       ]
+      }
+     ],
+     "missing": [],
+     "notReported": []
+    }
+   ]
+  }
+ ]
+}
