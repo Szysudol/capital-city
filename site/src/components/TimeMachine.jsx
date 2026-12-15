@@ -1,10 +1,11 @@
 // The dock at the bottom: a one-line headline for the period, then the time
 // machine (back to start, step, play, step, speed, scrubber), the Year/Quarter
 // switch, the Dollars / Per $100 of sales switch and a usage hint. The list of periods comes from
-// data/index.json, so it grows by itself when the pipeline adds new filings.
+// data/index.json (the selected company's own years), so it grows by itself when the
+// pipeline adds new filings and never plays into a year a company hasn't reported.
 
 import { useEffect, useRef, useState } from 'react'
-import { periodLabel, useCompanyYear, useStore } from '../store'
+import { periodLabel, periodsFor, useCompanyYear, useStore } from '../store'
 import { headline } from '../lib/headline'
 
 const STEP_MS = { annual: 1500, quarterly: 800 }
@@ -13,7 +14,8 @@ const NONE = []
 
 export default function TimeMachine() {
   const mode = useStore((s) => s.mode)
-  const periods = useStore((s) => s.index?.periods[mode] ?? NONE)
+  const periods = useStore((s) => (s.index ? periodsFor(s.index, s.ticker, mode) : NONE))
+  const hasQuarters = useStore((s) => !s.index || periodsFor(s.index, s.ticker, 'quarterly').length > 0)
   const period = useStore((s) => s.period)
   const playing = useStore((s) => s.playing)
   const speed = useStore((s) => s.speed)
@@ -80,7 +82,7 @@ export default function TimeMachine() {
   const ticks = periods.map((p, n) => ({ p, n })).filter(({ p, n }) =>
     mode === 'annual'
       ? n === 0 || n === last || (Number(p) % 5 === 0 && n > 1 && last - n > 1)
-      : p.endsWith('Q1') && Number(p.slice(0, 4)) % 2 === 1)
+      : n === 0 || (p.endsWith('Q1') && Number(p.slice(0, 4)) % 2 === 1 && n > 2))
   const line = company ? headline(company, year, prev, periodLabel(period), per100) : ''
 
   return (
@@ -142,7 +144,8 @@ export default function TimeMachine() {
 
         <div className={`mode ${mode === 'quarterly' ? 'is-q' : ''}`} role="group" aria-label="View by">
           <button aria-pressed={mode === 'annual'} onClick={() => setMode('annual')}>Year</button>
-          <button aria-pressed={mode === 'quarterly'} onClick={() => setMode('quarterly')}>Quarter</button>
+          <button aria-pressed={mode === 'quarterly'} onClick={() => setMode('quarterly')} disabled={!hasQuarters}
+            title={hasQuarters ? undefined : 'No quarterly reports filed yet'}>Quarter</button>
         </div>
       </div>
 

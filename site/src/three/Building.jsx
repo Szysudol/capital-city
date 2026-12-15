@@ -11,7 +11,7 @@ import * as THREE from 'three'
 import { curtainWall, FLOORS_PER_TILE, lobbyTexture } from './textures'
 import { ROW_TINTS, SCENE, STREETS } from '../theme'
 import { useStore } from '../store'
-import { live, lot, origin } from './layout'
+import { HILL, live, lot, origin } from './layout'
 import Flag from './Flag'
 
 // ---------- Shared shapes (built once). All have their base at y = 0. ----------
@@ -95,7 +95,7 @@ export default function Building({ metric, value, height, style, reduce, order, 
     if (reduce) anim.lift = lift
     else easing.damp(anim, 'lift', lift, 0.15, dt)
     root.current.position.set(homeX, anim.lift, homeZ)
-    live[metric] = { h: H, x: homeX + origin.x, y: anim.lift, z: homeZ + origin.z }
+    live[metric] = { h: H, x: homeX + origin.x, y: HILL + anim.lift, z: homeZ + origin.z }
 
     // 2. The tower's parts: lobby, lower tier, set-back upper tier, crown, roof
     const pH = Math.min(0.16, H * 0.6)
@@ -135,7 +135,7 @@ export default function Building({ metric, value, height, style, reduce, order, 
 
     // 3. The flag stands on the roof (or on the ground, if there is no tower)
     if (flag.current) { flag.current.position.y = missing ? 0 : top + (H > 0.35 ? 0.03 : 0); flag.current.scale.setScalar((missing ? 0.65 : 1) * flagSize) }
-    live[metric].top = 0.05 + anim.lift + top
+    live[metric].top = HILL + 0.05 + anim.lift + top
 
     // 4. Fade the others when one tower is selected
     const opacity = anySelected && !selected ? 0.18 : 1

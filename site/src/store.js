@@ -31,9 +31,13 @@ export const useStore = create((set, get) => ({
   setPanelOpen: (panelOpen) => set({ panelOpen }),
 
   setTicker: (ticker) => {
-    const { index, ticker: old } = get()
+    const { index, ticker: old, period } = get()
+    let { mode } = get()
     const away = index && districtFor(index, ticker) !== districtFor(index, old)
-    set({ ticker, selected: null, traveling: !!away })
+    // Stay on the same year if this company reported it; otherwise the closest one it did.
+    if (index && !periodsFor(index, ticker, mode).length) mode = 'annual' // e.g. no quarterly reports yet
+    const next = index ? closestPeriod(periodsFor(index, ticker, mode), mode === get().mode ? period : period?.slice(0, 4)) : period
+    set({ ticker, mode, period: next, selected: null, traveling: !!away })
     get().loadCompany(ticker)
   },
   setTraveling: (traveling) => set({ traveling }),
@@ -48,9 +52,10 @@ export const useStore = create((set, get) => ({
 
   /** Switch between year and quarter view, keeping roughly the same point in time. */
   setMode: (mode) => {
-    const { index, period, mode: old } = get()
+    const { index, period, mode: old, ticker } = get()
     if (!index || mode === old) return
-    const list = index.periods[mode]
+    const list = periodsFor(index, ticker, mode)
+    if (!list.length) return
     let next
     if (mode === 'quarterly') next = list.filter((k) => k.startsWith(period)).at(-1)
     else next = period?.slice(0, 4)
@@ -83,6 +88,16 @@ export const useStore = create((set, get) => ({
 
 /** The district a company's towers stand in. */
 export const districtFor = (index, ticker) => districtOf(index?.companies.find((c) => c.ticker === ticker)?.category)
+
+/** The years (or quarters) one company has numbers for, in order. */
+export const periodsFor = (index, ticker, mode) =>
+  index?.companies.find((c) => c.ticker === ticker)?.[mode] ?? index?.periods[mode] ?? []
+
+/** The period itself if it's in the list, else the nearest one before it (or the first). */
+export function closestPeriod(list, period) {
+  if (!list.length || list.includes(period)) return period
+  return list.filter((k) => k <= (period ?? '')).at(-1) ?? list[0]
+}
 
 /** Label for a period key: "2024" or "Q3 2024". */
 export const periodLabel = (key) => (key?.includes('-Q') ? `Q${key.slice(-1)} ${key.slice(0, 4)}` : key ?? '')

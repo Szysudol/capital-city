@@ -22,8 +22,9 @@ import Coast from './Coast'
 import Landmarks from './Landmarks'
 import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
+import { HILL_TOP, HILL_FOOT } from './hill'
 import { roadTexture } from './textures'
-import { facingFor, lot, SPACING } from './layout'
+import { HILL, lot } from './layout'
 import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
 
 export default function Surroundings({ low, reduce, portrait, district }) {
@@ -32,11 +33,14 @@ export default function Surroundings({ low, reduce, portrait, district }) {
     <group>
       <group position={[center[0], 0, center[1]]}>
         <District />
+        <Hill />
         <Roads />
         <Lamps />
         <DistrictGreen low={low} reduce={reduce} active />
-        <RowSigns portrait={portrait} />
-        <RowGlow />
+        <group position-y={HILL}>
+          <RowSigns portrait={portrait} />
+          <RowGlow />
+        </group>
       </group>
       <IslandTrees low={low} center={center} />
       <Outskirts low={low} center={center} />
@@ -49,24 +53,74 @@ export default function Surroundings({ low, reduce, portrait, district }) {
   )
 }
 
-/** The money district: sidewalks, stone paving either side of the avenue, and lawns along its edges. */
+/** The money district's sidewalks: one slab under the ring road and everything inside it. */
 function District() {
-  const slabs = useMemo(() => {
-    const list = [
-      // the sidewalk ring beyond the ring road (one slab underneath it all)
-      { p: [0, 0, 0], s: [(OUTER + WALK) * 2, 0.03, (OUTERZ + WALK) * 2], color: SCENE.pavement },
-      // paving either side of the avenue
-      ...[-1, 1].map((side) => ({ p: [0, 0.006, side * (AVE + (BZ - AVE) / 2)], s: [BX * 2, 0.03, BZ - AVE], color: SCENE.plaza })),
-      // lawns: along each outer edge, and at both ends of each row
-      ...[-1, 1].map((side) => ({ p: [0, 0.012, side * (BZ - 0.3)], s: [BX * 2 - 0.2, 0.03, 0.5], color: SCENE.grass })),
-      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ p: [sx * 5.62, 0.012, sz * 1.55], s: [1.0, 0.03, 1.8], color: SCENE.grass }))),
-    ]
-    return list
-  }, [])
   return (
-    <Many geometry={box} items={slabs} receiveShadow>
-      <meshStandardMaterial roughness={0.95} />
-    </Many>
+    <mesh geometry={box} position={[0, 0, 0]} scale={[(OUTER + WALK) * 2, 0.03, (OUTERZ + WALK) * 2]} receiveShadow>
+      <meshStandardMaterial color={SCENE.pavement} roughness={0.95} />
+    </mesh>
+  )
+}
+
+/**
+ * The low hill the towers stand on: a stone plaza on top, grassy banks
+ * sloping down to the sidewalk, a stone edge along the top, a paved promenade
+ * between the two rows, and steps up from both ends of the promenade.
+ */
+const STONE = '#d4cbbb', PROMENADE = '#cbbfa9'
+function Hill() {
+  const bank = useMemo(() => {
+    // four sloping sides: from the plateau's edge (HILL_TOP, at height HILL) down to the foot (HILL_FOOT)
+    const [tx, tz] = HILL_TOP, [fx, fz] = HILL_FOOT
+    const top = [[-tx, -tz], [tx, -tz], [tx, tz], [-tx, tz]], foot = [[-fx, -fz], [fx, -fz], [fx, fz], [-fx, fz]]
+    const pos = []
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4
+      const a = [...foot[i]], b = [...foot[j]], c = [...top[j]], d = [...top[i]]
+      const v = (p, y) => [p[0], y, p[1]]
+      // two triangles, wound so they face outwards
+      pos.push(...v(a, 0.03), ...v(d, HILL), ...v(c, HILL), ...v(a, 0.03), ...v(c, HILL), ...v(b, 0.03))
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    g.computeVertexNormals()
+    return g
+  }, [])
+  const parts = useMemo(() => {
+    const [tx, tz] = HILL_TOP, fx = HILL_FOOT[0]
+    const edge = 0.07
+    const coping = [
+      { p: [0, HILL - 0.012, -tz], s: [tx * 2 + edge, 0.04, edge] },
+      { p: [0, HILL - 0.012, tz], s: [tx * 2 + edge, 0.04, edge] },
+      { p: [-tx, HILL - 0.012, 0], s: [edge, 0.04, tz * 2] },
+      { p: [tx, HILL - 0.012, 0], s: [edge, 0.04, tz * 2] },
+    ]
+    // steps up from each end of the promenade
+    const steps = []
+    const N = 5, run = (fx - tx) / N
+    for (const sx of [-1, 1]) for (let k = 0; k < N; k++) {
+      const x = sx * (fx - run * (k + 0.5))
+      steps.push({ p: [x, 0, 0], s: [run + 0.01, (HILL * (k + 1)) / N, AVE * 2] })
+    }
+    return { coping, steps }
+  }, [])
+  const [tx, tz] = HILL_TOP
+  return (
+    <group>
+      <mesh geometry={bank} receiveShadow castShadow>
+        <meshStandardMaterial color={SCENE.grass} roughness={1} />
+      </mesh>
+      {/* the plateau, and the promenade down its middle */}
+      <mesh geometry={box} scale={[tx * 2, HILL, tz * 2]} receiveShadow>
+        <meshStandardMaterial color={SCENE.plaza} roughness={0.95} />
+      </mesh>
+      <mesh geometry={box} position={[0, HILL, 0]} scale={[tx * 2 - 0.1, 0.012, AVE * 2]} receiveShadow>
+        <meshStandardMaterial color={PROMENADE} roughness={0.9} />
+      </mesh>
+      <Many geometry={box} items={[...parts.coping, ...parts.steps]} receiveShadow castShadow>
+        <meshStandardMaterial color={STONE} roughness={0.85} />
+      </Many>
+    </group>
   )
 }
 
@@ -81,24 +135,23 @@ function Roads() {
       [0, -OUTERZ + RW / 2, RW, OUTER * 2, true],
       [OUTER - RW / 2, 0, RW, BZ * 2, false],
       [-OUTER + RW / 2, 0, RW, BZ * 2, false],
-      [0, 0, AVE * 2, BX * 2, true],
     ].map(([x, z, w, len, alongX]) => ({ x, z, w, len, alongX, tex: make(len, w) }))
   }, [])
   const stripes = useMemo(() => {
     const list = []
-    // across the avenue at both ends, and across the ring road at each corner
-    for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) list.push({ p: [sx * (BX + 0.25), 0.036, -AVE + 0.12 + i * 0.2], s: [0.32, 0.004, 0.09] })
+    // across the ring road at each corner, and in front of the steps up the hill
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let i = 0; i < 6; i++) {
-      list.push({ p: [sx * (BX - 0.35), 0.036, sz * (BZ + 0.12 + i * 0.2)], s: [0.4, 0.004, 0.09] })
+      list.push({ p: [sx * (BX - 0.35), 0.046, sz * (BZ + 0.12 + i * 0.2)], s: [0.4, 0.004, 0.09] })
     }
+    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) list.push({ p: [sx * (BX + 0.12 + i * 0.2), 0.046, 0], s: [0.09, 0.004, 0.9] })
     return list
   }, [])
   return (
     <group>
       {roads.map((r, i) => (
-        <mesh key={i} position={[r.x, 0.034, r.z]} rotation={[-Math.PI / 2, 0, r.alongX ? Math.PI / 2 : 0]} receiveShadow>
+        <mesh key={i} position={[r.x, 0.042, r.z]} rotation={[-Math.PI / 2, 0, r.alongX ? Math.PI / 2 : 0]} receiveShadow>
           <planeGeometry args={[r.w, r.len]} />
-          <meshStandardMaterial map={r.tex} roughness={0.92} />
+          <meshStandardMaterial map={r.tex} roughness={0.92} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
         </mesh>
       ))}
       <Many geometry={box} items={stripes}>
@@ -109,45 +162,51 @@ function Roads() {
 }
 
 /**
- * The two row names, "Where revenue goes" and "Where cash goes", on signs
- * floating above the end of each row nearest the camera, facing the way the
- * camera starts out. They float above the trees, and where a tower stands in
- * front of one, it shows faintly through (like the flags), so you can always
- * tell what each row is.
+ * The two row names, "Where revenue goes" and "Where cash goes": solid signs
+ * on two posts, planted on the hill just past the right-hand end of each row,
+ * in line with it. They are square to the city (never turned): on wide screens
+ * they face the front, and on tall screens (where the city is turned and you
+ * look along the rows) they face down the row towards you. Where a tower or
+ * tree stands in front, the sign shows faintly through it, like the flags.
  */
-const SIGN_W = 2.7, SIGN_H = 1.12
+const SIGN_W = 2.0, SIGN_H = 0.96, SIGN_LIFT = 0.3, SIGN_T = 0.06
 const signGeo = new THREE.PlaneGeometry(SIGN_W, SIGN_H)
-const signSpot = (i, portrait) => {
-  const z = lot(STREETS[i].metrics[0])[1]
-  // both signs line up past the end of the longer row; the cash sign sits half a
-  // tower further back, so the two never cover each other
-  const end = Math.max(...STREETS.map((s) => lot(s.metrics.at(-1))[0])) - (i === 1 ? SPACING / 2 : 0)
-  // on wide screens the back row's sign floats higher, so the two don't overlap;
-  // on tall screens they move in towards the avenue, so neither runs off the side,
-  // and the farther one floats higher
-  return portrait ? [end + 1.3, z * 0.25, z < 0 ? 1.15 : 2.05] : [end + 1.6, z, z < 0 ? 2.35 : 1.45]
-}
+const postGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 10).translate(0, 0.5 - 0.15, 0) // starts a little below ground, so it never looks perched
 
 function RowSigns({ portrait }) {
   const mats = useMemo(() => STREETS.map((street, i) => {
     const t = signTexture(street.title, street.subtitle, ROW_COLORS[i])
     return {
-      face: new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }),
+      face: new THREE.MeshBasicMaterial({ map: t, toneMapped: false }),
       ghost: new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.45, depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, fog: false }),
+      frame: new THREE.MeshStandardMaterial({ color: ROW_COLORS[i], roughness: 0.6 }),
     }
   }), [])
-  const facing = facingFor(portrait)
   return STREETS.map((street, i) => {
-    const [x, z, y] = signSpot(i, portrait)
+    const [endX, z] = lot(street.metrics.at(-1))
+    const tip = endX + 0.66 // the far edge of the last tower's lot
+    // wide screens: the sign continues the row, facing the front; tall screens: it stands across the row's end, facing along it
+    const pos = portrait ? [tip + 0.3, 0, z] : [tip + 0.14 + SIGN_W / 2, 0, z]
+    const turn = portrait ? Math.PI / 2 : 0
     return (
-      <group key={street.id} position={[x, y, z]} rotation-y={facing} scale={portrait ? 0.86 : 1}>
-        {/* front and back (the back is turned round, so its writing reads the right way too) */}
-        {[0, Math.PI].map((turn) => (
-          <group key={turn} rotation-y={turn}>
-            <mesh geometry={signGeo} material={mats[i].face} />
-            <mesh geometry={signGeo} material={mats[i].ghost} renderOrder={-1} />
-          </group>
+      <group key={street.id} position={pos} rotation-y={turn} scale={portrait ? 0.9 : 1}>
+        {[-1, 1].map((sx) => (
+          <mesh key={sx} geometry={postGeo} position-x={sx * (SIGN_W / 2 - 0.12)} scale-y={SIGN_LIFT + SIGN_H * 0.9 + 0.15} castShadow>
+            <meshStandardMaterial color="#3a3d42" roughness={0.45} metalness={0.6} />
+          </mesh>
         ))}
+        <group position-y={SIGN_LIFT + SIGN_H / 2}>
+          {/* the board, with the writing on both sides (the back one turned round so it reads the right way) */}
+          <mesh scale={[SIGN_W + 0.05, SIGN_H + 0.05, SIGN_T]} material={mats[i].frame} castShadow>
+            <boxGeometry />
+          </mesh>
+          {[0, Math.PI].map((back) => (
+            <group key={back} rotation-y={back}>
+              <mesh geometry={signGeo} material={mats[i].face} position-z={SIGN_T / 2 + 0.002} />
+              <mesh geometry={signGeo} material={mats[i].ghost} position-z={SIGN_T / 2 + 0.002} renderOrder={-1} />
+            </group>
+          ))}
+        </group>
       </group>
     )
   })
@@ -168,7 +227,7 @@ function halves(ctx, text) {
 /** The sign: a rounded panel in the row's colour (slightly see-through), a big title and a readable line under it. */
 function signTexture(title, subtitle, color) {
   const c = document.createElement('canvas')
-  c.width = 1080; c.height = 448
+  c.width = 1080; c.height = 528
   const ctx = c.getContext('2d')
   const font = '"Josefin Sans Variable", "Josefin Sans", system-ui, sans-serif'
   const room = c.width - 110
@@ -180,24 +239,22 @@ function signTexture(title, subtitle, color) {
   }
   const draw = () => {
     ctx.clearRect(0, 0, c.width, c.height)
-    ctx.globalAlpha = 0.88
     ctx.fillStyle = color
-    ctx.beginPath(); ctx.roundRect(8, 8, c.width - 16, c.height - 16, 44); ctx.fill()
-    ctx.globalAlpha = 1
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 8
-    ctx.beginPath(); ctx.roundRect(8, 8, c.width - 16, c.height - 16, 44); ctx.stroke()
+    ctx.fillRect(0, 0, c.width, c.height)
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 10
+    ctx.strokeRect(26, 26, c.width - 52, c.height - 52)
     ctx.fillStyle = '#ffffff'
     ctx.textAlign = 'center'
     const t = title.toUpperCase()
-    const ts = fit(t, 700, 128)
-    const titleBase = 70 + ts * 0.82
+    const ts = fit(t, 700, 132)
+    const titleBase = 92 + ts * 0.82
     ctx.fillText(t, c.width / 2, titleBase)
     // the explanation, on up to two lines, big enough to read
     ctx.font = `500 70px ${font}`
     const lines = ctx.measureText(subtitle).width > room ? halves(ctx, subtitle) : [subtitle]
     const ss = Math.min(...lines.map((l) => fit(l, 500, 70)))
     ctx.font = `500 ${ss}px ${font}`
-    lines.forEach((l, k) => ctx.fillText(l, c.width / 2, titleBase + 40 + ss * (0.85 + k * 1.12)))
+    lines.forEach((l, k) => ctx.fillText(l, c.width / 2, titleBase + 52 + ss * (0.85 + k * 1.12)))
   }
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
@@ -216,9 +273,10 @@ function RowGlow() {
   return STREETS.map((street, i) => {
     const first = lot(street.metrics[0]), last = lot(street.metrics.at(-1))
     return (
-      <mesh key={street.id} rotation-x={-Math.PI / 2} position={[(first[0] + last[0]) / 2, 0.042, first[1]]}>
-        <planeGeometry args={[last[0] - first[0] + 2.4, 2.5]} />
-        <meshBasicMaterial color={ROW_TINTS[i]} alphaMap={shape} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
+      <mesh key={street.id} rotation-x={-Math.PI / 2} position={[(first[0] + last[0]) / 2, 0.024, first[1]]}>
+        <planeGeometry args={[last[0] - first[0] + 2.2, 1.7]} />
+        <meshBasicMaterial color={ROW_TINTS[i]} alphaMap={shape} transparent opacity={0.75} depthWrite={false} toneMapped={false}
+          polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
       </mesh>
     )
   })
@@ -241,7 +299,9 @@ function Lamps() {
   const parts = useMemo(() => {
     const spots = []
     for (let x = -BX + 0.6; x <= BX - 0.5; x += 2.2) for (const sz of [-1, 1]) spots.push([x, sz * (BZ - 0.08), sz > 0 ? 0 : Math.PI])
-    for (let z = -BZ + 0.9; z <= BZ - 0.8; z += 2.2) for (const sx of [-1, 1]) spots.push([sx * (BX - 0.08), z, sx > 0 ? Math.PI / 2 : -Math.PI / 2])
+    for (let z = -BZ + 0.9; z <= BZ - 0.8; z += 2.2) for (const sx of [-1, 1]) {
+      if (Math.abs(z) > AVE + 0.15) spots.push([sx * (BX - 0.08), z, sx > 0 ? Math.PI / 2 : -Math.PI / 2]) // none in front of the steps
+    }
     return {
       poles: spots.map(([x, z]) => ({ p: [x, 0.03, z], s: [1, 0.36, 1] })),
       heads: spots.map(([x, z, r]) => ({ p: [x + Math.sin(r) * 0.07, 0.38, z + Math.cos(r) * 0.07], r, s: [0.05, 0.022, 0.13] })),

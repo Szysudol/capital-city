@@ -165,11 +165,20 @@ def fiscal_year_end_text(years):
     return f"Fiscal year ends in {MONTHS[_d(years[-1]['end']).month - 1]}"
 
 
-def apply_manual_entries(ticker, years, entries):
-    """Fill gaps (never overwrite SEC data) with hand-entered, sourced numbers."""
+def apply_manual_entries(ticker, years, entries, metric_names=()):
+    """Fill gaps (never overwrite SEC data) with hand-entered, sourced numbers.
+
+    A year the SEC data doesn't have at all (e.g. the years before a company
+    went public, taken from its IPO prospectus) is created; every item not
+    entered for it is marked as not reported."""
     for e in entries:
         if e["ticker"] != ticker:
             continue
+        if not any(y["end"] == e["fiscalYearEnd"] for y in years):
+            years.append({"key": str(calendar_year_for(e["fiscalYearEnd"])), "fiscalLabel": f"FY{_d(e['fiscalYearEnd']).year}",
+                          "start": e["fiscalYearStart"], "end": e["fiscalYearEnd"],
+                          "metrics": {m: {"value": None, "flag": "not_reported"} for m in metric_names}})
+            years.sort(key=lambda y: y["key"])
         for y in years:
             if y["end"] == e["fiscalYearEnd"]:
                 current = y["metrics"].get(e["metric"], {})

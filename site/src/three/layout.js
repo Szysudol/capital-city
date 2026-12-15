@@ -7,6 +7,8 @@ import { STREETS } from '../theme'
 export const SPACING = 1.45     // distance between buildings
 export const STREET_GAP = 3.6   // distance between the two streets
 export const MAX_HEIGHT = 6.4   // height of the company's largest number ever
+export const HILL = 0.3         // the towers stand on a low hill this high
+export const ROW_SHIFT = -0.85  // the rows sit a little left of centre, leaving room for the row signs at their right-hand ends
 export const CITY_W = 7 * SPACING + 1.2
 export const CITY_D = STREET_GAP + 2.6
 
@@ -15,7 +17,7 @@ export function lot(metric) {
   for (let row = 0; row < STREETS.length; row++) {
     const s = STREETS[row]
     const i = s.metrics.indexOf(metric)
-    if (i >= 0) return [(i - (s.metrics.length - 1) / 2) * SPACING, (row - 0.5) * STREET_GAP]
+    if (i >= 0) return [(i - (s.metrics.length - 1) / 2) * SPACING + ROW_SHIFT, (row - 0.5) * STREET_GAP]
   }
   return [0, 0]
 }

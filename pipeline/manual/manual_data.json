@@ -240,6 +240,414 @@
       "metric": "capex",
       "value": 1128000000,
       "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm (cash flow statement, nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets: Nvidia files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "revenue",
+      "value": 41000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "revenue",
+      "value": 386000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "revenue",
+      "value": 4585000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "operatingIncome",
+      "value": -551000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "operatingIncome",
+      "value": -2980000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "operatingIncome",
+      "value": -8060000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "netIncome",
+      "value": -1531000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "netIncome",
+      "value": -8309000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "netIncome",
+      "value": -41965000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "operatingCashFlow",
+      "value": -1627000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "operatingCashFlow",
+      "value": -5692000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "operatingCashFlow",
+      "value": -2637000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "capex",
+      "value": 2000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows, purchases of property and equipment; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "capex",
+      "value": 15000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows, purchases of property and equipment; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "capex",
+      "value": 131000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows, purchases of property and equipment; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "stockComp",
+      "value": 29000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "stockComp",
+      "value": 192000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "stockComp",
+      "value": 1158000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "buybacks",
+      "value": 0,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows, repurchase of stock; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "buybacks",
+      "value": 0,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows, repurchase of stock; in millions)"
+    },
+    {
+      "ticker": "ANT",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "buybacks",
+      "value": 149000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm (Anthropic's IPO prospectus, consolidated statement of cash flows, repurchase of stock; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "revenue",
+      "value": 10387000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "revenue",
+      "value": 14015000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "revenue",
+      "value": 18674000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "costOfRevenue",
+      "value": 6110000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "costOfRevenue",
+      "value": 7996000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "costOfRevenue",
+      "value": 9451000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "rnd",
+      "value": 2105000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "rnd",
+      "value": 3464000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "rnd",
+      "value": 8643000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "sga",
+      "value": 1665000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "sga",
+      "value": 1813000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "sga",
+      "value": 2644000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "operatingIncome",
+      "value": -3505000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "operatingIncome",
+      "value": 466000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "operatingIncome",
+      "value": -2589000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "netIncome",
+      "value": -4628000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "netIncome",
+      "value": 791000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "netIncome",
+      "value": -4937000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of operations; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "operatingCashFlow",
+      "value": 4520000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "operatingCashFlow",
+      "value": 5776000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "operatingCashFlow",
+      "value": 6785000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "capex",
+      "value": 4415000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows, purchases of property and equipment; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "capex",
+      "value": 11163000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows, purchases of property and equipment; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "capex",
+      "value": 20737000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows, purchases of property and equipment; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "stockComp",
+      "value": 679000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "stockComp",
+      "value": 784000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "stockComp",
+      "value": 1947000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "buybacks",
+      "value": 170000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows, repurchase of stock; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "buybacks",
+      "value": 1021000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows, repurchase of stock; in millions)"
+    },
+    {
+      "ticker": "SPCX",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "buybacks",
+      "value": 1125000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm (SpaceX's IPO prospectus, consolidated statement of cash flows, repurchase of stock; in millions)"
     }
   ]
 }

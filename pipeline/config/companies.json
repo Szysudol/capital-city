@@ -45,6 +45,43 @@
       "about": "Sells Windows, Office and other software, runs the Azure cloud that other companies rent computers from, and owns Xbox and LinkedIn."
     },
     {
+      "ticker": "GOOGL",
+      "name": "Alphabet",
+      "cik": 1652044,
+      "category": "megacaps",
+      "color": "#4285f4",
+      "style": {
+        "glass": "#9fb6d6",
+        "frame": "#f4f5f6",
+        "accent": "#4285f4",
+        "facade": "#f1f3f4",
+        "windows": [
+          "#4285f4",
+          "#ea4335",
+          "#fbbc05",
+          "#34a853"
+        ]
+      },
+      "about": "Owns Google Search, YouTube, Android and Google Cloud. Most of its money comes from ads."
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "cik": 1018724,
+      "category": "megacaps",
+      "color": "#ff9900",
+      "style": {
+        "glass": "#2f3a46",
+        "frame": "#232f3e",
+        "accent": "#ff9900",
+        "facade": "#232f3e",
+        "windows": [
+          "#ff9900"
+        ]
+      },
+      "about": "Runs the Amazon online store and AWS, the biggest cloud business, which rents out computing power to other companies."
+    },
+    {
       "ticker": "META",
       "name": "Meta",
       "cik": 1326801,
@@ -79,6 +116,176 @@
       "about": "Designs the graphics chips (GPUs) used for gaming and, above all, for training and running AI in data centers."
     },
     {
+      "ticker": "AVGO",
+      "name": "Broadcom",
+      "cik": 1730168,
+      "category": "chips",
+      "color": "#cc092f",
+      "style": {
+        "glass": "#5b2a2f",
+        "frame": "#2a2a2a",
+        "accent": "#cc092f",
+        "facade": "#e8e8e8",
+        "windows": [
+          "#cc092f"
+        ]
+      },
+      "about": "Makes chips for networks, phones and AI data centers, including custom AI chips for big tech companies, and sells VMware software."
+    },
+    {
+      "ticker": "AMD",
+      "name": "AMD",
+      "cik": 2488,
+      "category": "chips",
+      "color": "#ed1c24",
+      "style": {
+        "glass": "#2b2b2b",
+        "frame": "#141414",
+        "accent": "#ed1c24",
+        "facade": "#1a1a1a",
+        "windows": [
+          "#ed1c24"
+        ]
+      },
+      "about": "Designs processors and graphics chips for PCs, game consoles and data centers, and competes with Nvidia in AI chips."
+    },
+    {
+      "ticker": "INTC",
+      "name": "Intel",
+      "cik": 50863,
+      "category": "chips",
+      "color": "#0071c5",
+      "style": {
+        "glass": "#3d6fa8",
+        "frame": "#dfe6ee",
+        "accent": "#0071c5",
+        "facade": "#0068b5",
+        "windows": [
+          "#cfe3f7"
+        ]
+      },
+      "about": "Designs processors for PCs and servers and makes them in its own factories, which it is opening up to make chips for other companies too."
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron",
+      "cik": 723125,
+      "category": "chips",
+      "color": "#3b6fe0",
+      "style": {
+        "glass": "#3a4a6b",
+        "frame": "#c9ced6",
+        "accent": "#3b6fe0",
+        "facade": "#13294b",
+        "windows": [
+          "#9db8e8"
+        ]
+      },
+      "about": "Makes memory chips (DRAM and flash storage), including the high-speed memory that AI chips need."
+    },
+    {
+      "ticker": "ORCL",
+      "name": "Oracle",
+      "cik": 1341439,
+      "category": "software",
+      "color": "#c74634",
+      "style": {
+        "glass": "#6b3a32",
+        "frame": "#e9e4df",
+        "accent": "#c74634",
+        "facade": "#c74634",
+        "windows": [
+          "#f6d8d2"
+        ]
+      },
+      "about": "Sells database software and business apps, and rents out cloud computing, including large AI data centers."
+    },
+    {
+      "ticker": "CRM",
+      "name": "Salesforce",
+      "cik": 1108524,
+      "category": "software",
+      "color": "#00a1e0",
+      "style": {
+        "glass": "#6fb6e6",
+        "frame": "#ffffff",
+        "accent": "#00a1e0",
+        "facade": "#00a1e0",
+        "windows": [
+          "#e6f6fd"
+        ]
+      },
+      "about": "Sells online software that companies use to manage their customers, sales teams and help desks."
+    },
+    {
+      "ticker": "ADBE",
+      "name": "Adobe",
+      "cik": 796343,
+      "category": "software",
+      "color": "#fa0f00",
+      "style": {
+        "glass": "#4a2424",
+        "frame": "#2b2b2b",
+        "accent": "#fa0f00",
+        "facade": "#1e1e1e",
+        "windows": [
+          "#ff6b5e"
+        ]
+      },
+      "about": "Makes Photoshop, Acrobat and other creative and document software, sold as subscriptions."
+    },
+    {
+      "ticker": "NFLX",
+      "name": "Netflix",
+      "cik": 1065280,
+      "category": "frontier",
+      "color": "#e50914",
+      "style": {
+        "glass": "#2a1a1a",
+        "frame": "#141414",
+        "accent": "#e50914",
+        "facade": "#141414",
+        "windows": [
+          "#e50914"
+        ]
+      },
+      "about": "Streams films and TV shows to subscribers around the world, many of them its own. It has also started selling ads."
+    },
+    {
+      "ticker": "UBER",
+      "name": "Uber",
+      "cik": 1543151,
+      "category": "frontier",
+      "color": "#06c167",
+      "style": {
+        "glass": "#2d2f33",
+        "frame": "#0b0b0b",
+        "accent": "#06c167",
+        "facade": "#000000",
+        "windows": [
+          "#ffffff"
+        ]
+      },
+      "about": "Runs the Uber ride-hailing app and Uber Eats delivery, taking a cut of each trip and order."
+    },
+    {
+      "ticker": "ABNB",
+      "name": "Airbnb",
+      "cik": 1559720,
+      "category": "frontier",
+      "color": "#ff385c",
+      "style": {
+        "glass": "#d98a8f",
+        "frame": "#ffffff",
+        "accent": "#ff385c",
+        "facade": "#ff385c",
+        "windows": [
+          "#ffe1e6"
+        ]
+      },
+      "about": "Runs a website and app where people rent out homes and rooms to travelers, taking a fee on each booking."
+    },
+    {
       "ticker": "TSLA",
       "name": "Tesla",
       "cik": 1318605,
@@ -94,6 +301,57 @@
         ]
       },
       "about": "Makes electric cars, plus home batteries and solar panels, and is working on self-driving and robots."
+    },
+    {
+      "ticker": "PLTR",
+      "name": "Palantir",
+      "cik": 1321655,
+      "category": "frontier",
+      "color": "#d7dce2",
+      "style": {
+        "glass": "#3a3f47",
+        "frame": "#101113",
+        "accent": "#d7dce2",
+        "facade": "#101113",
+        "windows": [
+          "#e8eaed"
+        ]
+      },
+      "about": "Sells data-analysis and AI software to governments, including defense agencies, and to businesses."
+    },
+    {
+      "ticker": "ANT",
+      "name": "Anthropic",
+      "cik": 2130357,
+      "category": "frontier",
+      "color": "#d97757",
+      "style": {
+        "glass": "#b8a58f",
+        "frame": "#f0eee6",
+        "accent": "#d97757",
+        "facade": "#f0eee6",
+        "windows": [
+          "#d97757"
+        ]
+      },
+      "about": "Builds Claude, an AI model, and sells access to it to businesses, developers and individual subscribers."
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SpaceX",
+      "cik": 1181412,
+      "category": "frontier",
+      "color": "#a7b4c2",
+      "style": {
+        "glass": "#4c5560",
+        "frame": "#e8eaec",
+        "accent": "#a7b4c2",
+        "facade": "#1b1f24",
+        "windows": [
+          "#dfe3e8"
+        ]
+      },
+      "about": "Builds and launches rockets and spacecraft, and runs Starlink, the satellite internet service."
     }
   ]
 }

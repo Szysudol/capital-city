@@ -91,6 +91,10 @@ svg { fill: currentColor; }
   mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
 }
 .tiles::-webkit-scrollbar { display: none; }
+/* Wide screens: a district with many companies wraps onto a second line instead of hiding them off the edge */
+@media (min-width: 901px) {
+  .tiles { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+}
 .tile {
   flex: none; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
   column-gap: 10px; align-items: center; text-align: left;

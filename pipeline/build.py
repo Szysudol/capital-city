@@ -49,7 +49,7 @@ def main():
         print(f"{c['ticker']:5} reading SEC data...", flush=True)
         facts = fetch_company_facts(c["cik"], refresh=refresh)
         years = normalize_company(facts, metrics, START_YEAR)
-        apply_manual_entries(c["ticker"], years, manual)
+        apply_manual_entries(c["ticker"], years, manual, metrics)
         quarters = normalize_quarters(facts, metrics, START_YEAR)
         clean[c["ticker"]] = {"config": c, "name": c["name"], "annual": years, "quarterly": quarters}
         print(f"      {len(years)} years, {len(quarters)} quarters "

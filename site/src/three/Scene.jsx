@@ -15,7 +15,7 @@ import SkyDome from './SkyDome'
 import Surroundings from './Surroundings'
 
 const Effects = lazy(() => import('./Effects'))
-import { facingFor, HOME_DIR, live, MAX_HEIGHT, origin } from './layout'
+import { facingFor, HILL, HOME_DIR, live, MAX_HEIGHT, origin } from './layout'
 import { districtOf, SCENE, STREETS } from '../theme'
 import { qualityTier, useReducedMotion } from '../lib/device'
 import { shown, useCompanyYear, useStore } from '../store'
@@ -41,7 +41,7 @@ export default function Scene() {
       dpr={dpr}
       shadows="percentage"
       gl={{ antialias: !effects, toneMappingExposure: 0.95 }}
-      camera={{ position: [5, 9, 16], fov: 36, near: 0.1, far: 1200 }}
+      camera={{ position: [5, 9, 16], fov: 36, near: 0.5, far: 1200 }}
       onPointerMissed={() => useStore.getState().select(null)}
     >
       {/* If the frame rate drops, switch off the extras, then lower the resolution */}
@@ -115,7 +115,7 @@ function City({ reduce, low }) {
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
       <Surroundings low={low} reduce={reduce} portrait={portrait} district={district} />
-      <group position={[origin.x, 0, origin.z]}>
+      <group position={[origin.x, HILL, origin.z]}>{/* the towers stand on the hill */}
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = shown(year, metric, per100)
         return (
@@ -194,7 +194,7 @@ function CameraRig({ reduce }) {
     const dist = Math.max(across / Math.sin(horizontal / 2), up / Math.sin(vertical / 2))
     const dir = new THREE.Vector3(...(portrait ? HOME_DIR.portrait : HOME_DIR.wide)).normalize()
     const [cx, cz] = district?.center ?? [0, 0]
-    const target = portrait ? new THREE.Vector3(-cz, 2.4, cx) : new THREE.Vector3(cx, 2.8, cz) // the city is turned on tall screens
+    const target = portrait ? new THREE.Vector3(-cz, 2.4 + HILL, cx) : new THREE.Vector3(cx, 2.8 + HILL, cz) // the city is turned on tall screens
     home.current = { target, dist, dir }
     const moved = district && lastDistrict.current && lastDistrict.current !== district.id
     if (district) lastDistrict.current = district.id

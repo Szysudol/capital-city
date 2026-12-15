@@ -11,7 +11,14 @@ A switch under the time machine shows every tower either in **dollars** or **per
 
 Every building's height is a real dollar figure from the company's SEC filings, and each company's buildings take on its own colours and architectural style. Press play and the city grows and shrinks through the years or quarters. Tap a building to see the exact number, its history, plain-English explanations built from the data (including how it compares with the other companies), and a link to the filing it came from.
 
-**Status:** Version 1, plus the quarterly data and automatic company-level explanations planned for later versions. It covers Apple, Microsoft, Meta, Nvidia and Tesla, from 2015, by year or by quarter. Still to come: all 20 companies, a compare view, the rising/falling board, category and big-picture insights, and weekly auto-updates. See [the build plan](#roadmap).
+**Status:** Version 1, plus quarterly data, automatic explanations and all 20 companies, from 2015 (or from when each company started reporting), by year or by quarter:
+
+- **Downtown Bay (megacaps):** Apple, Microsoft, Alphabet, Amazon, Meta
+- **Foundry Row (chips):** Nvidia, Broadcom, AMD, Intel, Micron
+- **Cloud Heights (software & cloud):** Oracle, Salesforce, Adobe
+- **Launch Point (consumer & frontier):** Netflix, Uber, Airbnb, Tesla, Palantir, Anthropic, SpaceX
+
+Some histories are shorter: Broadcom from 2018 (when today's Broadcom Inc. started filing), Uber from 2019, Palantir from 2020, Airbnb from 2021, and Anthropic and SpaceX from 2023 (see below). The time machine only plays through the years the chosen company has numbers for. Still to come: a compare view, the rising/falling board, category and big-picture insights, and weekly auto-updates. See [the build plan](#roadmap).
 
 ---
 
@@ -36,6 +43,13 @@ Rules the pipeline follows:
 
 - Microsoft's and Meta's acquisition spending (every year).
 - Nvidia's capex before 2021.
+
+**Newly public companies.** Anthropic and SpaceX went public in 2026, so they haven't filed an annual report (10-K) yet. Their 2023–2025 years come from their IPO prospectuses (the final 424B4 filings, which contain the audited statements of operations and cash flows) and are entered by hand the same way, each linked to its prospectus:
+
+- **SpaceX:** every item, since it reports the usual cost lines.
+- **Anthropic:** sales, operating and final profit, and all of the cash row. It splits its costs differently (compute, people, sales & partnerships) rather than into cost of revenue, R&D and sales & admin, so those three towers are blank rather than guessed. Its 2025 net loss of $42B is mostly an accounting charge for the rising value of convertible notes and similar instruments, not cash spent; its cash from operations that year was −$2.6B.
+
+Their quarters come from the 10-Qs filed since going public (SpaceX has two so far, each with the same quarter a year earlier; Anthropic has none yet, so its Quarter button is off). A quarter whose year-to-date starting point was only in the prospectus (such as SpaceX's Q2 cash flow) stays blank.
 
 Hand-entered numbers only fill gaps (SEC data always wins), and the site says when a number was entered by hand. They cover years only, so Microsoft's and Meta's acquisitions are still blank in the quarterly view.
 
@@ -81,8 +95,8 @@ SEC EDGAR  ──►  pipeline/ (Python)  ──►  site/public/data/*.json  �
   - `Flag.jsx`: the flag on each tower's roof with the amount (in its row's colour) and its plain name. It is part of the 3D city, so it stays put as you turn the camera; where a tower hides a flag, the flag shows faintly through it. Tapping the tower or its flag opens the explanation.
   - Each row has its own colour (`ROW_COLORS` / `ROW_TINTS` in `src/theme.js`): blue for where revenue goes, green for where cash goes, used for the tower foundations, the glow on the ground, the flags and the row signs. The direction flags and signs face is `HOME_DIR` in `src/three/layout.js`.
   - `cityPlan.js`: the map: where the roads, park belts, coast, train loop, landmark areas (`ZONES`) and outer blocks go, plus small helpers for paths.
-  - `Surroundings.jsx`: the district's core (paving, lawns, ring road, lamps) and the two row signs floating above the end of each row (they show faintly through towers, so they are never hidden), and brings in `Landmarks.jsx` (the port, chip factories and cooling towers in Foundry Row; data centres, lake and telecom tower in Cloud Heights; solar farm, wind turbines, stadium and rocket in Launch Point), `Nature.jsx` (three kinds of tree, the park belt with fountain and pond), `Outskirts.jsx` (the street grid and ordinary buildings), `Transit.jsx` (the elevated train, Skyline Central station, subway entrances), `Coast.jsx` (beach, boardwalk, sea, pier with the big wheel, lighthouse, boats) and `Traffic.jsx` (cars, taxis, buses and people).
-  - `Effects.jsx`: soft shading and glow on stronger devices only (phones skip downloading it). `textures.js` draws the glass walls, coin, roads, water ripples, sand, boards and signs. `layout.js` says where each tower stands.
+  - `Surroundings.jsx`: the district's core: the towers stand on a low hill (`HILL` in `layout.js`, shape in `hill.js`) with grassy banks, stone steps at each end and a promenade between the rows, inside the paving, ring road and lamps. Each row ends in a sign board on two posts, standing in the ground and lined up with the row (they show faintly through towers, so they are never hidden). It also brings in `Landmarks.jsx` (the port, chip factories and cooling towers in Foundry Row; data centres, lake and telecom tower in Cloud Heights; solar farm, wind turbines, stadium and rocket in Launch Point), `Nature.jsx` (three kinds of tree, the park belt with fountain and pond), `Outskirts.jsx` (the street grid and ordinary buildings), `Transit.jsx` (the elevated train, Skyline Central station, subway entrances), `Coast.jsx` (beach, boardwalk, sea, pier with the big wheel, lighthouse, boats) and `Traffic.jsx` (cars, taxis, buses and people).
+  - `Effects.jsx`: soft shading and glow on stronger devices only (phones skip downloading it). The shading runs at full resolution, because half resolution made edges shimmer. To keep flat surfaces from flickering, no two of them sit at the same height (the row glow, grass, roads and paths each have their own small gap, with a depth offset on the thinnest ones), and the camera's near limit is 0.5 rather than 0.1, which makes depth far more precise. `textures.js` draws the glass walls, coin, roads, water ripples, sand, boards and signs. `layout.js` says where each tower stands.
 - `src/components/`: the 2D parts (company picker, the big period readout, the dock with the headline and time machine, the numbers panel, and a 2D fallback city for devices without 3D). `src/lib/headline.js` writes the one-line headline for each period, only from the data.
 - Plain English: `src/theme.js` gives every item a plain name, a short explanation, an everyday comparison and what usually makes it go up or down (no numbers). Each company's one-line description lives in `pipeline/config/companies.json`. Company-specific reasons go in `content/written-insights.json`, each linked to that year's annual report. Wrapping a phrase in `**double asterisks**` (there or in `theme.js`) highlights it on the site.
 - The font (Josefin Sans) is bundled with the site, so no outside font service is contacted.
@@ -125,7 +139,7 @@ Deployment is automatic. Every push to the `main` branch runs [`.github/workflow
 ## Roadmap
 
 1. **Version 1 (done):** pipeline for 5 companies (annual), company view, year time machine, 3D foundation. Also done early: quarterly data, the year/quarter switch, and automatic company-level explanations.
-2. **Version 2:** all 20 companies, a compare view, and automatic insights at the company and category level.
+2. **Version 2:** all 20 companies (done), a compare view, and automatic insights at the company and category level.
 3. **Version 3:** quarterly data (10-Q year-to-date figures converted to single quarters; Q4 = annual minus Q1–Q3), the rising/falling board, big-picture insights, and weekly auto-updates via GitHub Actions.
 4. **Version 4:** hand-written insights, polish, and the final design pass.
 

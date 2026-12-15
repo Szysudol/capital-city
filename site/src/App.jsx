@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState } from 'react'
-import { useStore } from './store'
+import { periodsFor, useStore } from './store'
 import { hasWebGL } from './lib/device'
 import TopBar from './components/TopBar'
 import TimeMachine from './components/TimeMachine'
@@ -47,9 +47,10 @@ function useStartup() {
     s.loadIndex().then((index) => {
       const params = new URLSearchParams(location.search)
       const linked = params.get('y') ?? ''
-      const mode = linked.includes('-Q') ? 'quarterly' : 'annual'
-      const periods = index.periods[mode]
       const ticker = index.companies.some((c) => c.ticker === params.get('c')) ? params.get('c') : s.ticker
+      const quarterly = linked.includes('-Q') && periodsFor(index, ticker, 'quarterly').length > 0
+      const mode = quarterly ? 'quarterly' : 'annual'
+      const periods = periodsFor(index, ticker, mode)
       s.setTicker(ticker)
       useStore.setState({ mode, per100: params.get('v') === '100' })
       if (periods.includes(linked)) {

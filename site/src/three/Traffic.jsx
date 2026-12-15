@@ -8,6 +8,8 @@ import * as THREE from 'three'
 import {
   AVE, BOARDWALK, BX, BZ, coastLine, COAST_Z, makePath, OUTER, OUTERZ, PIER_X, roundedRect, RW, SAND, streetSegments,
 } from './cityPlan'
+import { HILL_TOP } from './hill'
+import { HILL } from './layout'
 import { seeded } from './textures'
 
 const CAR_COLORS = ['#f2f2f0', '#1d1e20', '#9fa4a8', '#5d6266', '#22324a', '#8c1c1c', '#e8e4da', '#3b4a3a', '#2a2a2c', '#b8bcc0', '#2f5f8a', '#c9c3b5']
@@ -56,8 +58,6 @@ export function Vehicles({ low, center }) {
     const lanes = [
       { path: makePath(at(roundedRect(BX + 0.36, BZ + 0.36, 0.45)), true), rev: false, n: low ? 6 : 11, speed: 0.75 },
       { path: makePath(at(roundedRect(OUTER - 0.36, OUTERZ - 0.36, 0.6)), true), rev: true, n: low ? 6 : 12, speed: 0.85, buses: true },
-      { path: makePath(at([[-BX - RW / 2, AVE * 0.48], [BX + RW / 2, AVE * 0.48]])), rev: false, n: low ? 2 : 3, speed: 0.6 },
-      { path: makePath(at([[-BX - RW / 2, -AVE * 0.48], [BX + RW / 2, -AVE * 0.48]])), rev: true, n: low ? 2 : 3, speed: 0.65 },
     ]
     // the streets around this district (each cut to a window round it)
     const HX = 40, HZ = 34
@@ -146,7 +146,8 @@ export function People({ low, center }) {
       { paths: loops(BX - 0.12, BZ - 0.12, 0.2), y: 0.03, n: low ? 8 : 16 },
       { paths: loops(OUTER + 0.3, OUTERZ + 0.3, 0.3), y: 0.03, n: low ? 8 : 16 },
       { paths: loops(9.6, 5.75, 0.9), y: 0.012, n: low ? 8 : 18 },
-      { paths: [AVE + 0.16, AVE + 0.26, -AVE - 0.16, -AVE - 0.26].map((z) => makePath(at([[-BX + 0.3, z], [BX - 0.3, z]]))), y: 0.03, n: low ? 6 : 12 },
+      // strolling along the promenade on top of the hill
+      { paths: [-0.32, -0.12, 0.12, 0.32].map((z) => makePath(at([[-HILL_TOP[0] + 0.2, z], [HILL_TOP[0] - 0.2, z]]))), y: HILL + 0.012, n: low ? 6 : 12 },
     ]
     const walk = [0.25, 0.4, 0.55].map((dd) => nearHere(coastLine(SAND + BOARDWALK * dd, 110, 24)))
     if (walk[0].length > 1) routes.push({ paths: walk.map((pts) => makePath(pts)), y: -0.02, n: low ? 16 : 40 })

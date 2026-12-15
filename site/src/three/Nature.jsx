@@ -12,6 +12,8 @@ import {
   SAND, spotsAlong, STATION_X, WALK,
 } from './cityPlan'
 import { seeded } from './textures'
+import { HILL_FOOT, HILL_TOP } from './hill'
+import { HILL } from './layout'
 import { SCENE } from '../theme'
 
 // ---------- tree shapes (made once) ----------
@@ -82,21 +84,21 @@ function buildTrees(spots, seed) {
     const s = t.s * (0.85 + rand() * 0.3)
     const turn = rand() * 6.28
     if (t.kind === 'palm') {
-      out.palms.push({ p: [t.x, 0.02, t.z], r: turn, s })
+      out.palms.push({ p: [t.x, (t.y ?? 0) + 0.02, t.z], r: turn, s })
       const tx = t.x + Math.cos(turn) * PALM_TOP[0] * s, tz = t.z - Math.sin(turn) * PALM_TOP[0] * s
       for (let i = 0; i < 8; i++) {
-        out.fronds.push({ p: [tx, 0.02 + PALM_TOP[1] * s, tz], r: [0, (i / 8) * 6.28 + rand() * 0.4, 0.2 + rand() * 0.35], s: s * (0.85 + rand() * 0.3), color: pick(FROND) })
+        out.fronds.push({ p: [tx, (t.y ?? 0) + 0.02 + PALM_TOP[1] * s, tz], r: [0, (i / 8) * 6.28 + rand() * 0.4, 0.2 + rand() * 0.35], s: s * (0.85 + rand() * 0.3), color: pick(FROND) })
       }
     } else if (t.kind === 'conifer') {
-      out.trunks.push({ p: [t.x, 0.02, t.z], s: [0.022 * s, 0.12 * s, 0.022 * s] })
+      out.trunks.push({ p: [t.x, (t.y ?? 0) + 0.02, t.z], s: [0.022 * s, 0.12 * s, 0.022 * s] })
       const c = pick(PINE)
-      out.cones.push({ p: [t.x, 0.02 + 0.07 * s, t.z], r: turn, s: [0.12 * s, 0.26 * s, 0.12 * s], color: c })
-      out.cones.push({ p: [t.x, 0.02 + 0.2 * s, t.z], r: turn, s: [0.085 * s, 0.22 * s, 0.085 * s], color: c })
+      out.cones.push({ p: [t.x, (t.y ?? 0) + 0.02 + 0.07 * s, t.z], r: turn, s: [0.12 * s, 0.26 * s, 0.12 * s], color: c })
+      out.cones.push({ p: [t.x, (t.y ?? 0) + 0.02 + 0.2 * s, t.z], r: turn, s: [0.085 * s, 0.22 * s, 0.085 * s], color: c })
     } else {
-      out.trunks.push({ p: [t.x, 0.02, t.z], s: [0.025 * s, 0.2 * s, 0.025 * s] })
+      out.trunks.push({ p: [t.x, (t.y ?? 0) + 0.02, t.z], s: [0.025 * s, 0.2 * s, 0.025 * s] })
       const base = new THREE.Color(pick(LEAF))
       const blob = (dx, dy, dz, r, shade) => out.blobs.push({
-        p: [t.x + dx * s, 0.02 + dy * s, t.z + dz * s], r: rand() * 6.28,
+        p: [t.x + dx * s, (t.y ?? 0) + 0.02 + dy * s, t.z + dz * s], r: rand() * 6.28,
         s: [r * s, r * s * 0.92, r * s], color: base.clone().multiplyScalar(shade).getStyle(),
       })
       blob(0, 0.27, 0, 0.15, 1)
@@ -133,20 +135,26 @@ export function Trees({ spots, castShadow, seed }) {
 
 // ---------- where the trees go ----------
 
-const FOUNTAIN = [9.6, 0], POND = [-10.36, 0] // the pool sits beside the footpath (which runs at x = -9.6)
+const FOUNTAIN = [9.65, 0], POND = [-10.36, 0] // the pool sits beside the footpath (which runs at x = -9.6)
 const BELT_PATH = roundedRect(9.6, 5.75, 0.9, 6)
 
 /** Trees in and around a district's own blocks (the same in every district; positions relative to its centre). */
 function localSpots(low) {
   const rand = seeded(21)
   const list = []
-  const add = (x, z, kind = 'broadleaf', s = 1) => list.push({ x, z, kind, s })
-  // the lawns along the outer edge of the central block
-  for (let x = -BX + 0.45; x <= BX - 0.4; x += 0.9) for (const sz of [-1, 1]) add(x, sz * (BZ - 0.27), 'broadleaf', 0.95)
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(sx * 5.75, sz * 0.95, 'broadleaf', 0.85)
+  const add = (x, z, kind = 'broadleaf', s = 1, y = 0) => list.push({ x, z, kind, s, y })
+  // a few trees on the hill's banks: along the back, and round the corners
+  // (none along the front bank, so nothing stands in front of the towers)
+  const [tx, tz] = HILL_TOP, [fx, fz] = HILL_FOOT
+  const bankY = (t) => HILL * (1 - t) // t: 0 at the top edge, 1 at the foot
+  for (let x = -fx + 0.5; x <= fx - 0.4; x += 1.5) add(x, -(tz + (fz - tz) * 0.55), 'broadleaf', 0.8, bankY(0.55))
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    add(sx * (tx + (fx - tx) * 0.5), sz * (tz - 0.6), 'conifer', 0.8, bankY(0.5))
+    add(sx * (fx - 0.3), sz * (fz - 0.25), 'broadleaf', 0.8, bankY(0.8))
+  }
   // the park belt: both sides of its footpath, plus clumps on the wide sides
   const clear = (x, z) =>
-    Math.hypot(x - FOUNTAIN[0], z - FOUNTAIN[1]) > 1.35 &&
+    Math.hypot(x - FOUNTAIN[0], z - FOUNTAIN[1]) > 1.0 &&
     !(Math.abs(x - POND[0]) < 0.75 && Math.abs(z - POND[1]) < 2.55) &&
     !(Math.abs(x - STATION_X) < 1.7 && z > GREEN_Z - 1.4) &&
     Math.abs(x) < GREEN_X - 0.2 && Math.abs(z) < GREEN_Z - 0.2 &&
@@ -198,7 +206,7 @@ function ParkBelt({ reduce }) {
       {/* fountain plaza */}
       <group position={[FOUNTAIN[0], 0, FOUNTAIN[1]]}>
         <mesh rotation-x={-Math.PI / 2} position-y={0.014} receiveShadow>
-          <circleGeometry args={[1.05, 40]} />
+          <circleGeometry args={[0.72, 40]} />
           <meshStandardMaterial color="#d6ccb9" roughness={0.9} />
         </mesh>
         <mesh position-y={0.04} castShadow receiveShadow>

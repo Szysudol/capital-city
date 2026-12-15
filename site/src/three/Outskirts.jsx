@@ -18,10 +18,10 @@ export default function Outskirts({ low, center }) {
     const { blocks, buildings } = farLayout(low, center)
     const pads = blocks.map((b) => ({ p: [b.x, -0.005, b.z], s: [3.6, 0.025, 3.6] }))
     const parks = blocks.filter((b) => b.park)
-    const grass = parks.map((b) => ({ p: [b.x, 0.004, b.z], s: [3.3, 0.02, 3.3] }))
+    const grass = parks.map((b) => ({ p: [b.x, 0.01, b.z], s: [3.3, 0.02, 3.3] }))
     const paths = parks.flatMap((b) => [
-      { p: [b.x, 0.012, b.z], s: [3.3, 0.02, 0.22] },
-      { p: [b.x, 0.012, b.z], s: [0.22, 0.02, 3.3] },
+      { p: [b.x, 0.02, b.z], s: [3.3, 0.02, 0.22] },
+      { p: [b.x, 0.02, b.z], s: [0.22, 0.02, 3.3] },
     ])
     const walls = buildings.map((b) => ({ p: [b.x, 0, b.z], s: [b.w, b.h, b.d], color: b.color }))
     const caps = buildings.map((b) => ({ p: [b.x, b.h, b.z], s: [b.w + 0.03, 0.025, b.d + 0.03] }))

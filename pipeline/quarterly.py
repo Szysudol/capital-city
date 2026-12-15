@@ -66,6 +66,35 @@ def fiscal_years(companyfacts):
     return frames
 
 
+def interim_only_frames(companyfacts):
+    """For a company that hasn't filed an annual report yet (it only just went
+    public): its fiscal years, read from where the year-to-date totals in its
+    10-Qs start, and the end of every period its 10-Qs cover (including the
+    same quarters a year earlier, which 10-Qs show for comparison)."""
+    periods = set()
+    for concept in companyfacts.get("facts", {}).get("us-gaap", {}).values():
+        for facts in concept.get("units", {}).values():
+            for f in facts:
+                if f.get("form") in QUARTERLY_FORMS and "start" in f:
+                    periods.add((f["start"], f["end"]))
+    days = lambda p: (_d(p[1]) - _d(p[0])).days
+    starts = {s for s, e in periods if 150 <= days((s, e)) <= 280}
+    # only real quarter ends: three-month periods, or year-to-date totals (odd stub periods are skipped)
+    ends = {e for s, e in periods if 75 <= days((s, e)) <= 105 or s in starts}
+    return [(s, None) for s in sorted(starts)], sorted(ends)
+
+
+def three_month_starts(companyfacts):
+    """{end date: start date} of every three-month period reported in a 10-Q."""
+    out = {}
+    for concept in companyfacts.get("facts", {}).get("us-gaap", {}).values():
+        for facts in concept.get("units", {}).values():
+            for f in facts:
+                if f.get("form") in QUARTERLY_FORMS and "start" in f and 75 <= (_d(f["end"]) - _d(f["start"])).days <= 105:
+                    out.setdefault(f["end"], f["start"])
+    return out
+
+
 def duration_index(companyfacts, tag):
     """{end date: [facts]} for one tag, keeping the latest-filed fact per (start, end)."""
     best = {}
@@ -117,8 +146,13 @@ def normalize_quarters(companyfacts, metric_config, start_year):
             indexes[tag] = duration_index(companyfacts, tag)
         return indexes[tag]
 
+    frames = fiscal_years(companyfacts)
+    if not frames:  # no annual report yet: work from the 10-Qs alone
+        frames, q_ends = interim_only_frames(companyfacts)
+    three_month = three_month_starts(companyfacts)
+
     records, seen = [], set()
-    for fy_start, fy_end in fiscal_years(companyfacts):
+    for fy_start, fy_end in frames:
         fy_label = (_d(fy_end).year if fy_end else (_d(fy_start) + timedelta(days=364)).year)
         inside = [e for e in q_ends if e > fy_start and (fy_end is None or e < fy_end)]
         # Number quarters by how far into the year they end (robust to a missing 10-Q).
@@ -134,7 +168,7 @@ def normalize_quarters(companyfacts, metric_config, start_year):
             q_end = quarters[n]
             prev_end = quarters.get(n - 1) if n > 1 else None
             q_start = fy_start if n == 1 else (
-                (_d(prev_end) + timedelta(days=1)).isoformat() if prev_end else None)
+                (_d(prev_end) + timedelta(days=1)).isoformat() if prev_end else three_month.get(q_end))
             if q_start is None:
                 continue
             key = calendar_quarter(q_start, q_end)
@@ -161,6 +195,7 @@ def normalize_quarters(companyfacts, metric_config, start_year):
                 rec["metrics"][name] = entry
 
             add_derived(rec)
-            records.append(rec)
+            if any(m.get("value") is not None for m in rec["metrics"].values()):  # skip a quarter with nothing in it
+                records.append(rec)
     records.sort(key=lambda r: r["key"])
     return records

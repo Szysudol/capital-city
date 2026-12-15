@@ -12,7 +12,7 @@ import { seeded } from './textures'
 import { DISTRICTS } from '../theme'
 
 // Central block and the ring road around it
-export const BX = 6.2, BZ = 3.1       // half-size of the central block
+export const BX = 6.9, BZ = 3.4       // half-size of the central block (the towers stand on a low hill inside it)
 export const RW = 1.3                 // ring road width
 export const AVE = 0.55               // half-width of the avenue between the two rows
 export const OUTER = BX + RW, OUTERZ = BZ + RW
