@@ -6,7 +6,7 @@ import { STREETS } from '../theme'
 
 export const SPACING = 1.45     // distance between buildings
 export const STREET_GAP = 3.6   // distance between the two streets
-export const MAX_HEIGHT = 5     // height of the company's largest number ever
+export const MAX_HEIGHT = 6.4   // height of the company's largest number ever
 export const CITY_W = 7 * SPACING + 1.2
 export const CITY_D = STREET_GAP + 2.6
 

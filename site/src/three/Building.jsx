@@ -2,7 +2,7 @@
 // company gets the same modern skyscraper (stone lobby, glass curtain wall,
 // corner fins, a set-back upper tier, a lit crown and a rooftop plant room);
 // only the colours change. It springs to new heights and rises in a wave when
-// the company changes. Its label is drawn on screen above it (see Labels.jsx).
+// the company changes. A flag on its roof says what it is (see Flag.jsx).
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -12,14 +12,14 @@ import { curtainWall, FLOORS_PER_TILE, lobbyTexture } from './textures'
 import { SCENE } from '../theme'
 import { useStore } from '../store'
 import { live, lot, origin } from './layout'
+import Flag from './Flag'
 
 // ---------- Shared shapes (built once). All have their base at y = 0. ----------
 const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
-const antenna = new THREE.CylinderGeometry(0.008, 0.012, 1, 6).translate(0, 0.5, 0)
 const outline = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.9, 0.02, 0.9))
 
-const LOT = 1.18              // the stone plaza under each tower
-const PODIUM_W = 0.94, LOWER_W = 0.8, UPPER_W = 0.64
+const LOT = 1.32              // the stone plaza under each tower
+const PODIUM_W = 1.06, LOWER_W = 0.92, UPPER_W = 0.74
 const FLOOR_H = 0.1           // one storey
 const FIN = 0.045             // corner fin thickness
 
@@ -31,7 +31,8 @@ function spring(s, key, target, dt, stiffness = 140, damping = 17) {
   s[key] += nv * dt
 }
 
-export default function Building({ metric, value, height, style, reduce, order, ticker }) {
+export default function Building({ metric, value, height, style, reduce, order, ticker, facing, flagSize = 1 }) {
+  const flag = useRef()
   const root = useRef(), podium = useRef(), lower = useRef(), upper = useRef(), fins = useRef(), ledge = useRef()
   const crown = useRef(), roof = useRef()
   const hovered = useStore((s) => s.hovered === metric)
@@ -131,8 +132,9 @@ export default function Building({ metric, value, height, style, reduce, order, 
     mats.upper.roughnessMap.repeat.copy(mats.upper.map.repeat)
     mats.upper.roughnessMap.offset.copy(mats.upper.map.offset)
 
-    // 3. Where the on-screen label should point: just above the roof
-    live[metric].top = 0.05 + anim.lift + (missing ? 0.1 : top + (H > 0.35 ? 0.3 : 0.06))
+    // 3. The flag stands on the roof (or on the ground, if there is no tower)
+    if (flag.current) { flag.current.position.y = missing ? 0 : top + (H > 0.35 ? 0.03 : 0); flag.current.scale.setScalar((missing ? 0.65 : 1) * flagSize) }
+    live[metric].top = 0.05 + anim.lift + top
 
     // 4. Fade the others when one tower is selected
     const opacity = anySelected && !selected ? 0.18 : 1
@@ -170,13 +172,13 @@ export default function Building({ metric, value, height, style, reduce, order, 
           <mesh ref={ledge} geometry={box} material={mats.frame} scale={[LOWER_W + 0.04, 0.03, LOWER_W + 0.04]} castShadow receiveShadow />
           <mesh ref={upper} geometry={box} material={mats.upper} castShadow receiveShadow />
           <mesh ref={crown} geometry={box} material={mats.accent} />
-          {/* roof: parapet, plant room and antenna */}
+          {/* roof: parapet and plant room (the flag pole stands in the middle) */}
           <group ref={roof}>
-            <mesh geometry={box} material={mats.frame} scale={[0.6, 0.03, 0.6]} castShadow receiveShadow />
-            <mesh geometry={box} material={mats.plant} position={[0.06, 0.03, -0.04]} scale={[0.3, 0.09, 0.24]} castShadow />
-            <mesh geometry={box} material={mats.plant} position={[-0.17, 0.03, 0.12]} scale={[0.1, 0.05, 0.1]} castShadow />
-            <mesh geometry={antenna} material={mats.frame} position={[0.12, 0.12, -0.08]} scale={[1, 0.3, 1]} />
+            <mesh geometry={box} material={mats.frame} scale={[0.66, 0.03, 0.66]} castShadow receiveShadow />
+            <mesh geometry={box} material={mats.plant} position={[0.12, 0.03, 0.08]} scale={[0.3, 0.09, 0.24]} castShadow />
+            <mesh geometry={box} material={mats.plant} position={[0.2, 0.03, -0.18]} scale={[0.1, 0.05, 0.1]} castShadow />
           </group>
+          <Flag ref={flag} metric={metric} value={value} facing={facing} />
         </group>
       </group>
     </group>

@@ -6,8 +6,8 @@
 //                                    a lake with an island, a telecom tower
 //   Launch Point (consumer & frontier) - a solar farm, wind turbines, a stadium,
 //                                    and a rocket on its launch pad
-// They are always drawn (they are cheap), so you can see other districts on
-// the horizon; the busy detail (traffic, people) is only where you are.
+// Only the landmarks of the district you are in are drawn; the rest of the
+// island is hidden in haze.
 
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -17,20 +17,11 @@ import { BOARDWALK, box, COAST_Z, LAND_Z, SAND, ZONES } from './cityPlan'
 import { seeded, waterNormals } from './textures'
 import { Trees } from './Nature'
 
-export default function Landmarks({ reduce }) {
-  return (
-    <group>
-      <Harbour />
-      <Fabs reduce={reduce} />
-      <DataCenters reduce={reduce} />
-      <Lake />
-      <TelecomTower reduce={reduce} />
-      <SolarFarm />
-      <Stadium />
-      <WindTurbines reduce={reduce} />
-      <LaunchPad />
-    </group>
-  )
+export default function Landmarks({ reduce, district }) {
+  if (district === 'foundry') return <group><Harbour /><Fabs reduce={reduce} /></group>
+  if (district === 'heights') return <group><DataCenters reduce={reduce} /><Lake /><TelecomTower reduce={reduce} /></group>
+  if (district === 'launch') return <group><SolarFarm /><Stadium /><WindTurbines reduce={reduce} /><LaunchPad /></group>
+  return null
 }
 
 const mid = ([x0, z0, x1, z1]) => [(x0 + x1) / 2, (z0 + z1) / 2]

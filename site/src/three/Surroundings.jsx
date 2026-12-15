@@ -1,8 +1,8 @@
 // Everything around the money towers: a coastal city on a sunny afternoon,
 // with four districts (see DISTRICTS in theme.js). Every district gets the
 // same core: paving and lawns, a ring road and avenue, street lamps and a park
-// belt. The district you are in also gets traffic, people and its street signs;
-// the others stay quiet, so the cost stays about the same as one district.
+// belt. Only the district you are in is drawn: everything further away fades
+// into haze (see FocusFog in Scene.jsx), so the towers stay the main show.
 //
 //   Nature    - trees, the park belts, fountains and ponds
 //   Outskirts - the grid of ordinary streets and buildings across the island
@@ -13,7 +13,6 @@
 //   Traffic   - cars, taxis, buses and people on the move
 
 import { useMemo } from 'react'
-import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import Many from './Many'
 import { DistrictGreen, IslandTrees } from './Nature'
@@ -24,32 +23,25 @@ import Landmarks from './Landmarks'
 import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
 import { roadTexture } from './textures'
-import { lot, origin, SPACING } from './layout'
-import { DISTRICTS, SCENE, STREETS } from '../theme'
-import { useStore } from '../store'
+import { lot, SPACING } from './layout'
+import { SCENE, STREETS } from '../theme'
 
 export default function Surroundings({ low, reduce, portrait, district }) {
   const center = district.center
   return (
     <group>
-      {DISTRICTS.map((d) => {
-        const here = d.id === district.id
-        if (low && !here) return null
-        return (
-          <group key={d.id} position={[d.center[0], 0, d.center[1]]}>
-            <District />
-            <Roads />
-            <Lamps />
-            <DistrictGreen low={low} reduce={reduce} active={here} />
-          </group>
-        )
-      })}
-      <RowSigns portrait={portrait} />
+      <group position={[center[0], 0, center[1]]}>
+        <District />
+        <Roads />
+        <Lamps />
+        <DistrictGreen low={low} reduce={reduce} active />
+        <RowSigns portrait={portrait} />
+      </group>
       <IslandTrees low={low} center={center} />
       <Outskirts low={low} center={center} />
-      <Transit reduce={reduce} />
+      {district.id === 'downtown' && <Transit reduce={reduce} />}
       <Coast low={low} reduce={reduce} />
-      <Landmarks reduce={reduce} />
+      <Landmarks reduce={reduce} district={district.id} />
       {!reduce && <Vehicles low={low} center={center} />}
       {!reduce && <People low={low} center={center} />}
     </group>
@@ -116,70 +108,76 @@ function Roads() {
 }
 
 /**
- * The two street names, "Where revenue goes" and "Where cash goes", as big
- * street signs on posts at the start of each row. The post is part of the 3D
- * city; the sign itself is a normal web element laid over it (RowSignLayer),
- * so it is always sharp and readable at any zoom. Each frame, SignTracker
- * works out where the top of each post is on screen and moves the sign there.
+ * The two street names, "Where revenue goes" and "Where cash goes", on low
+ * stone signs set into the ground at the start of each row, leaning back so
+ * they face up towards the camera. They sit below the towers, so they never
+ * hide them.
  */
-// Wide screens: on a post at the left end of each row. Tall screens (where
-// the city is turned): at the near end of each row, hanging below the towers.
+// At the end of each row nearest the camera, turned towards it (on tall
+// screens the city is turned, so that end is the one closest to you).
+const PLAQUE_W = 2.2, PLAQUE_H = 0.66, LEAN = 1.12 // lean: how far back from upright
 const signSpot = (i, portrait) => {
   const row = STREETS[i].metrics
-  if (portrait) return [lot(row.at(-1))[0] + SPACING * 0.62, lot(row[0])[1]]
-  const [x0, z] = lot(row[0])
-  return [x0 - SPACING * 0.72, z]
+  const [x1, z] = lot(row.at(-1))
+  return portrait ? [x1 + 1.08, z, Math.PI / 2] : [x1 + 1.22, z, 1.0]
 }
-const SIGN_TOP = 0.85
 
 function RowSigns({ portrait }) {
-  return (
-    <group>
-      {!portrait && STREETS.map((street, i) => (
-        <mesh key={street.id} geometry={box} position={[signSpot(i)[0] + origin.x, 0, signSpot(i)[1] + origin.z]} scale={[0.04, SIGN_TOP, 0.04]} castShadow>
-          <meshStandardMaterial color="#2e3a36" roughness={0.4} metalness={0.6} />
-        </mesh>
-      ))}
-      <SignTracker portrait={portrait} />
-    </group>
-  )
-}
-
-function SignTracker({ portrait }) {
-  const v = useMemo(() => new THREE.Vector3(), [])
-  useFrame(({ camera, size }) => {
-    STREETS.forEach((_, i) => {
-      const el = document.getElementById(`row-sign-${i}`)
-      if (!el) return
-      const [sx, sz] = signSpot(i, portrait)
-      const x = sx + origin.x, z = sz + origin.z
-      v.set(x, SIGN_TOP, z)
-      if (portrait) v.set(-z, 0, x) // the city is turned on tall screens
-      v.project(camera)
-      const behind = v.z > 1
-      el.style.transform = `translate3d(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px, 0)`
-      el.style.visibility = behind ? 'hidden' : 'visible'
-      el.classList.toggle('is-tall', portrait)
-    })
+  const faces = useMemo(() => STREETS.map((street, i) => {
+    const t = plaqueTexture(street.title, street.subtitle, ROW_COLORS[i])
+    return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: 0.3, roughness: 0.7 })
+  }), [])
+  return STREETS.map((street, i) => {
+    const [x, z, turn] = signSpot(i, portrait)
+    const up = Math.cos(LEAN) * PLAQUE_H / 2
+    return (
+      <group key={street.id} position={[x, 0.02 + up, z]} rotation-y={turn}>
+        <group rotation-x={-LEAN}>
+          <mesh material={faces[i]}>
+            <planeGeometry args={[PLAQUE_W, PLAQUE_H]} />
+          </mesh>
+          {/* the stone it is set in */}
+          <mesh position-z={-0.035}>
+            <boxGeometry args={[PLAQUE_W + 0.1, PLAQUE_H + 0.1, 0.06]} />
+            <meshStandardMaterial color="#d8d2c6" roughness={0.9} />
+          </mesh>
+        </group>
+      </group>
+    )
   })
-  return null
 }
 
-/** The street signs themselves, drawn over the city. */
-export function RowSignLayer() {
-  const selected = useStore((s) => s.selected || s.traveling)
-  return (
-    <div className="row-signs" aria-hidden="true">
-      {STREETS.map((street, i) => (
-        <div key={street.id} id={`row-sign-${i}`} className="row-sign-anchor">
-          <div className={`row-sign row-${i} ${selected ? 'is-hidden' : ''}`}>
-            <b>{street.title}</b>
-            <span>{street.subtitle}</span>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
+const ROW_COLORS = ['#1d4f8c', '#1f5c45']
+function plaqueTexture(title, subtitle, color) {
+  const c = document.createElement('canvas')
+  c.width = 1024; c.height = 348
+  const ctx = c.getContext('2d')
+  const font = '"Josefin Sans Variable", "Josefin Sans", system-ui, sans-serif'
+  const draw = () => {
+    ctx.clearRect(0, 0, c.width, c.height)
+    ctx.fillStyle = color
+    ctx.beginPath(); ctx.roundRect(0, 0, c.width, c.height, 36); ctx.fill()
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 6
+    ctx.beginPath(); ctx.roundRect(18, 18, c.width - 36, c.height - 36, 24); ctx.stroke()
+    ctx.fillStyle = '#ffffff'
+    ctx.textAlign = 'center'
+    let ts = 124
+    ctx.font = `700 ${ts}px ${font}`
+    while (ctx.measureText(title.toUpperCase()).width > c.width - 90) { ts -= 3; ctx.font = `700 ${ts}px ${font}` }
+    ctx.fillText(title.toUpperCase(), c.width / 2, 178)
+    ctx.globalAlpha = 0.85
+    let size = 54
+    ctx.font = `500 ${size}px ${font}`
+    while (ctx.measureText(subtitle).width > c.width - 90) { size -= 2; ctx.font = `500 ${size}px ${font}` }
+    ctx.fillText(subtitle, c.width / 2, 268)
+    ctx.globalAlpha = 1
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
+  draw()
+  document.fonts?.load(`700 100px ${font}`).then(() => { draw(); tex.needsUpdate = true })
+  return tex
 }
 
 /** Street lamps around the ring road. */

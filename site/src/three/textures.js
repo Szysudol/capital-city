@@ -4,7 +4,7 @@
 
 import * as THREE from 'three'
 
-const FONT = "'Space Grotesk Variable', 'Space Grotesk', 'Inter Variable', system-ui, sans-serif"
+const FONT = "'Josefin Sans Variable', 'Josefin Sans', system-ui, sans-serif"
 
 function toTexture(canvas, { repeat = true, color = true } = {}) {
   const tex = new THREE.CanvasTexture(canvas)

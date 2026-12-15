@@ -234,8 +234,10 @@ const FACADES = ['#b0614a', '#9c5440', '#c4865a', '#d2b98f', '#a8a39b', '#8f97a0
  * blocks near the district you are in are kept.
  */
 const farCache = new Map()
+const PALE = new THREE.Color('#ece8e0')
+
 export function farLayout(low, near = [0, 0]) {
-  const key = low ? `low${near}` : 'all'
+  const key = `${low}${near}`
   if (farCache.has(key)) return farCache.get(key)
   const rand = seeded(33)
   const blocks = [], buildings = [], trees = []
@@ -246,7 +248,7 @@ export function farLayout(low, near = [0, 0]) {
     if (!clear(cx, cz, h, h)) continue
     if (![[-h, -h], [h, -h], [-h, h], [h, h]].every(([dx, dz]) => onLand(cx + dx, cz + dz, 0.1))) continue
     const r1 = rand(), r2 = rand() // drawn for every block, so the city is the same whichever blocks are kept
-    if (low && Math.hypot(cx - near[0], cz - near[1]) > 34) continue
+    if (Math.hypot(cx - near[0], cz - near[1]) > (low ? 38 : 44)) continue // the rest is lost in the haze
     const park = parks.has(`${gx},${gz}`) || r1 < 0.07
     blocks.push({ x: cx, z: cz, park })
     const local = seeded(1000 + gx * 97 + gz * 13 + Math.floor(r2 * 50))
@@ -271,7 +273,7 @@ export function farLayout(low, near = [0, 0]) {
       const tone = 0.92 + local() * 0.14
       buildings.push({
         x: px + (local() - 0.5) * (1.7 - w) * 0.6, z: pz + (local() - 0.5) * (1.7 - d) * 0.6, w, d, h: height,
-        color: new THREE.Color(color).multiplyScalar(tone).getStyle(),
+        color: new THREE.Color(color).multiplyScalar(tone).lerp(PALE, 0.45).getStyle(), // softened, so the towers stand out
         roof: local() < 0.2 && height < 0.8 ? 'tank' : local() < 0.7 ? 'units' : 'none',
       })
     }

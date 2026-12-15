@@ -55,10 +55,11 @@ function Land() {
 /** The sea: a rippled, glossy surface that reflects the sky, with lighter shallows and surf at the shore. */
 function Sea({ reduce }) {
   const water = useMemo(() => {
+    // A calm, plain blue: only a very faint, slow swell catches the light.
     const normalMap = waterNormals()
-    normalMap.repeat.set(70, 70)
+    normalMap.repeat.set(9, 9)
     return new THREE.MeshStandardMaterial({
-      color: SCENE.water, roughness: 0.07, metalness: 0.05, normalMap, normalScale: new THREE.Vector2(0.45, 0.45), envMapIntensity: 1.25,
+      color: SCENE.water, roughness: 0.32, metalness: 0, normalMap, normalScale: new THREE.Vector2(0.06, 0.06), envMapIntensity: 0.7,
     })
   }, [])
   const surf = useRef()
@@ -69,8 +70,8 @@ function Sea({ reduce }) {
   const surfFade = useMemo(() => fadeTexture(0.8), [])
   useFrame(({ clock }, dt) => {
     if (reduce) return
-    water.normalMap.offset.x += dt * 0.012
-    water.normalMap.offset.y += dt * 0.007
+    water.normalMap.offset.x += dt * 0.0016
+    water.normalMap.offset.y += dt * 0.001
     if (surf.current) surf.current.material.opacity = 0.55 + Math.sin(clock.elapsedTime * 1.4) * 0.25
   })
   return (

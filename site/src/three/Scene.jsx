@@ -12,8 +12,7 @@ import { easing } from 'maath'
 import * as THREE from 'three'
 import Building from './Building'
 import SkyDome from './SkyDome'
-import Surroundings, { RowSignLayer } from './Surroundings'
-import { LabelTracker, TowerLabels } from './Labels'
+import Surroundings from './Surroundings'
 
 const Effects = lazy(() => import('./Effects'))
 import { live, MAX_HEIGHT, origin } from './layout'
@@ -23,6 +22,10 @@ import { useCompanyYear, useStore, value } from '../store'
 
 // Where the sun is: low in the west-ish sky, about 28 degrees up.
 const SUN = new THREE.Vector3(8, 4.6, 4.4).normalize()
+// The direction the camera looks from at the start, on wide and tall screens.
+const HOME_DIR = { wide: [5, 4.6, 10], portrait: [-5.5, 5.2, 10] }
+// How much the haze is pushed back (0 to 1); raised during flights between districts.
+const haze = { lift: 0 }
 
 export default function Scene() {
   const [tier] = useState(qualityTier)
@@ -47,7 +50,9 @@ export default function Scene() {
       <PerformanceMonitor onDecline={() => (effects ? setEffects(false) : setDpr(1))} />
 
       <SkyDome sun={SUN} />
-      <fog attach="fog" args={[SCENE.fog, 45, 170]} />
+      {/* Haze around the district you are in: the rest of the island fades away (see FocusFog) */}
+      <fog attach="fog" args={[SCENE.fog, 30, 55]} />
+      <FocusFog />
       {/* Reflections and soft light come from the same sky, so the glass mirrors it */}
       <Environment resolution={128} frames={1} environmentIntensity={0.85}>
         <SkyDome sun={SUN} />
@@ -80,7 +85,7 @@ export default function Scene() {
         minPolarAngle={0.3}
         maxPolarAngle={1.38}
         minDistance={3}
-        maxDistance={60}
+        maxDistance={40}
         autoRotate={autoRotate && !reduce && !selected && !traveling} // hold still while a building is open or while flying
         autoRotateSpeed={0.175}
         onStart={() => setAutoRotate(false)} // stop spinning once the visitor takes over
@@ -88,8 +93,6 @@ export default function Scene() {
 
       {effects && <Suspense fallback={null}><Effects /></Suspense>}
     </Canvas>
-    <RowSignLayer />
-    <TowerLabels />
     </>
   )
 }
@@ -107,11 +110,13 @@ function City({ reduce, low }) {
   origin.x = district.center[0]
   origin.z = district.center[1]
 
+  // the flags face the way the camera starts out (the city is turned on tall screens)
+  const facing = portrait ? Math.atan2(HOME_DIR.portrait[0], HOME_DIR.portrait[2]) + Math.PI / 2 : Math.atan2(HOME_DIR.wide[0], HOME_DIR.wide[2])
+
   let order = 0
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
       <Surroundings low={low} reduce={reduce} portrait={portrait} district={district} />
-      <LabelTracker portrait={portrait} />
       <group position={[origin.x, 0, origin.z]}>
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = value(year, metric)
@@ -125,6 +130,8 @@ function City({ reduce, low }) {
             reduce={reduce}
             order={order++}
             ticker={ticker}
+            facing={facing}
+            flagSize={portrait ? 1.25 : 1} // phones: a little larger, so the names can be read
           />
         )
       })}
@@ -184,11 +191,12 @@ function CameraRig({ reduce }) {
     const fw = free.right - free.left, fh = free.bottom - free.top
     const vertical = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fh / size.height))
     const horizontal = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fw / size.height))
-    const radius = portrait ? 4.9 : 5.0 // rough half-size of the city as seen from the camera
-    const dist = radius / Math.sin(Math.min(vertical, horizontal) / 2)
-    const dir = new THREE.Vector3(...(portrait ? [-0.8, 6.2, 10] : [5, 5.2, 10])).normalize()
+    // Fit the towers snugly: half their width across, and half their height up and down.
+    const across = portrait ? 3.4 : 6.0, up = portrait ? 4.8 : 4.3
+    const dist = Math.max(across / Math.sin(horizontal / 2), up / Math.sin(vertical / 2))
+    const dir = new THREE.Vector3(...(portrait ? HOME_DIR.portrait : HOME_DIR.wide)).normalize()
     const [cx, cz] = district?.center ?? [0, 0]
-    const target = portrait ? new THREE.Vector3(-cz, 1.6, cx) : new THREE.Vector3(cx, 1.9, cz) // the city is turned on tall screens
+    const target = portrait ? new THREE.Vector3(-cz, 2.4, cx) : new THREE.Vector3(cx, 2.8, cz) // the city is turned on tall screens
     home.current = { target, dist, dir }
     const moved = district && lastDistrict.current && lastDistrict.current !== district.id
     if (district) lastDistrict.current = district.id
@@ -252,7 +260,7 @@ function CameraRig({ reduce }) {
 
   const before = useMemo(() => new THREE.Vector3(), [])
   const off = useMemo(() => new THREE.Vector3(), [])
-  useFrame(({ scene }, rawDt) => {
+  useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 1 / 30)
     // Keep the city centred in the free space (smoothly, as the panel slides).
     const o = offset.current
@@ -275,10 +283,8 @@ function CameraRig({ reduce }) {
       off.normalize()
       const dist = THREE.MathUtils.lerp(tr.fromDist, tr.toDist, e) + lift * tr.span * 0.28
       camera.position.copy(controls.target).addScaledVector(off, dist)
-      // push the haze back while high up, so you see the island below
-      if (scene.fog) { scene.fog.near = 45 + lift * 60; scene.fog.far = 170 + lift * 160 }
+      haze.lift = lift
       if (u >= 1) {
-        if (scene.fog) { scene.fog.near = 45; scene.fog.far = 170 }
         travel.current = null
         introDone.current = true
         controls.enabled = true
@@ -325,4 +331,20 @@ function SunLight(props) {
       <directionalLight ref={light} {...props} />
     </>
   )
+}
+
+/**
+ * Keeps the district you are looking at clear and hides everything beyond it
+ * in a soft haze: the haze starts just past the point the camera looks at and
+ * is complete about 20 steps further on. Up high during a flight it lifts a
+ * little, so you glimpse the island passing below.
+ */
+function FocusFog() {
+  useFrame(({ scene, camera, controls }) => {
+    if (!scene.fog || !controls) return
+    const d = camera.position.distanceTo(controls.target)
+    scene.fog.near = d + 3 + haze.lift * 25
+    scene.fog.far = d + 22 + haze.lift * 60
+  })
+  return null
 }

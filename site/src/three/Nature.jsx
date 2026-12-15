@@ -12,8 +12,7 @@ import {
   SAND, spotsAlong, STATION_X, WALK,
 } from './cityPlan'
 import { seeded } from './textures'
-import { lot } from './layout'
-import { SCENE, STREETS } from '../theme'
+import { SCENE } from '../theme'
 
 // ---------- tree shapes (made once) ----------
 
@@ -145,14 +144,6 @@ function localSpots(low) {
   // the lawns along the outer edge of the central block
   for (let x = -BX + 0.45; x <= BX - 0.4; x += 0.9) for (const sz of [-1, 1]) add(x, sz * (BZ - 0.27), 'broadleaf', 0.95)
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(sx * 5.75, sz * 0.95, 'broadleaf', 0.85)
-  // between the towers, along the avenue
-  for (const row of STREETS) {
-    const z = lot(row.metrics[0])[1]
-    for (let i = 0; i < row.metrics.length - 1; i++) {
-      const x = (lot(row.metrics[i])[0] + lot(row.metrics[i + 1])[0]) / 2
-      add(x, z + (z < 0 ? 0.8 : -0.8), 'broadleaf', 0.8)
-    }
-  }
   // the park belt: both sides of its footpath, plus clumps on the wide sides
   const clear = (x, z) =>
     Math.hypot(x - FOUNTAIN[0], z - FOUNTAIN[1]) > 1.35 &&
