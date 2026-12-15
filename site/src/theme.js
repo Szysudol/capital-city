@@ -153,7 +153,7 @@ export const SCENE = {
   skyTop: '#4f8fd0',   // the sky overhead
   skyMid: '#9cc2e6',
   sunGlow: '#ffd7a3',  // warm glow around the low sun
-  ground: '#57554f',   // asphalt: the streets of the wider city
+  ground: '#7f9858',   // the bare land between streets and landmarks: grass verges (asphalt here read as extra-wide roads)
   pavement: '#aaa194', // sidewalks
   plaza: '#bdb3a3',    // stone paving in the money district
   lot: '#e2d6c1',      // the stone plaza each tower stands on

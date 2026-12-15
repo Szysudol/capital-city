@@ -14,7 +14,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import Many from './Many'
-import { BOARDWALK, box, COAST_Z, LAND_Z, SAND, ZONES } from './cityPlan'
+import { BOARDWALK, box, COAST_Z, groundOf, LAND_Z, SAND, ZONES } from './cityPlan'
 import { seeded, waterNormals } from './textures'
 import { Trees } from './Nature'
 
@@ -35,9 +35,9 @@ export default function Landmarks({ reduce, district }) {
 // The ground under each landmark area, so none of them stands on bare grey land.
 const PAVED = '#bdb6a9', LAWN = '#7d9a52', MEADOW = '#8fa261'
 function Pad({ zone, color }) {
-  const [x0, z0, x1, z1] = ZONES[zone]
+  const [x0, z0, x1, z1] = groundOf(ZONES[zone])
   return (
-    <mesh geometry={box} position={[(x0 + x1) / 2, -0.012, (z0 + z1) / 2]} scale={[x1 - x0 - 0.3, 0.025, z1 - z0 - 0.3]} receiveShadow>
+    <mesh geometry={box} position={[(x0 + x1) / 2, -0.012, (z0 + z1) / 2]} scale={[x1 - x0 - 0.2, 0.025, z1 - z0 - 0.2]} receiveShadow>
       <meshStandardMaterial color={color} roughness={1} />
     </mesh>
   )
@@ -71,7 +71,7 @@ function Harbour() {
       <mesh geometry={box} position={[(x0 + x1) / 2, -0.1, COAST_Z + (SAND + BOARDWALK) / 2 - 0.4]} scale={[x1 - x0 + 1, 0.13, SAND + BOARDWALK + 0.8]} receiveShadow>
         <meshStandardMaterial color="#a7a399" roughness={0.95} />
       </mesh>
-      <mesh geometry={box} position={[(x0 + x1) / 2, -0.01, (LAND_Z + ZONES.harbour[3]) / 2]} scale={[x1 - x0, 0.02, ZONES.harbour[3] - LAND_Z + 0.4]} receiveShadow>
+      <mesh geometry={box} position={[(x0 + x1) / 2, -0.01, (LAND_Z + groundOf(ZONES.harbour)[3]) / 2]} scale={[x1 - x0, 0.02, groundOf(ZONES.harbour)[3] - LAND_Z]} receiveShadow>
         <meshStandardMaterial color="#b3aea4" roughness={0.95} />
       </mesh>
       <Many geometry={box} items={parts.containers} castShadow receiveShadow>
@@ -259,11 +259,13 @@ function Lake() {
       list.push({ x: cx + Math.cos(a) * 5.6 * r, z: cz + Math.sin(a) * 8.6 * r, kind: rand() < 0.4 ? 'conifer' : 'broadleaf', s: 1.2 + rand() * 0.4 })
     }
     for (let i = 0; i < 7; i++) list.push({ x: cx + 1 + (rand() - 0.5) * 1.4, z: cz + 2 + (rand() - 0.5) * 1.8, kind: 'conifer', s: 1.3 })
-    return list.filter((t) => t.x < ZONES.lake[2] - 0.3 && t.x > ZONES.lake[0] + 0.3 && t.z > ZONES.lake[1] + 0.3 && t.z < ZONES.lake[3] - 0.3)
+    const [a, b, c, d] = groundOf(ZONES.lake)
+    return list.filter((t) => t.x < c - 0.3 && t.x > a + 0.3 && t.z > b + 0.3 && t.z < d - 0.3)
   }, [cx, cz])
   return (
     <group>
-      <mesh geometry={box} position={[cx, -0.01, cz]} scale={[ZONES.lake[2] - ZONES.lake[0], 0.03, ZONES.lake[3] - ZONES.lake[1]]} receiveShadow>
+      <mesh geometry={box} position={[(groundOf(ZONES.lake)[0] + groundOf(ZONES.lake)[2]) / 2, -0.01, (groundOf(ZONES.lake)[1] + groundOf(ZONES.lake)[3]) / 2]}
+        scale={[groundOf(ZONES.lake)[2] - groundOf(ZONES.lake)[0], 0.03, groundOf(ZONES.lake)[3] - groundOf(ZONES.lake)[1]]} receiveShadow>
         <meshStandardMaterial color="#6c8a43" roughness={1} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0.03, cz]} scale={[5.9, 8.9, 1]}>
@@ -325,6 +327,7 @@ const panelGeo = new THREE.BoxGeometry(1.8, 0.025, 0.55)
 
 function SolarFarm() {
   const [x0, z0, x1, z1] = ZONES.solar
+  const g = groundOf(ZONES.solar)
   const panels = useMemo(() => {
     const list = []
     for (let x = x0 + 1.4; x < x1 - 1; x += 2.4) for (let z = z0 + 1; z < z1 - 0.5; z += 1.3) list.push({ p: [x, 0.22, z], r: [-0.45, 0, 0] })
@@ -332,7 +335,7 @@ function SolarFarm() {
   }, [x0, z0, x1, z1])
   return (
     <group>
-      <mesh geometry={box} position={[(x0 + x1) / 2, -0.01, (z0 + z1) / 2]} scale={[x1 - x0, 0.025, z1 - z0]} receiveShadow>
+      <mesh geometry={box} position={[(x0 + x1) / 2, -0.01, (g[1] + g[3]) / 2]} scale={[x1 - x0, 0.025, g[3] - g[1]]} receiveShadow>
         <meshStandardMaterial color="#8fa261" roughness={1} />
       </mesh>
       <Many geometry={panelGeo} items={panels} castShadow>

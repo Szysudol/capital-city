@@ -425,7 +425,7 @@ svg { fill: currentColor; }
   width: max-content; max-width: 220px; padding: 9px 12px 10px; border-radius: 12px;
   background: rgba(255, 255, 255, 0.96); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); border-top: 4px solid var(--row);
   display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.35; color: var(--text);
-  transform: translateY(-50%); animation: card-in 0.25s var(--smooth) both;
+  translate: 0 -50%; animation: card-in 0.25s var(--smooth) both; /* centred on the plaque's side ('translate', so the pop-in animation can't undo it) */
 }
 .sign-tip b { font-family: var(--display); font-size: 14px; color: var(--row); }
 

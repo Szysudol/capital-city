@@ -12,7 +12,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import Many from './Many'
-import { box, makePath, ZONES } from './cityPlan'
+import { box, groundOf, makePath, ZONES } from './cityPlan'
 import { seeded } from './textures'
 import { Trees } from './Nature'
 import { ParkedCars, Standing, Trucks, Walkers, walkersOn } from './Traffic'
@@ -122,27 +122,27 @@ function Foundry({ low }) {
     const [x0, z0, x1, z1] = ZONES.fabs
     const site = merge(
       { patches: [
-        patch(x0 + 0.2, 7.3, 88.6, 7.85, C.asphalt),       // the service road along the front
-        patch(x0 + 0.2, 7.85, 79.6, 8.35, C.lawn),         // a strip of lawn with trees
-        patch(85.2, 7.85, 88.1, 15.9, C.lawn),             // the green between the factory and the cooling towers
-        patch(78.15, 7.85, 79.75, 15.9, C.concrete),       // the yard between the halls
+        patch(x0 + 0.2, 7.55, 88.6, 8.05, C.asphalt),      // the service road along the front
+        patch(x0 + 0.2, 8.05, 79.6, 8.45, C.lawn),         // a strip of lawn with trees
+        patch(85.2, 8.05, 88.1, 15.9, C.lawn),             // the green between the factory and the cooling towers
+        patch(78.15, 8.05, 79.75, 15.9, C.concrete),       // the yard between the halls
         patch(x0 + 0.2, 9.55, 78.1, 9.78, C.concrete),     // the footpath to the doors
       ] },
-      carPark([x0 + 0.3, 8.4, 71.6, 9.5], true, rand),
-      carPark([72.2, 8.4, 77.9, 9.5], true, rand),
+      carPark([x0 + 0.3, 8.5, 71.6, 9.5], true, rand),
+      carPark([72.2, 8.5, 77.9, 9.5], true, rand),
     )
-    site.lines.push(...Array.from({ length: 22 }, (_, i) => ({ p: [x0 + 0.6 + i * 1.12, 0, 7.575], s: [0.5, MARK, 0.025] }))) // centre line
+    site.lines.push(...Array.from({ length: 22 }, (_, i) => ({ p: [x0 + 0.6 + i * 1.12, 0, 7.8], s: [0.5, MARK, 0.025] }))) // centre line
     const trees = [
-      ...treeLine(rand, [x0 + 0.6, 8.1], [79.3, 8.1], 1.1),
-      ...scatter(rand, [85.4, 8.1, 87.9, 15.6], 14),
+      ...treeLine(rand, [x0 + 0.6, 8.25], [79.3, 8.25], 1.1),
+      ...scatter(rand, [85.4, 8.3, 87.9, 15.6], 14),
       ...treeLine(rand, [x0 + 0.6, 16.15], [77.2, 16.15], 1.3),
     ]
     const walkers = walkersOn([
-      { paths: [line([x0 + 0.4, 9.66], [78, 9.66]), line([78.9, 8.2], [78.9, 15.6])], y: GROUND, n: low ? 5 : 12 },
+      { paths: [line([x0 + 0.4, 9.66], [78, 9.66]), line([78.9, 8.4], [78.9, 15.6])], y: GROUND, n: low ? 5 : 12 },
       { paths: [oval(86.6, 11.8, 1.1, 3.2)], y: GROUND, n: low ? 2 : 5 },
     ], rand)
     const trucks = [
-      ...trucksOn(rand, [line([x0 + 0.3, 7.47], [88.5, 7.47]), line([88.5, 7.68], [x0 + 0.3, 7.68])], low ? 2 : 4),
+      ...trucksOn(rand, [line([x0 + 0.3, 7.69], [88.5, 7.69]), line([88.5, 7.91], [x0 + 0.3, 7.91])], low ? 2 : 4),
       ...trucksOn(rand, [line([x0 + 0.3, -9.75], [92.3, -9.75])], low ? 2 : 4, 0.7), // along the quay, between the container stacks
     ]
     return { site, trees, walkers, trucks }
@@ -158,9 +158,9 @@ function Heights({ low, reduce }) {
     const [x0, z0, x1, z1] = ZONES.datacenters
     const site = merge(
       { patches: [
-        patch(x0 + 0.2, z0 + 0.2, x1 - 0.2, 72.6, C.lawn),     // lawn along the front
+        patch(x0 + 0.2, groundOf(ZONES.datacenters)[1] + 0.05, x1 - 0.2, 72.6, C.lawn), // lawn along the front
         patch(-3, 72.6, 3, 74.5, C.lawn),                       // the entrance garden
-        patch(-0.35, 71.6, 0.35, 74.5, C.concrete),             // the entrance path
+        patch(-0.35, groundOf(ZONES.datacenters)[1] + 0.05, 0.35, 74.5, C.concrete), // the entrance path
         patch(x0 + 0.2, 79.75, x1 - 0.2, 80.4, C.asphalt),      // the service road behind
         patch(x0 + 0.2, 77.6, x1 - 0.2, 79.6, C.concrete),      // the yard for generators and cooling
         patch(-4.15, 72.6, -3.25, 79.6, C.concrete), patch(3.25, 72.6, 4.15, 79.6, C.concrete), // paths between the halls
@@ -178,15 +178,15 @@ function Heights({ low, reduce }) {
         : { p: [x, GROUND, 78.3], s: [0.6, 0.34, 0.6], color: '#b9bec4' })
       if (gen) kit.push({ p: [x + 0.15, GROUND, 78.25], s: [0.05, 0.42, 0.05], color: '#55595e' })
     }
-    kit.push({ p: [-1.6, GROUND, 72.0], s: [0.5, 0.32, 0.4], color: '#e9e6df' }) // the gatehouse
+    kit.push({ p: [-1.6, GROUND, 72.3], s: [0.5, 0.32, 0.4], color: '#e9e6df' }) // the gatehouse
     const trees = [
-      ...treeLine(rand, [x0 + 0.5, 72.05], [-3.4, 72.05], 0.95),
-      ...treeLine(rand, [3.4, 72.05], [x1 - 0.5, 72.05], 0.95),
+      ...treeLine(rand, [x0 + 0.5, 72.28], [-3.4, 72.28], 0.95),
+      ...treeLine(rand, [3.4, 72.28], [x1 - 0.5, 72.28], 0.95),
       ...scatter(rand, [-2.8, 72.8, 2.8, 74.3], 5, [[-0.5, 72.6, 0.5, 74.5]]),
     ]
     const [lx, lz] = [(ZONES.lake[0] + ZONES.lake[2]) / 2, (ZONES.lake[1] + ZONES.lake[3]) / 2]
     const walkers = walkersOn([
-      { paths: [line([0, 71.6], [0, 74.4]), line([x0 + 0.4, 72.68], [x1 - 0.4, 72.68]), line([-3.7, 72.7], [-3.7, 79.5]), line([3.7, 72.7], [3.7, 79.5])], y: GROUND, n: low ? 5 : 12 },
+      { paths: [line([0, 72], [0, 74.4]), line([x0 + 0.4, 72.68], [x1 - 0.4, 72.68]), line([-3.7, 72.7], [-3.7, 79.5]), line([3.7, 72.7], [3.7, 79.5])], y: GROUND, n: low ? 5 : 12 },
       { paths: [oval(lx, lz, 5.72, 8.72, 64)], y: 0.04, n: low ? 5 : 12 }, // round the lake shore
     ], rand)
     const trucks = trucksOn(rand, [line([x0 + 0.3, 79.95], [x1 - 0.3, 79.95]), line([x1 - 0.3, 80.2], [x0 + 0.3, 80.2])], low ? 1 : 3)
@@ -265,7 +265,7 @@ function Launch({ low, reduce }) {
     // the stadium: a paved ring round it, a car park and trees in the corners
     const [s0, t0, s1, t1] = ZONES.stadium
     const sc = [58.8, (t0 + t1) / 2]
-    const stadium = merge({ patches: [patch(64.55, t0 + 0.4, 64.85, t1 - 0.4, C.concrete)] }, carPark([64.95, t0 + 0.5, s1 - 0.25, t1 - 0.5], false, rand, 2))
+    const stadium = merge({ patches: [patch(64.55, t0 + 0.4, 64.85, t1 - 0.4, C.concrete)] }, carPark([64.95, t0 + 0.5, groundOf(ZONES.stadium)[2] - 0.08, t1 - 0.5], false, rand, 2))
     const corner = [[s0 + 0.3, t0 + 0.3, s0 + 2.2, t0 + 2], [s0 + 0.3, t1 - 2, s0 + 2.2, t1 - 0.3]]
 
     // farm fields under the wind turbines, with a farm track and a farmyard
@@ -293,7 +293,6 @@ function Launch({ low, reduce }) {
       ...corner.flatMap((r) => scatter(rand, r, 4)),
       ...scatter(rand, [100.3, 61.6, 103.7, 66.6], 6, [[100.6, 62.6, 103.4, 65.6]]),
       ...treeLine(rand, [f0 + 0.4, g0 + 0.15], [f1 - 0.4, g0 + 0.15], 1.4),
-      ...treeLine(rand, [ZONES.solar[0] + 0.4, ZONES.solar[3] - 0.25], [ZONES.solar[2] - 0.4, ZONES.solar[3] - 0.25], 1.3), // along the solar farm's far edge
     ]
     const walkers = walkersOn([
       { paths: [line([66.5, 55.85], [90, 55.85]), line([86.6, 47.2], [86.6, 55.8])], y: GROUND, n: low ? 4 : 10 },

@@ -11,14 +11,13 @@ import * as THREE from 'three'
 import { curtainWall, FLOORS_PER_TILE, lobbyTexture } from './textures'
 import { ROW_TINTS, SCENE, STREETS } from '../theme'
 import { useStore } from '../store'
-import { HILL, live, lot, origin } from './layout'
+import { HILL, live, LOT, lot, origin } from './layout'
 import Flag from './Flag'
 
 // ---------- Shared shapes (built once). All have their base at y = 0. ----------
 const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
 const outline = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.9, 0.02, 0.9))
 
-const LOT = 1.32              // the stone plaza under each tower
 const PODIUM_W = 1.06, LOWER_W = 0.92, UPPER_W = 0.74
 const FLOOR_H = 0.1           // one storey
 const FIN = 0.045             // corner fin thickness

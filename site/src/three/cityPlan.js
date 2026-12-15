@@ -179,6 +179,21 @@ export const ZONES = {
 }
 const zoneList = Object.values(ZONES)
 
+/**
+ * A landmark area's own ground: the area, pulled back from any street that runs
+ * along its edge (the areas' edges were drawn on the street grid's centre lines,
+ * so without this their grass or paving would cover half a lane).
+ */
+export function groundOf([x0, z0, x1, z1]) {
+  const back = (e, low) => {
+    const g = (Math.round(e / STEP - 0.5) + 0.5) * STEP // the nearest street line
+    if (low && g <= e && g + STREET / 2 > e - 0.05) return g + STREET / 2 + 0.06
+    if (!low && g >= e && g - STREET / 2 < e + 0.05) return g - STREET / 2 - 0.06
+    return e
+  }
+  return [back(x0, true), back(z0, true), back(x1, false), back(z1, false)]
+}
+
 /** Is this rectangle (centre, half-sizes) clear of every district's belt and every landmark area? */
 function clear(x, z, hx, hz) {
   for (const [cx, cz] of CENTERS) if (Math.abs(x - cx) - hx < GREEN_X && Math.abs(z - cz) - hz < GREEN_Z) return false

@@ -3,21 +3,31 @@
 // camera can fly to it.
 
 import { STREETS } from '../theme'
+import { HILL_TOP } from './hill'
 
-export const SPACING = 1.45     // distance between buildings
 export const STREET_GAP = 3.6   // distance between the two streets
 export const MAX_HEIGHT = 6.4   // height of the company's largest number ever
 export const HILL = 0.3         // the towers stand on a low hill this high
-export const ROW_SHIFT = -1.1  // the rows sit a little left of centre, leaving room for the row signs at their right-hand ends
-export const CITY_W = 7 * SPACING + 1.2
-export const CITY_D = STREET_GAP + 2.6
+
+// Each row fills the top of the hill from edge to edge: towers from the left
+// edge, then the row's plaque at the right edge. A row with fewer towers spaces
+// them further apart, so both rows are the same length and both plaques line up.
+export const LOT = 1.32                       // the coloured block under each tower
+export const SIGN_W = 2.2, SIGN_D = 1.35      // the plaque's face (along the row, across it)
+export const SIGN_RIM = 0.16                  // the stone rim round the face
+const EDGE = 0.2                              // kept clear at the hill's edge
+const SIGN_GAP = 0.22                         // between the last tower's block and the plaque
+/** Where each row's plaque lies (x of its centre). */
+export const SIGN_X = HILL_TOP[0] - EDGE - (SIGN_W + SIGN_RIM) / 2
+const FIRST = -HILL_TOP[0] + EDGE + LOT / 2
+const LAST = SIGN_X - (SIGN_W + SIGN_RIM) / 2 - SIGN_GAP - LOT / 2
 
 /** The lot (x, z) where a metric's building normally stands. */
 export function lot(metric) {
   for (let row = 0; row < STREETS.length; row++) {
     const s = STREETS[row]
     const i = s.metrics.indexOf(metric)
-    if (i >= 0) return [(i - (s.metrics.length - 1) / 2) * SPACING + ROW_SHIFT, (row - 0.5) * STREET_GAP]
+    if (i >= 0) return [FIRST + (i * (LAST - FIRST)) / Math.max(s.metrics.length - 1, 1), (row - 0.5) * STREET_GAP]
   }
   return [0, 0]
 }

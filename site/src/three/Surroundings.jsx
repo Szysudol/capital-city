@@ -26,7 +26,7 @@ import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
 import { HILL_TOP, HILL_FOOT } from './hill'
 import { roadTexture } from './textures'
-import { HILL, lot } from './layout'
+import { HILL, lot, LOT, SIGN_D, SIGN_RIM, SIGN_W, SIGN_X } from './layout'
 import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
 
 export default function Surroundings({ low, reduce, portrait, district }) {
@@ -166,43 +166,43 @@ function Roads() {
 
 /**
  * The two row names, "Where revenue goes" and "Where cash goes": plaques lying
- * flat on the hill, face up, just past the right-hand end of each row. The
- * writing faces the viewer: on wide screens it reads from the front, and on
- * tall screens (where the city is turned and you look along the rows) it reads
- * from the row's end. Hover over one (or tap it on a phone) to see what the row
+ * flat on the hill, face up, filling the right-hand end of each row (see
+ * SIGN_X in layout.js). They lie the same way on every screen; only the
+ * lettering turns, so it reads from where you look: from the front on wide
+ * screens, and from the row's end on tall ones (where the city is turned).
+ * Hover over one (or tap it on a phone) and a note beside it says what the row
  * means. Where a tower stands in front, the plaque shows faintly through it.
  */
-const SIGN_W = 2.2, SIGN_D = 1.35, SIGN_T = 0.07, SIGN_GAP = 0.22 // gap between the row's last tower block and the plaque
+const SIGN_T = 0.07
 const plaqueGeo = new THREE.PlaneGeometry(SIGN_W, SIGN_D).rotateX(-Math.PI / 2)
 
 function RowSigns({ portrait }) {
   const [open, setOpen] = useState(null)
   const mats = useMemo(() => STREETS.map((street, i) => {
-    const t = signTexture(street.title, ROW_COLORS[i])
+    const t = signTexture(street.title, ROW_COLORS[i], portrait)
     return {
       face: new THREE.MeshBasicMaterial({ map: t, toneMapped: false }),
       ghost: new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.45, depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, fog: false }),
     }
-  }), [])
+  }), [portrait])
+  // the note sits just off the plaque's right-hand side as you see it (the city is turned on tall screens)
+  const notePos = portrait ? [0, 0.1, -(SIGN_D + SIGN_RIM) / 2 - 0.12] : [(SIGN_W + SIGN_RIM) / 2 + 0.12, 0.1, 0]
   return STREETS.map((street, i) => {
-    const [endX, z] = lot(street.metrics.at(-1))
-    const tip = endX + 0.66 // the far edge of the last tower's lot
-    // wide screens: the plaque continues the row, reading from the front; tall screens: it lies across the row's end, reading from there
-    const pos = portrait ? [tip + SIGN_GAP + ((SIGN_D + 0.16) * 0.76) / 2, 0, z] : [tip + SIGN_GAP + 0.08 + SIGN_W / 2, 0, z]
+    const z = lot(street.metrics[0])[1]
     const show = (on) => (e) => { e.stopPropagation(); setOpen(on ? street.id : null); document.body.style.cursor = on ? 'pointer' : '' }
     return (
-      <group key={street.id} position={pos} rotation-y={portrait ? Math.PI / 2 : 0} scale={portrait ? 0.76 : 1}>
+      <group key={street.id} position={[SIGN_X, 0, z]}>
         <group onPointerOver={show(true)} onPointerOut={show(false)}
           onClick={(e) => { e.stopPropagation(); setOpen(open === street.id ? null : street.id) }}>
-          {/* a low stone base with the coloured plaque on top */}
-          <mesh geometry={box} scale={[SIGN_W + 0.16, SIGN_T, SIGN_D + 0.16]} castShadow receiveShadow>
+          {/* a low stone rim with the coloured plaque on top */}
+          <mesh geometry={box} scale={[SIGN_W + SIGN_RIM, SIGN_T, SIGN_D + SIGN_RIM]} castShadow receiveShadow>
             <meshStandardMaterial color={STONE} roughness={0.85} />
           </mesh>
           <mesh geometry={plaqueGeo} material={mats[i].face} position-y={SIGN_T + 0.003} />
           <mesh geometry={plaqueGeo} material={mats[i].ghost} position-y={SIGN_T + 0.003} renderOrder={-1} />
         </group>
         {open === street.id && (
-          <Html position={[0, 0.35, 0]} center zIndexRange={[30, 0]} pointerEvents="none">
+          <Html position={notePos} zIndexRange={[30, 0]} pointerEvents="none">
             <div className="sign-tip" style={{ '--row': ROW_COLORS[i] }}>
               <b>{street.title}</b>
               <span>{street.subtitle}</span>
@@ -226,26 +226,37 @@ function halves(ctx, text) {
   return best ? best.pair : [text]
 }
 
-/** The plaque's face: the row's colour, a white inset border and the name on two big lines. */
-function signTexture(title, color) {
+/**
+ * The plaque's face: the row's colour, a white inset border and the name in big
+ * letters. On tall screens the letters are turned a quarter (three short lines
+ * stacked along the plaque) so they read from the row's end.
+ */
+function signTexture(title, color, turned) {
   const c = document.createElement('canvas')
   c.width = 1000; c.height = 600
   const ctx = c.getContext('2d')
   const font = '"Josefin Sans Variable", "Josefin Sans", system-ui, sans-serif'
   const draw = () => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.fillStyle = color
     ctx.fillRect(0, 0, c.width, c.height)
     ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 12
     ctx.strokeRect(30, 30, c.width - 60, c.height - 60)
+    // the writing area: the plaque as is, or turned so "up" points along the plaque
+    const [w, h] = turned ? [c.height, c.width] : [c.width, c.height]
+    ctx.translate(c.width / 2, c.height / 2)
+    if (turned) ctx.rotate(-Math.PI / 2)
     ctx.fillStyle = '#ffffff'
     ctx.textAlign = 'center'
-    let size = 190
+    const words = title.toUpperCase()
+    let size = turned ? 160 : 190
     ctx.font = `700 ${size}px ${font}`
-    const lines = halves(ctx, title.toUpperCase())
-    while (Math.max(...lines.map((l) => ctx.measureText(l).width)) > c.width - 130) { size -= 4; ctx.font = `700 ${size}px ${font}` }
+    const lines = turned ? words.split(' ') : halves(ctx, words)
+    const fits = () => Math.max(...lines.map((l) => ctx.measureText(l).width)) <= w - 130 && lines.length * size * 1.02 <= h - 110
+    while (!fits() && size > 30) { size -= 4; ctx.font = `700 ${size}px ${font}` }
     const gap = size * 1.02
-    const first = c.height / 2 - (gap * (lines.length - 1)) / 2 + size * 0.36
-    lines.forEach((l, k) => ctx.fillText(l, c.width / 2, first + k * gap))
+    const first = -(gap * (lines.length - 1)) / 2 + size * 0.36
+    lines.forEach((l, k) => ctx.fillText(l, 0, first + k * gap))
   }
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
@@ -265,7 +276,7 @@ function RowPaving() {
     const first = lot(street.metrics[0]), last = lot(street.metrics.at(-1))
     return (
       <mesh key={street.id} geometry={box} position={[(first[0] + last[0]) / 2, 0, first[1]]}
-        scale={[last[0] - first[0] + 1.32 + 0.36, 0.03, 1.32 + 0.44]} receiveShadow>
+        scale={[last[0] - first[0] + LOT + 0.36, 0.03, LOT + 0.44]} receiveShadow>
         <meshStandardMaterial color={ROW_PAVING[i]} roughness={0.9} />
       </mesh>
     )
