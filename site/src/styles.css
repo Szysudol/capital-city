@@ -130,18 +130,28 @@ svg { fill: currentColor; }
   animation: rise 0.8s 0.2s var(--smooth) both;
 }
 .readout > * { pointer-events: auto; }
-.readout-head { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
-/* the company you are looking at: its name on its own colour */
+/* The company you are looking at: its name on its own colour, beside the year.
+   Everything is measured from the year's size (--p), using where Josefin Sans
+   draws its digits: from 0.053 to 0.742 of the size below the top of the year's
+   line (it leaves a lot of room underneath), and capitals 0.786 tall that sit
+   0.036 above their own line. So the badge is exactly as tall as the digits and
+   level with them, with its name centred inside it. */
+.readout { --p: 58px; }
+.readout-head { display: flex; align-items: flex-start; justify-content: flex-end; gap: calc(var(--p) * 0.24); }
 .now {
-  margin: 0; padding: 7px 16px 6px; border-radius: 14px;
+  --f: calc(var(--p) * 0.46);   /* the name's size */
+  --h: calc(var(--p) * 0.69);   /* the badge's height: the digits' height */
+  box-sizing: border-box; height: var(--h); margin: calc(var(--p) * 0.053) 0 0;
+  padding: calc((var(--h) - var(--f) * 0.786) / 2 + var(--f) * 0.036) calc(var(--f) * 0.6) 0;
+  border-radius: calc(var(--h) * 0.3);
   background: var(--brand); color: var(--on-brand);
-  font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap;
-  box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 10px 24px color-mix(in srgb, var(--brand) 35%, transparent);
+  font-family: var(--display); font-weight: 700; font-size: var(--f); line-height: 1; letter-spacing: -0.01em; white-space: nowrap; text-align: center;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 8px 20px color-mix(in srgb, var(--brand) 30%, transparent);
   animation: now-in 0.6s var(--spring) both;
 }
 @keyframes now-in { from { transform: translateX(14px) scale(0.92); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.period { font-family: var(--display); font-weight: 700; font-size: 58px; line-height: 0.95; letter-spacing: -0.01em; display: inline-flex; overflow: hidden; padding: 0 2px 4px; font-variant-numeric: tabular-nums; }
+.period { font-family: var(--display); font-weight: 700; font-size: var(--p); line-height: 0.95; letter-spacing: -0.01em; display: inline-flex; overflow: hidden; padding: 0 2px 4px; font-variant-numeric: tabular-nums; }
 .digit { display: inline-block; animation: roll 0.55s var(--spring) both; }
 .period-sub { margin: 2px 0 10px; font-size: 12px; color: var(--muted); }
 .headline-stats { margin: 0; display: grid; gap: 2px; justify-items: end; }
@@ -360,7 +370,7 @@ svg { fill: currentColor; }
 @media (max-width: 1100px) {
   .app.panel-open { --right: 0px; }
   .tiles { max-width: calc(100vw - 280px); }
-  .period { font-size: 50px; }
+  .readout { --p: 50px; }
   .panel { z-index: 40; }
 }
 
@@ -381,9 +391,13 @@ svg { fill: currentColor; }
   .tile-name { font-size: 13px; }
 
   .readout { top: 10px; right: 12px; }
-  .period { font-size: 40px; }
-  .readout-head { flex-direction: column; align-items: flex-end; gap: 3px; }
-  .readout-head .now { order: 2; font-size: 16px; padding: 4px 10px 3px; border-radius: 9px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+  .readout { --p: 40px; }
+  /* phones: the badge sits under the year, exactly as wide as it, 5px below its digits */
+  .readout-head { flex-direction: column; align-items: stretch; gap: 0; margin-bottom: 6px; }
+  .readout-head .now {
+    order: 2; --f: calc(var(--p) * 0.42); --h: calc(var(--p) * 0.66);
+    margin-top: calc(var(--p) * -0.208 + 1px); max-width: none; overflow: hidden; text-overflow: ellipsis;
+  }
   .period-sub { display: none; }
   .headline-stats dt { font-size: 10.5px; }
   .headline-stats dd { font-size: 13px; min-width: 0; }
@@ -478,9 +492,10 @@ svg { fill: currentColor; }
   .tile-mark { grid-row: auto; width: 14px; height: 14px; }
 
   .readout { top: 6px; }
-  .period { font-size: 28px; padding-bottom: 2px; }
-  .readout-head { flex-direction: row; align-items: center; gap: 8px; }
-  .readout-head .now { order: 0; font-size: 14px; }
+  .readout { --p: 28px; }
+  .period { padding-bottom: 2px; }
+  .readout-head { flex-direction: row; align-items: flex-start; gap: 8px; margin-bottom: 0; }
+  .readout-head .now { order: 0; --f: calc(var(--p) * 0.5); --h: calc(var(--p) * 0.69); margin-top: calc(var(--p) * 0.053); }
 
   /* the headline beside the Dollars / Per $100 switch, then the time machine on one line */
   .dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 10px; bottom: calc(var(--sheet-peek) + 4px + env(safe-area-inset-bottom)); }
