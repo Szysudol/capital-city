@@ -7,22 +7,22 @@
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, OrbitControls, PerformanceMonitor, Sky } from '@react-three/drei'
+import { Environment, OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { easing } from 'maath'
 import * as THREE from 'three'
 import Building from './Building'
+import SkyDome from './SkyDome'
 import Surroundings, { RowSignLayer } from './Surroundings'
 import { LabelTracker, TowerLabels } from './Labels'
 
 const Effects = lazy(() => import('./Effects'))
-import { live, MAX_HEIGHT } from './layout'
-import { SCENE, STREETS } from '../theme'
+import { live, MAX_HEIGHT, origin } from './layout'
+import { districtOf, SCENE, STREETS } from '../theme'
 import { qualityTier, useReducedMotion } from '../lib/device'
 import { useCompanyYear, useStore, value } from '../store'
 
 // Where the sun is: low in the west-ish sky, about 28 degrees up.
 const SUN = new THREE.Vector3(8, 4.6, 4.4).normalize()
-const SKY = { sunPosition: SUN.toArray(), turbidity: 9, rayleigh: 2.2, mieCoefficient: 0.006, mieDirectionalG: 0.86 }
 
 export default function Scene() {
   const [tier] = useState(qualityTier)
@@ -32,6 +32,7 @@ export default function Scene() {
   const reduce = useReducedMotion()
   const [autoRotate, setAutoRotate] = useState(true)
   const selected = useStore((s) => s.selected)
+  const traveling = useStore((s) => s.traveling)
 
   return (
     <>
@@ -45,16 +46,15 @@ export default function Scene() {
       {/* If the frame rate drops, switch off the extras, then lower the resolution */}
       <PerformanceMonitor onDecline={() => (effects ? setEffects(false) : setDpr(1))} />
 
-      <Sky {...SKY} distance={1000} />
-      <fog attach="fog" args={[SCENE.fog, 30, 85]} />
+      <SkyDome sun={SUN} />
+      <fog attach="fog" args={[SCENE.fog, 45, 170]} />
       {/* Reflections and soft light come from the same sky, so the glass mirrors it */}
       <Environment resolution={128} frames={1} environmentIntensity={0.85}>
-        <Sky {...SKY} distance={1000} />
+        <SkyDome sun={SUN} />
       </Environment>
       <hemisphereLight args={[SCENE.sky, SCENE.bounce, 0.45]} />
-      <directionalLight
+      <SunLight
         color={SCENE.sun}
-        position={SUN.clone().multiplyScalar(24).toArray()}
         intensity={3.8}
         castShadow
         shadow-mapSize={low ? [1024, 1024] : [2048, 2048]}
@@ -81,7 +81,7 @@ export default function Scene() {
         maxPolarAngle={1.38}
         minDistance={3}
         maxDistance={60}
-        autoRotate={autoRotate && !reduce && !selected} // hold still while a building is open
+        autoRotate={autoRotate && !reduce && !selected && !traveling} // hold still while a building is open or while flying
         autoRotateSpeed={0.175}
         onStart={() => setAutoRotate(false)} // stop spinning once the visitor takes over
       />
@@ -102,12 +102,17 @@ function City({ reduce, low }) {
   // viewer: it then fills the screen's height instead of being squeezed sideways.
   const portrait = useThree((s) => s.size.width < s.size.height)
   if (!meta) return null
+  // the district this company belongs to: its towers stand at that district's centre
+  const district = districtOf(meta.category)
+  origin.x = district.center[0]
+  origin.z = district.center[1]
 
   let order = 0
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
-      <Surroundings low={low} reduce={reduce} portrait={portrait} />
+      <Surroundings low={low} reduce={reduce} portrait={portrait} district={district} />
       <LabelTracker portrait={portrait} />
+      <group position={[origin.x, 0, origin.z]}>
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = value(year, metric)
         return (
@@ -123,6 +128,7 @@ function City({ reduce, low }) {
           />
         )
       })}
+      </group>
     </group>
   )
 }
@@ -144,7 +150,8 @@ function measureFreeSpace(panelOpen, sheetOpen) {
  *  - Frames the city so it fits in the free space between the controls.
  *  - Glides in from high up when the page opens.
  *  - Swoops over to a building when you tap it, and back out when you let go.
- *  - Slides the picture aside when the numbers panel opens. */
+ *  - Slides the picture aside when the numbers panel opens.
+ *  - Flies across the island to another district: up, over and down. */
 function CameraRig({ reduce }) {
   const { camera, size } = useThree()
   const controls = useThree((s) => s.controls)
@@ -156,7 +163,11 @@ function CameraRig({ reduce }) {
   const offset = useRef({ x: 0, y: 0, goalX: 0, goalY: 0 })
   const first = useRef(true)
   const introDone = useRef(false)
+  const travel = useRef(null)
+  const lastDistrict = useRef(null)
   const [layout, setLayout] = useState(0)
+  const category = useStore((s) => s.index?.companies.find((c) => c.ticker === s.ticker)?.category)
+  const district = category ? districtOf(category) : null
 
   // Re-fit whenever the controls around the city change size (e.g. once the data loads).
   useEffect(() => {
@@ -176,8 +187,11 @@ function CameraRig({ reduce }) {
     const radius = portrait ? 4.9 : 5.0 // rough half-size of the city as seen from the camera
     const dist = radius / Math.sin(Math.min(vertical, horizontal) / 2)
     const dir = new THREE.Vector3(...(portrait ? [-0.8, 6.2, 10] : [5, 5.2, 10])).normalize()
-    const target = new THREE.Vector3(0, portrait ? 1.6 : 1.9, 0)
+    const [cx, cz] = district?.center ?? [0, 0]
+    const target = portrait ? new THREE.Vector3(-cz, 1.6, cx) : new THREE.Vector3(cx, 1.9, cz) // the city is turned on tall screens
     home.current = { target, dist, dir }
+    const moved = district && lastDistrict.current && lastDistrict.current !== district.id
+    if (district) lastDistrict.current = district.id
     offset.current.goalX = size.width / 2 - (free.left + fw / 2)
     offset.current.goalY = size.height / 2 - (free.top + fh / 2)
 
@@ -189,11 +203,32 @@ function CameraRig({ reduce }) {
       offset.current.x = offset.current.goalX
       offset.current.y = offset.current.goalY
       flight.current = { ...home.current } // includes dir: swing round to the home angle
+    } else if (moved) {
+      // Another district: fly there (or jump, if motion is reduced).
+      if (reduce) {
+        flight.current = { ...home.current }
+        useStore.getState().setTraveling(false)
+      } else {
+        const fromOff = camera.position.clone().sub(controls.target)
+        travel.current = {
+          t: 0, dur: 2.6, fromT: controls.target.clone(), toT: target.clone(),
+          fromDir: fromOff.clone().normalize(), toDir: dir.clone(), fromDist: fromOff.length(), toDist: dist,
+          span: controls.target.distanceTo(target),
+        }
+        flight.current = null
+        controls.enabled = false
+      }
+    } else if (travel.current) {
+      // The screen changed mid-flight: just land in the right place.
+      travel.current.toT.copy(target)
+      travel.current.toDir.copy(dir)
+      travel.current.toDist = dist
     } else if (!useStore.getState().selected) {
+      if (useStore.getState().traveling) useStore.getState().setTraveling(false) // nothing to fly to
       // Refit (keeping the visitor's angle once the opening glide is over).
       flight.current = { ...home.current, dir: introDone.current ? null : dir }
     }
-  }, [camera, controls, size.width, size.height, panelOpen, sheetOpen, layout])
+  }, [camera, controls, size.width, size.height, panelOpen, sheetOpen, layout, district, reduce])
 
   // Fly to the tapped building, or back home.
   useEffect(() => {
@@ -217,7 +252,7 @@ function CameraRig({ reduce }) {
 
   const before = useMemo(() => new THREE.Vector3(), [])
   const off = useMemo(() => new THREE.Vector3(), [])
-  useFrame((_, rawDt) => {
+  useFrame(({ scene }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 30)
     // Keep the city centred in the free space (smoothly, as the panel slides).
     const o = offset.current
@@ -225,6 +260,31 @@ function CameraRig({ reduce }) {
     else { easing.damp(o, 'x', o.goalX, 0.35, dt); easing.damp(o, 'y', o.goalY, 0.35, dt) }
     if (!camera.view || Math.abs(camera.view.offsetX - o.x) > 0.1 || Math.abs(camera.view.offsetY - o.y) > 0.1) {
       camera.setViewOffset(size.width, size.height, o.x, o.y, size.width, size.height)
+    }
+
+    // The flight between districts: rise, cross the island, come down.
+    const tr = travel.current
+    if (tr && controls) {
+      tr.t += dt
+      const u = Math.min(tr.t / tr.dur, 1)
+      const e = u * u * u * (u * (u * 6 - 15) + 10) // gentle start and finish
+      const lift = Math.sin(Math.PI * u)
+      controls.target.lerpVectors(tr.fromT, tr.toT, e)
+      off.copy(tr.fromDir).lerp(tr.toDir, e).normalize()
+      off.y += lift * 1.8 // look down at the island on the way
+      off.normalize()
+      const dist = THREE.MathUtils.lerp(tr.fromDist, tr.toDist, e) + lift * tr.span * 0.28
+      camera.position.copy(controls.target).addScaledVector(off, dist)
+      // push the haze back while high up, so you see the island below
+      if (scene.fog) { scene.fog.near = 45 + lift * 60; scene.fog.far = 170 + lift * 160 }
+      if (u >= 1) {
+        if (scene.fog) { scene.fog.near = 45; scene.fog.far = 170 }
+        travel.current = null
+        introDone.current = true
+        controls.enabled = true
+        useStore.getState().setTraveling(false)
+      }
+      return
     }
 
     const f = flight.current
@@ -244,4 +304,25 @@ function CameraRig({ reduce }) {
     if (done) { flight.current = null; if (f.dir) introDone.current = true }
   })
   return null
+}
+
+/** The sun: follows the district you are in, so its shadows are always sharp where you look. */
+function SunLight(props) {
+  const light = useRef()
+  const target = useMemo(() => new THREE.Object3D(), [])
+  const portrait = useThree((s) => s.size.width < s.size.height)
+  const category = useStore((s) => s.index?.companies.find((c) => c.ticker === s.ticker)?.category)
+  useEffect(() => {
+    if (!light.current) return
+    const c = portrait ? new THREE.Vector3(-origin.z, 0, origin.x) : new THREE.Vector3(origin.x, 0, origin.z)
+    target.position.copy(c)
+    light.current.position.copy(c).addScaledVector(SUN, 24)
+    light.current.target = target
+  }, [portrait, category, target])
+  return (
+    <>
+      <primitive object={target} />
+      <directionalLight ref={light} {...props} />
+    </>
+  )
 }

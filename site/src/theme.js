@@ -128,7 +128,10 @@ export const SCENE = {
   sun: '#ffc98a',      // warm late-afternoon sunlight
   sky: '#b9cfe8',      // light from the sky above
   bounce: '#d1a06d',   // warm light bouncing up off the ground
-  fog: '#e9d5b8',      // haze in the distance (matches the horizon)
+  fog: '#d6e2ec',      // light haze in the distance; also the sky's colour at the horizon
+  skyTop: '#4f8fd0',   // the sky overhead
+  skyMid: '#9cc2e6',
+  sunGlow: '#ffd7a3',  // warm glow around the low sun
   ground: '#57554f',   // asphalt: the streets of the wider city
   pavement: '#aaa194', // sidewalks
   plaza: '#bdb3a3',    // stone paving in the money district
@@ -136,3 +139,15 @@ export const SCENE = {
   grass: '#6c8a43',
   water: '#2b6c86',
 }
+
+/**
+ * The city's four districts, one per kind of company. Choosing a company in
+ * another district flies you there. center is where its money towers stand.
+ */
+export const DISTRICTS = [
+  { id: 'downtown', name: 'Downtown Bay', category: 'megacaps', label: 'Megacaps', center: [0, 0] },
+  { id: 'foundry', name: 'Foundry Row', category: 'chips', label: 'Chips', center: [78.2, 0] },
+  { id: 'heights', name: 'Cloud Heights', category: 'software', label: 'Software & cloud', center: [0, 64.4] },
+  { id: 'launch', name: 'Launch Point', category: 'frontier', label: 'Consumer & frontier', center: [78.2, 64.4] },
+]
+export const districtOf = (category) => DISTRICTS.find((d) => d.category === category) ?? DISTRICTS[0]

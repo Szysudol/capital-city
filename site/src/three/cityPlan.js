@@ -9,6 +9,7 @@
 import { useLayoutEffect } from 'react'
 import * as THREE from 'three'
 import { seeded } from './textures'
+import { DISTRICTS } from '../theme'
 
 // Central block and the ring road around it
 export const BX = 6.2, BZ = 3.1       // half-size of the central block
@@ -98,7 +99,7 @@ export function coastLine(d, far = EDGE, seg = 12) {
 }
 
 /** The land as a flat shape, its edge d inland of the shoreline. Lies flat once rotated -90° about x. */
-export function landGeometry(d, far = 170) {
+export function landGeometry(d, far = 600) {
   const pts = coastLine(d, far)
   pts.push([far, far])
   const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))
@@ -156,20 +157,68 @@ export function spotsAlong(points, spacing, offset = 0) {
   return out
 }
 
+// The island: the street grid runs from the coast to here.
+export const X_END = 104, Z_END = 92
+
+// Each district's money towers stand in the middle of its own green belt.
+export const CENTERS = DISTRICTS.map((d) => d.center)
+
+/**
+ * Areas kept clear of ordinary blocks for each district's landmarks:
+ * [x0, z0, x1, z1].
+ */
+export const ZONES = {
+  harbour: [64, -11.6, 92.6, -7.0],     // Foundry Row: cranes and containers on the quay
+  fabs: [64, 7.0, 92.6, 16.4],          // Foundry Row: chip factories and cooling towers
+  datacenters: [-11.6, 71.4, 11.6, 80.6], // Cloud Heights
+  lake: [11.6, 53.8, 25.4, 75.2],       // Cloud Heights
+  solar: [64, 71.4, 92.6, 85],          // Launch Point
+  stadium: [52.6, 57.4, 66.6, 71.6],    // Launch Point
+  turbines: [92.6, 48.2, 104, 81],      // Launch Point
+  rocket: [66, 46, 90.4, 57.4],         // Launch Point
+}
+const zoneList = Object.values(ZONES)
+
+/** Is this rectangle (centre, half-sizes) clear of every district's belt and every landmark area? */
+function clear(x, z, hx, hz) {
+  for (const [cx, cz] of CENTERS) if (Math.abs(x - cx) - hx < GREEN_X && Math.abs(z - cz) - hz < GREEN_Z) return false
+  for (const [x0, z0, x1, z1] of zoneList) if (x + hx > x0 && x - hx < x1 && z + hz > z0 && z - hz < z1) return false
+  return true
+}
+
+/** The parts of [a, b] left after taking away the blocked stretches. */
+function spans(a, b, blocked) {
+  const out = []
+  let start = a
+  for (const [p, q] of blocked.sort((m, n) => m[0] - n[0])) {
+    if (q <= start || p >= b) continue
+    if (p > start) out.push([start, p])
+    start = Math.max(start, q)
+  }
+  if (start < b) out.push([start, b])
+  return out.filter(([p, q]) => q - p > 1.5)
+}
+
 /** Every street between the outer blocks, as straight pieces: { x, z, len, alongX }. */
+const streetCache = []
 export function streetSegments() {
-  const list = []
-  for (let k = -4; k <= 8; k++) {
+  if (streetCache.length) return streetCache
+  const list = streetCache
+  for (let k = -4; k <= 23; k++) {
     const c = (k + 0.5) * STEP
     // streets running along z (at x = c)
-    if (c > LAND_X + STREET / 2 && c < EDGE) {
-      const spans = Math.abs(c) < GREEN_X ? [[LAND_Z, -GREEN_Z], [GREEN_Z, EDGE]] : [[LAND_Z, EDGE]]
-      for (const [a, b] of spans) list.push({ x: c, z: (a + b) / 2, len: b - a, alongX: false })
+    if (c > LAND_X + STREET / 2 && c < X_END) {
+      const blocked = []
+      for (const [cx, cz] of CENTERS) if (Math.abs(c - cx) < GREEN_X) blocked.push([cz - GREEN_Z, cz + GREEN_Z])
+      for (const [x0, z0, x1, z1] of zoneList) if (c > x0 && c < x1) blocked.push([z0, z1])
+      for (const [a, b] of spans(LAND_Z, Z_END, blocked)) list.push({ x: c, z: (a + b) / 2, len: b - a, alongX: false })
     }
     // streets running along x (at z = c)
-    if (c > LAND_Z + STREET / 2 && c < EDGE) {
-      const spans = Math.abs(c) < GREEN_Z ? [[LAND_X, -GREEN_X], [GREEN_X, EDGE]] : [[LAND_X, EDGE]]
-      for (const [a, b] of spans) list.push({ x: (a + b) / 2, z: c, len: b - a, alongX: true })
+    if (c > LAND_Z + STREET / 2 && c < Z_END) {
+      const blocked = []
+      for (const [cx, cz] of CENTERS) if (Math.abs(c - cz) < GREEN_Z) blocked.push([cx - GREEN_X, cx + GREEN_X])
+      for (const [x0, z0, x1, z1] of zoneList) if (c > z0 && c < z1) blocked.push([x0, x1])
+      for (const [a, b] of spans(LAND_X, X_END, blocked)) list.push({ x: (a + b) / 2, z: c, len: b - a, alongX: true })
     }
   }
   return list
@@ -179,56 +228,61 @@ export function streetSegments() {
 // concrete, cream, slate and dark glass.
 const FACADES = ['#b0614a', '#9c5440', '#c4865a', '#d2b98f', '#a8a39b', '#8f97a0', '#e2d7c3', '#6f7c88', '#4b5866', '#c9b28a']
 
-/** The outer blocks: which are parks, the buildings on the rest, and their trees. Same every visit. */
+/**
+ * The ordinary blocks across the island: which are parks, the buildings on
+ * the rest, and their trees. Same every visit. On low-power devices only the
+ * blocks near the district you are in are kept.
+ */
 const farCache = new Map()
-export function farLayout(low) {
-  if (farCache.has(low)) return farCache.get(low)
+export function farLayout(low, near = [0, 0]) {
+  const key = low ? `low${near}` : 'all'
+  if (farCache.has(key)) return farCache.get(key)
   const rand = seeded(33)
-  const radius = low ? 27 : 37
-  const blocks = [], buildings = [], trees = [], streetTrees = []
+  const blocks = [], buildings = [], trees = []
   const parks = new Set(['-2,-2', '3,2', '-3,2', '4,-2', '0,3', '-1,5', '6,0', '2,-2', '6,4'])
-  for (let gx = -3; gx <= 8; gx++) for (let gz = -2; gz <= 8; gz++) {
+  for (let gx = -3; gx <= 22; gx++) for (let gz = -2; gz <= 19; gz++) {
     const cx = gx * STEP, cz = gz * STEP, h = BLOCK / 2
-    if (Math.abs(cx) - h < GREEN_X && Math.abs(cz) - h < GREEN_Z) continue // the green belt and centre
-    if (Math.hypot(cx, cz) > radius) continue
+    if (cx + h > X_END || cz + h > Z_END) continue
+    if (!clear(cx, cz, h, h)) continue
     if (![[-h, -h], [h, -h], [-h, h], [h, h]].every(([dx, dz]) => onLand(cx + dx, cz + dz, 0.1))) continue
-    const park = parks.has(`${gx},${gz}`)
+    const r1 = rand(), r2 = rand() // drawn for every block, so the city is the same whichever blocks are kept
+    if (low && Math.hypot(cx - near[0], cz - near[1]) > 34) continue
+    const park = parks.has(`${gx},${gz}`) || r1 < 0.07
     blocks.push({ x: cx, z: cz, park })
+    const local = seeded(1000 + gx * 97 + gz * 13 + Math.floor(r2 * 50))
     if (park) {
-      for (let i = 0; i < (low ? 6 : 12); i++) {
-        const tx = cx + (rand() - 0.5) * 3.1, tz = cz + (rand() - 0.5) * 3.1
+      for (let i = 0; i < 12; i++) {
+        const tx = cx + (local() - 0.5) * 3.1, tz = cz + (local() - 0.5) * 3.1
         if (Math.abs(tx - cx) < 0.25 || Math.abs(tz - cz) < 0.25) continue // keep the paths clear
-        trees.push({ x: tx, z: tz, kind: rand() < 0.3 ? 'conifer' : 'broadleaf', s: 1.2 + rand() * 0.5 })
+        trees.push({ x: tx, z: tz, kind: local() < 0.3 ? 'conifer' : 'broadleaf', s: 1.2 + local() * 0.5 })
       }
       continue
     }
     // four plots per block; most get a building, a few are leafy courtyards
     for (const [qx, qz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
       const px = cx + qx * 0.88, pz = cz + qz * 0.88
-      if (rand() < 0.14) {
-        trees.push({ x: px, z: pz, kind: 'broadleaf', s: 1.1 + rand() * 0.4 })
+      if (local() < 0.14) {
+        trees.push({ x: px, z: pz, kind: 'broadleaf', s: 1.1 + local() * 0.4 })
         continue
       }
-      const w = 1.0 + rand() * 0.6, d = 1.0 + rand() * 0.6
-      const height = (0.3 + rand() * 0.7) * (rand() < 0.12 ? 1.6 : 1)
-      const color = FACADES[Math.floor(rand() * FACADES.length)]
-      const tone = 0.92 + rand() * 0.14
+      const w = 1.0 + local() * 0.6, d = 1.0 + local() * 0.6
+      const height = (0.3 + local() * 0.7) * (local() < 0.12 ? 1.6 : 1)
+      const color = FACADES[Math.floor(local() * FACADES.length)]
+      const tone = 0.92 + local() * 0.14
       buildings.push({
-        x: px + (rand() - 0.5) * (1.7 - w) * 0.6, z: pz + (rand() - 0.5) * (1.7 - d) * 0.6, w, d, h: height,
+        x: px + (local() - 0.5) * (1.7 - w) * 0.6, z: pz + (local() - 0.5) * (1.7 - d) * 0.6, w, d, h: height,
         color: new THREE.Color(color).multiplyScalar(tone).getStyle(),
-        roof: rand() < 0.2 && height < 0.8 ? 'tank' : rand() < 0.7 ? 'units' : 'none',
+        roof: local() < 0.2 && height < 0.8 ? 'tank' : local() < 0.7 ? 'units' : 'none',
       })
     }
     // street trees along the block edges
-    if (!low) {
-      for (let t = -1.5; t <= 1.5; t += 1.0) {
-        streetTrees.push({ x: cx + t, z: cz - h - 0.08, kind: 'broadleaf', s: 0.8 })
-        streetTrees.push({ x: cx + t, z: cz + h + 0.08, kind: 'broadleaf', s: 0.8 })
-      }
+    for (let t = -1.5; t <= 1.5; t += 1.0) {
+      trees.push({ x: cx + t, z: cz - h - 0.08, kind: 'broadleaf', s: 0.8, street: true })
+      trees.push({ x: cx + t, z: cz + h + 0.08, kind: 'broadleaf', s: 0.8, street: true })
     }
   }
-  const result = { blocks, buildings, trees: [...trees, ...streetTrees] }
-  farCache.set(low, result)
+  const result = { blocks, buildings, trees }
+  farCache.set(key, result)
   return result
 }
 

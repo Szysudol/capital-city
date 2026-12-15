@@ -76,7 +76,7 @@ function Sea({ reduce }) {
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position-y={-0.05} material={water}>
-        <planeGeometry args={[420, 420]} />
+        <planeGeometry args={[1600, 1600]} />
       </mesh>
       <mesh geometry={shallowGeo}>
         <meshStandardMaterial color="#6cc3c0" alphaMap={fade} transparent opacity={0.6} roughness={0.1} depthWrite={false} />
@@ -108,7 +108,7 @@ function Beach({ low }) {
       towels.push({ p: [px + 0.1, -0.026, pz + 0.06], r: h + rand(), color: UMBRELLAS[Math.floor(rand() * UMBRELLAS.length)] })
     }
     // railing on the sea side of the boardwalk: posts and a top rail
-    const line = coastLine(SAND + 0.05, low ? 26 : 34)
+    const line = coastLine(SAND + 0.05, 110, 16)
     const posts = spotsAlong(line, 0.32).map(([x, z]) => ({ p: [x, -0.02, z], s: [0.012, 0.11, 0.012] }))
     const rails = []
     for (let i = 1; i < line.length; i++) {
@@ -116,7 +116,7 @@ function Beach({ low }) {
       const len = Math.hypot(bx - ax, bz - az)
       rails.push({ p: [(ax + bx) / 2, 0.085, (az + bz) / 2], r: Math.atan2(-(bz - az), bx - ax), s: [len, 0.012, 0.016] })
     }
-    const lamps = spotsAlong(coastLine(SAND + BOARDWALK - 0.1, low ? 26 : 34), 2.2, 1.1).map(([x, z]) => ({ p: [x, -0.02, z], s: [1, 0.32, 1] }))
+    const lamps = spotsAlong(coastLine(SAND + BOARDWALK - 0.1, 110), 2.2, 1.1).map(([x, z]) => ({ p: [x, -0.02, z], s: [1, 0.32, 1] }))
     const globes = lamps.map((l) => ({ p: [l.p[0], 0.31, l.p[2]] }))
     return { umbrellas, poles, towels, posts, rails, lamps, globes }
   }, [low])

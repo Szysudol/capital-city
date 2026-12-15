@@ -41,19 +41,27 @@ export function LabelTracker({ portrait }) {
     items.sort((a, b) => b.ay - a.ay)
     const placed = []
     items.forEach((it, rank) => {
-      const x = it.ax - it.w / 2
+      let x = it.ax - it.w / 2
       const natural = it.ay - STEM - it.h
       let y = natural
+      const hits = (p) => x < p.x + p.w + GAP && x + it.w + GAP > p.x && y < p.y + p.h + GAP && y + it.h + GAP > p.y
       for (let moved = true, guard = 0; moved && guard < 30; guard++) {
         moved = false
-        for (const p of placed) {
-          if (x < p.x + p.w + GAP && x + it.w + GAP > p.x && y < p.y + p.h + GAP && y + it.h + GAP > p.y) {
-            y = p.y - it.h - GAP
+        for (const p of placed) if (hits(p)) { y = p.y - it.h - GAP; moved = true }
+      }
+      // Out of room at the top: stay below the title and step sideways instead.
+      if (y < edge.top) {
+        y = edge.top
+        for (let moved = true, guard = 0; moved && guard < 30; guard++) {
+          moved = false
+          for (const p of placed) {
+            if (!hits(p)) continue
+            const right = p.x + p.w + GAP, left = p.x - it.w - GAP
+            x = Math.abs(right - (it.ax - it.w / 2)) < Math.abs(left - (it.ax - it.w / 2)) ? right : left
             moved = true
           }
         }
       }
-      y = Math.max(y, edge.top)
       placed.push({ x, y, w: it.w, h: it.h })
       push[it.m] = THREE.MathUtils.damp(push[it.m] ?? natural - y, natural - y, 10, dt)
       const top = natural - push[it.m]
@@ -71,8 +79,9 @@ export function TowerLabels() {
   const { year } = useCompanyYear()
   const selected = useStore((s) => s.selected)
   const select = useStore((s) => s.select)
+  const traveling = useStore((s) => s.traveling)
   return (
-    <div className="tower-labels">
+    <div className={`tower-labels ${traveling ? 'is-away' : ''}`}>
       {METRICS.map((m) => {
         const v = value(year, m)
         const state = selected === m ? 'is-on' : selected ? 'is-dim' : ''

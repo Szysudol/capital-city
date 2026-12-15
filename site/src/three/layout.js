@@ -22,3 +22,6 @@ export function lot(metric) {
 
 /** metric -> { h, x, y, z }: each tower's current animated height and position. */
 export const live = {}
+
+/** Where the current district's towers stand (its centre); live positions include it. */
+export const origin = { x: 0, z: 0 }

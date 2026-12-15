@@ -1,6 +1,6 @@
 // Everything green: three kinds of tree (leafy broadleaf, conifer and palm),
-// the park belt that rings the money district with its footpath, fountain and
-// pond, and the trees out in the parks and streets beyond.
+// the park belt that rings each district's money towers with its footpath,
+// fountain and pond, and the trees out in the parks and streets beyond.
 
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -109,7 +109,7 @@ function buildTrees(spots, seed) {
   return out
 }
 
-function Trees({ spots, castShadow, seed }) {
+export function Trees({ spots, castShadow, seed }) {
   const parts = useMemo(() => buildTrees(spots, seed), [spots, seed])
   return (
     <group>
@@ -137,7 +137,8 @@ function Trees({ spots, castShadow, seed }) {
 const FOUNTAIN = [9.6, 0], POND = [-9.4, 0]
 const BELT_PATH = roundedRect(9.6, 5.75, 0.9, 6)
 
-function treeSpots(low) {
+/** Trees in and around a district's own blocks (the same in every district; positions relative to its centre). */
+function localSpots(low) {
   const rand = seeded(21)
   const list = []
   const add = (x, z, kind = 'broadleaf', s = 1) => list.push({ x, z, kind, s })
@@ -171,10 +172,16 @@ function treeSpots(low) {
     const x = sx * (OUTER + WALK + 0.35 + rand() * (GREEN_X - OUTER - WALK - 0.6)), z = (rand() - 0.5) * 2 * (GREEN_Z - 0.4)
     if (clear(x, z) && Math.abs(Math.abs(x) - 9.6) > 0.3) add(x, z, rand() < 0.3 ? 'conifer' : 'broadleaf', 1.1 + rand() * 0.4)
   }
-  // palms along the boardwalk
-  for (const [x, z] of spotsAlong(coastLine(SAND + BOARDWALK + 0.22, low ? 26 : 34), low ? 2.2 : 1.4, 0.5)) add(x, z, 'palm', 1.05)
-  // the outer parks, courtyards and streets
-  list.push(...farLayout(low).trees)
+  return list
+}
+
+/** Trees out in the wider city near a district: parks, courtyards, streets, and palms along the boardwalk. */
+function islandSpots(low, center) {
+  const near = (t, r) => Math.hypot(t.x - center[0], t.z - center[1]) < r
+  const list = farLayout(low, center).trees.filter((t) => near(t, t.street ? 30 : 42))
+  for (const [x, z] of spotsAlong(coastLine(SAND + BOARDWALK + 0.22, 110), low ? 2.2 : 1.4, 0.5)) {
+    if (near({ x, z }, 40)) list.push({ x, z, kind: 'palm', s: 1.05 })
+  }
   return list
 }
 
@@ -234,19 +241,19 @@ function ParkBelt({ reduce }) {
   )
 }
 
-export default function Nature({ low, reduce }) {
-  const { near, far } = useMemo(() => {
-    const spots = treeSpots(low)
-    const isNear = (t) => Math.abs(t.x) < 12.5 && Math.abs(t.z) < 9
-    return { near: spots.filter(isNear), far: spots.filter((t) => !isNear(t)) }
-  }, [low])
+/** A district's own greenery: the park belt and its trees. Only the district you are in casts shadows. */
+export function DistrictGreen({ low, reduce, active }) {
+  const spots = useMemo(() => localSpots(low), [low])
   return (
     <group>
-      <ParkBelt reduce={reduce} />
-      {/* only nearby trees cast shadows (the sun's shadow map covers the middle of the city) */}
-      <Trees spots={near} castShadow seed={1} />
-      <Trees spots={far} seed={2} />
+      <ParkBelt reduce={reduce || !active} />
+      <Trees spots={spots} castShadow={active} seed={1} />
     </group>
   )
 }
 
+/** The trees of the wider city around the district you are in. */
+export function IslandTrees({ low, center }) {
+  const spots = useMemo(() => islandSpots(low, center), [low, center])
+  return <Trees spots={spots} seed={2} />
+}

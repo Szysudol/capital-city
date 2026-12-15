@@ -1,41 +1,57 @@
-// Everything around the money towers, to make it feel like a real coastal
-// city on a sunny afternoon. This file holds the money district itself (its
-// pavement and lawns, the ring road and avenue, street lamps, and the two
-// street signs) and brings in the rest:
-//   Nature    - trees, the park belt, fountain and pond
-//   Outskirts - the grid of ordinary streets and buildings beyond
-//   Transit   - the elevated train loop, its station, subway entrances
+// Everything around the money towers: a coastal city on a sunny afternoon,
+// with four districts (see DISTRICTS in theme.js). Every district gets the
+// same core: paving and lawns, a ring road and avenue, street lamps and a park
+// belt. The district you are in also gets traffic, people and its street signs;
+// the others stay quiet, so the cost stays about the same as one district.
+//
+//   Nature    - trees, the park belts, fountains and ponds
+//   Outskirts - the grid of ordinary streets and buildings across the island
+//   Transit   - Downtown Bay's elevated train, station and subway entrances
 //   Coast     - beach, boardwalk, sea, pier with the big wheel, lighthouse, boats
+//   Landmarks - port, chip factories, data centres, lake, solar farm, stadium,
+//               wind turbines and a rocket
 //   Traffic   - cars, taxis, buses and people on the move
 
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import Many from './Many'
-import Nature from './Nature'
+import { DistrictGreen, IslandTrees } from './Nature'
 import Outskirts from './Outskirts'
 import Transit from './Transit'
 import Coast from './Coast'
+import Landmarks from './Landmarks'
 import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
 import { roadTexture } from './textures'
-import { lot, SPACING } from './layout'
-import { SCENE, STREETS } from '../theme'
+import { lot, origin, SPACING } from './layout'
+import { DISTRICTS, SCENE, STREETS } from '../theme'
 import { useStore } from '../store'
 
-export default function Surroundings({ low, reduce, portrait }) {
+export default function Surroundings({ low, reduce, portrait, district }) {
+  const center = district.center
   return (
     <group>
-      <District />
-      <Roads />
+      {DISTRICTS.map((d) => {
+        const here = d.id === district.id
+        if (low && !here) return null
+        return (
+          <group key={d.id} position={[d.center[0], 0, d.center[1]]}>
+            <District />
+            <Roads />
+            <Lamps />
+            <DistrictGreen low={low} reduce={reduce} active={here} />
+          </group>
+        )
+      })}
       <RowSigns portrait={portrait} />
-      <Lamps />
-      <Nature low={low} reduce={reduce} />
-      <Outskirts low={low} />
+      <IslandTrees low={low} center={center} />
+      <Outskirts low={low} center={center} />
       <Transit reduce={reduce} />
       <Coast low={low} reduce={reduce} />
-      {!reduce && <Vehicles low={low} />}
-      {!reduce && <People low={low} />}
+      <Landmarks reduce={reduce} />
+      {!reduce && <Vehicles low={low} center={center} />}
+      {!reduce && <People low={low} center={center} />}
     </group>
   )
 }
@@ -120,7 +136,7 @@ function RowSigns({ portrait }) {
   return (
     <group>
       {!portrait && STREETS.map((street, i) => (
-        <mesh key={street.id} geometry={box} position={[signSpot(i)[0], 0, signSpot(i)[1]]} scale={[0.04, SIGN_TOP, 0.04]} castShadow>
+        <mesh key={street.id} geometry={box} position={[signSpot(i)[0] + origin.x, 0, signSpot(i)[1] + origin.z]} scale={[0.04, SIGN_TOP, 0.04]} castShadow>
           <meshStandardMaterial color="#2e3a36" roughness={0.4} metalness={0.6} />
         </mesh>
       ))}
@@ -135,7 +151,8 @@ function SignTracker({ portrait }) {
     STREETS.forEach((_, i) => {
       const el = document.getElementById(`row-sign-${i}`)
       if (!el) return
-      const [x, z] = signSpot(i, portrait)
+      const [sx, sz] = signSpot(i, portrait)
+      const x = sx + origin.x, z = sz + origin.z
       v.set(x, SIGN_TOP, z)
       if (portrait) v.set(-z, 0, x) // the city is turned on tall screens
       v.project(camera)
@@ -150,7 +167,7 @@ function SignTracker({ portrait }) {
 
 /** The street signs themselves, drawn over the city. */
 export function RowSignLayer() {
-  const selected = useStore((s) => s.selected)
+  const selected = useStore((s) => s.selected || s.traveling)
   return (
     <div className="row-signs" aria-hidden="true">
       {STREETS.map((street, i) => (

@@ -11,7 +11,7 @@ import * as THREE from 'three'
 import { curtainWall, FLOORS_PER_TILE, lobbyTexture } from './textures'
 import { SCENE } from '../theme'
 import { useStore } from '../store'
-import { live, lot } from './layout'
+import { live, lot, origin } from './layout'
 
 // ---------- Shared shapes (built once). All have their base at y = 0. ----------
 const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
@@ -46,7 +46,11 @@ export default function Building({ metric, value, height, style, reduce, order, 
   const anim = useMemo(() => ({ h: 0, lift: 0, startAt: 0 }), [])
 
   // Rise in a wave whenever the company changes (and on first load).
-  useEffect(() => { anim.startAt = performance.now() / 1000 + (reduce ? 0 : 0.25 + order * 0.07) }, [ticker, anim, order, reduce])
+  // rise in a wave when the company changes (after landing, if flying to another district)
+  useEffect(() => {
+    const landing = useStore.getState().traveling ? 1.9 : 0
+    anim.startAt = performance.now() / 1000 + (reduce ? 0 : landing + 0.25 + order * 0.07)
+  }, [ticker, anim, order, reduce])
   // A little bounce when tapped.
   useEffect(() => { if (selected && !reduce) anim.v_h = (anim.v_h ?? 0) + 2.5 }, [selected, anim, reduce])
 
@@ -89,7 +93,7 @@ export default function Building({ metric, value, height, style, reduce, order, 
     if (reduce) anim.lift = lift
     else easing.damp(anim, 'lift', lift, 0.15, dt)
     root.current.position.set(homeX, anim.lift, homeZ)
-    live[metric] = { h: H, x: homeX, y: anim.lift, z: homeZ }
+    live[metric] = { h: H, x: homeX + origin.x, y: anim.lift, z: homeZ + origin.z }
 
     // 2. The tower's parts: lobby, lower tier, set-back upper tier, crown, roof
     const pH = Math.min(0.16, H * 0.6)

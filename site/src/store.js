@@ -4,6 +4,7 @@
 
 import { create } from 'zustand'
 import { useMemo } from 'react'
+import { districtOf } from './theme'
 
 const base = import.meta.env.BASE_URL
 const getJSON = (path) => fetch(`${base}data/${path}`).then((r) => r.json())
@@ -22,11 +23,18 @@ export const useStore = create((set, get) => ({
   sheetOpen: false,     // phone only: is the details sheet pulled up?
   panelOpen: typeof window !== 'undefined' && window.innerWidth >= 1280, // desktop: numbers panel
   speed: 1,             // time machine speed: 1, 2 or 4
+  traveling: false,     // true while the camera flies to another district
 
   setSpeed: (speed) => set({ speed }),
   setPanelOpen: (panelOpen) => set({ panelOpen }),
 
-  setTicker: (ticker) => { set({ ticker, selected: null }); get().loadCompany(ticker) },
+  setTicker: (ticker) => {
+    const { index, ticker: old } = get()
+    const away = index && districtFor(index, ticker) !== districtFor(index, old)
+    set({ ticker, selected: null, traveling: !!away })
+    get().loadCompany(ticker)
+  },
+  setTraveling: (traveling) => set({ traveling }),
   setPeriod: (period) => set({ period }),
   setPlaying: (playing) => set({ playing }),
   select: (selected) => {
@@ -70,6 +78,9 @@ export const useStore = create((set, get) => ({
     set((s) => ({ insights: { ...s.insights, [key]: data } }))
   },
 }))
+
+/** The district a company's towers stand in. */
+export const districtFor = (index, ticker) => districtOf(index?.companies.find((c) => c.ticker === ticker)?.category)
 
 /** Label for a period key: "2024" or "Q3 2024". */
 export const periodLabel = (key) => (key?.includes('-Q') ? `Q${key.slice(-1)} ${key.slice(0, 4)}` : key ?? '')
