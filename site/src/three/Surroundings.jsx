@@ -23,7 +23,7 @@ import Landmarks from './Landmarks'
 import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
 import { roadTexture } from './textures'
-import { facingFor, lot } from './layout'
+import { facingFor, lot, SPACING } from './layout'
 import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
 
 export default function Surroundings({ low, reduce, portrait, district }) {
@@ -118,11 +118,14 @@ function Roads() {
 const SIGN_W = 2.7, SIGN_H = 1.12
 const signGeo = new THREE.PlaneGeometry(SIGN_W, SIGN_H)
 const signSpot = (i, portrait) => {
-  const [x1, z] = lot(STREETS[i].metrics.at(-1))
-  // on wide screens the back row's sign floats higher, so the two don't overlap
+  const z = lot(STREETS[i].metrics[0])[1]
+  // both signs line up past the end of the longer row; the cash sign sits half a
+  // tower further back, so the two never cover each other
+  const end = Math.max(...STREETS.map((s) => lot(s.metrics.at(-1))[0])) - (i === 1 ? SPACING / 2 : 0)
+  // on wide screens the back row's sign floats higher, so the two don't overlap;
   // on tall screens they move in towards the avenue, so neither runs off the side,
-  // and the farther one (cash: its row is shorter) floats higher so they don't overlap
-  return portrait ? [x1 + 1.3, z * 0.25, z < 0 ? 1.15 : 2.05] : [x1 + 1.6, z, z < 0 ? 2.35 : 1.45]
+  // and the farther one floats higher
+  return portrait ? [end + 1.3, z * 0.25, z < 0 ? 1.15 : 2.05] : [end + 1.6, z, z < 0 ? 2.35 : 1.45]
 }
 
 function RowSigns({ portrait }) {

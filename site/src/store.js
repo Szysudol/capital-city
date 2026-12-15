@@ -24,8 +24,10 @@ export const useStore = create((set, get) => ({
   panelOpen: typeof window !== 'undefined' && window.innerWidth >= 1280, // desktop: numbers panel
   speed: 1,             // time machine speed: 1, 2 or 4
   traveling: false,     // true while the camera flies to another district
+  per100: false,        // show every tower per $100 of sales (so companies can be compared) instead of in dollars
 
   setSpeed: (speed) => set({ speed }),
+  setPer100: (per100) => set({ per100 }),
   setPanelOpen: (panelOpen) => set({ panelOpen }),
 
   setTicker: (ticker) => {
@@ -95,16 +97,28 @@ export function useCompanyYear() {
   const mode = useStore((s) => s.mode)
   const company = useStore((s) => s.companies[ticker])
   const style = useStore((s) => s.index?.companies.find((c) => c.ticker === ticker))
+  const per100 = useStore((s) => s.per100)
   return useMemo(() => {
     const list = company?.[mode] ?? []
     const year = list.find((y) => y.key === period) ?? null
     const prev = list.find((y) => y.key === yearEarlier(period)) ?? null
-    // One height scale per company and view (its largest number ever), so the
+    // Dollars: one height scale per company and view (its largest number ever), so the
     // buildings grow and shrink honestly as you move through time.
+    // Per $100 of sales: one scale for every company (sales = $100 = full height),
+    // so towers can be compared between companies.
     let max = 0
-    for (const y of list) for (const m of Object.values(y.metrics)) if (m.value != null) max = Math.max(max, Math.abs(m.value))
-    return { company, year, prev, max, list, meta: style, mode }
-  }, [company, period, mode, style])
+    if (per100) max = 100
+    else for (const y of list) for (const m of Object.values(y.metrics)) if (m.value != null) max = Math.max(max, Math.abs(m.value))
+    return { company, year, prev, max, list, meta: style, mode, per100 }
+  }, [company, period, mode, style, per100])
 }
 
 export const value = (year, metric) => year?.metrics?.[metric]?.value ?? null
+
+/** A tower's number as shown: dollars, or dollars out of every $100 of sales. */
+export function shown(year, metric, per100) {
+  const v = value(year, metric)
+  if (!per100 || v == null) return v
+  const sales = value(year, 'revenue')
+  return sales ? (v / sales) * 100 : null
+}

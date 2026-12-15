@@ -12,7 +12,7 @@ import { useFrame } from '@react-three/fiber'
 import { easing } from 'maath'
 import * as THREE from 'three'
 import { METRIC_INFO, ROW_COLORS, STREETS } from '../theme'
-import { money } from '../lib/format'
+import { money, perHundred } from '../lib/format'
 import { useStore } from '../store'
 
 export const FLAG_W = 1.25, FLAG_H = 0.95, POLE = 1.3
@@ -25,7 +25,7 @@ const poleMat = new THREE.MeshStandardMaterial({ color: '#d9dcdf', roughness: 0.
 const knobMat = new THREE.MeshStandardMaterial({ color: '#d9dcdf', roughness: 0.3, metalness: 0.8 })
 
 /** Paint the flag: a thin bar in the row's colour, the amount in that colour, and the plain name. */
-function paint(ctx, { metric, value, row }) {
+function paint(ctx, { metric, value, row, per100 }) {
   const W = ctx.canvas.width, H = ctx.canvas.height
   const ink = ROW_COLORS[row] ?? ROW_COLORS[0]
   ctx.clearRect(0, 0, W, H)
@@ -37,7 +37,7 @@ function paint(ctx, { metric, value, row }) {
   ctx.fillRect(0, H - 5, W, 5)
 
   const left = 40, right = W - 36
-  const amount = value == null ? 'n/a' : money(value)
+  const amount = value == null ? 'n/a' : per100 ? perHundred(value) : money(value)
   // the amount, as large as fits
   let size = 196
   ctx.font = `700 ${size}px ${FONT}`
@@ -74,6 +74,7 @@ const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
   const row = STREETS.findIndex((s) => s.metrics.includes(metric))
   const selected = useStore((s) => s.selected === metric)
   const anySelected = useStore((s) => s.selected !== null)
+  const per100 = useStore((s) => s.per100)
 
   const { tex, cloth, ghost } = useMemo(() => {
     const canvas = document.createElement('canvas')
@@ -98,11 +99,11 @@ const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
   // Repaint when the amount changes, and once the font has loaded.
   useEffect(() => {
     let live = true
-    const draw = () => { if (live) { paint(tex.image.getContext('2d'), { metric, value, row }); tex.needsUpdate = true } }
+    const draw = () => { if (live) { paint(tex.image.getContext('2d'), { metric, value, row, per100 }); tex.needsUpdate = true } }
     draw()
     document.fonts?.load(`700 100px ${FONT}`).then(draw)
     return () => { live = false }
-  }, [metric, value, row, tex])
+  }, [metric, value, row, per100, tex])
 
   useEffect(() => () => { tex.dispose(); cloth.dispose(); ghost.dispose() }, [tex, cloth, ghost])
 

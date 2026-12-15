@@ -1,6 +1,6 @@
 # Data quality report
 
-Generated 2026-12-15 21:35 UTC by `pipeline/build.py`. Do not edit by hand.
+Generated 2026-12-15 22:22 UTC by `pipeline/build.py`. Do not edit by hand.
 
 - **Tag used**: the XBRL tag each number came from, and for which calendar years.
 - **Missing**: the company reports this item in other years, but no full-year value was found for these years. Left blank on the site.
@@ -24,8 +24,10 @@ Years: 2015–2026. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2015–2026) | — | — | 47 of 47 |
 | Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2026) | — | — | 47 of 47 |
 | Dividends | `PaymentsOfDividends` (2015–2026) | — | — | 47 of 47 |
+| Stock-based pay | `ShareBasedCompensation` (2015–2026) | — | — | 47 of 47 |
 | Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2022) | 2023, 2024, 2025, 2026 | — | 29 of 47 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2026) | — | — | 47 of 47 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2015–2026) | — | — | 47 of 47 |
 
 ## Microsoft (MSFT)
 
@@ -43,8 +45,10 @@ Years: 2015–2026. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2015–2026) | — | — | 47 of 47 |
 | Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2026) | — | — | 47 of 47 |
 | Dividends | `PaymentsOfDividendsCommonStock` (2015–2026) | — | — | 47 of 47 |
-| Acquisitions | — | 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026 | — | 0 of 47 |
+| Stock-based pay | `ShareBasedCompensation` (2015–2026) | — | — | 47 of 47 |
+| Acquisitions | `manual` (2015–2026) | — | — | 0 of 47 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2026) | — | — | 47 of 47 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2015–2026) | — | — | 47 of 47 |
 
 ## Meta (META)
 
@@ -62,8 +66,10 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2015–2025) | — | — | 47 of 47 |
 | Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2025) | — | — | 43 of 47 |
 | Dividends | `PaymentsOfDividends` (2022–2025) | 2015, 2016, 2017, 2018, 2019, 2020, 2021 | — | 15 of 47 |
-| Acquisitions | — | — | all years | 0 of 47 |
+| Stock-based pay | `ShareBasedCompensation` (2015–2025) | — | — | 47 of 47 |
+| Acquisitions | `manual` (2015–2025) | — | — | 0 of 47 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2025) | — | — | 47 of 47 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2015–2025) | — | — | 47 of 47 |
 
 ## Nvidia (NVDA)
 
@@ -78,11 +84,13 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Operating profit | `OperatingIncomeLoss` (2015–2025) | — | — | 47 of 47 |
 | Net income | `NetIncomeLoss` (2015–2025) | — | — | 47 of 47 |
 | Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2015–2025) | — | — | 47 of 47 |
-| Capital expenditures | `PaymentsToAcquireProductiveAssets` (2021–2025) | 2015, 2016, 2017, 2018, 2019, 2020 | — | 38 of 47 |
+| Capital expenditures | `manual` (2015–2020)<br>`PaymentsToAcquireProductiveAssets` (2021–2025) | — | — | 38 of 47 |
 | Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2025) | — | — | 43 of 47 |
 | Dividends | `PaymentsOfDividends` (2015–2025) | — | — | 47 of 47 |
+| Stock-based pay | `ShareBasedCompensation` (2015–2025) | — | — | 47 of 47 |
 | Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015, 2018–2025) | 2016, 2017 | — | 31 of 47 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2025) | — | — | 47 of 47 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2015–2025) | — | — | 38 of 47 |
 
 ## Tesla (TSLA)
 
@@ -100,5 +108,7 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2015–2025) | — | — | 47 of 47 |
 | Stock buybacks | — | — | all years | 0 of 47 |
 | Dividends | — | — | all years | 0 of 47 |
+| Stock-based pay | `ShareBasedCompensation` (2015–2025) | — | — | 47 of 47 |
 | Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2025) | — | — | 20 of 47 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2025) | — | — | 47 of 47 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2015–2025) | — | — | 47 of 47 |

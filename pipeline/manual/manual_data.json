@@ -8,5 +8,238 @@
     "value": 1234000000,
     "source": "https://www.sec.gov/Archives/edgar/data/.../s-1.htm (page 85, Consolidated Statements of Operations)"
   },
-  "entries": []
+  "entries": [
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2015-06-30",
+      "fiscalYearStart": "2014-07-01",
+      "metric": "acquisitions",
+      "value": 3723000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000156459017014900/msft-10k_20170630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2016-06-30",
+      "fiscalYearStart": "2015-07-01",
+      "metric": "acquisitions",
+      "value": 1393000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000156459018019062/msft-10k_20180630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2017-06-30",
+      "fiscalYearStart": "2016-07-01",
+      "metric": "acquisitions",
+      "value": 25944000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000156459019027952/msft-10k_20190630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2018-06-30",
+      "fiscalYearStart": "2017-07-01",
+      "metric": "acquisitions",
+      "value": 888000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000156459020034944/msft-10k_20200630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2019-06-30",
+      "fiscalYearStart": "2018-07-01",
+      "metric": "acquisitions",
+      "value": 2388000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000156459021039151/msft-10k_20210630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2020-06-30",
+      "fiscalYearStart": "2019-07-01",
+      "metric": "acquisitions",
+      "value": 2521000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2021-06-30",
+      "fiscalYearStart": "2020-07-01",
+      "metric": "acquisitions",
+      "value": 8909000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2022-06-30",
+      "fiscalYearStart": "2021-07-01",
+      "metric": "acquisitions",
+      "value": 22038000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2023-06-30",
+      "fiscalYearStart": "2022-07-01",
+      "metric": "acquisitions",
+      "value": 1670000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2024-06-30",
+      "fiscalYearStart": "2023-07-01",
+      "metric": "acquisitions",
+      "value": 69132000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2025-06-30",
+      "fiscalYearStart": "2024-07-01",
+      "metric": "acquisitions",
+      "value": 5978000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "MSFT",
+      "fiscalYearEnd": "2026-06-30",
+      "fiscalYearStart": "2025-07-01",
+      "metric": "acquisitions",
+      "value": 1743000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm (cash flow statement, msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2015-12-31",
+      "fiscalYearStart": "2015-01-01",
+      "metric": "acquisitions",
+      "value": 313000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000132680118000009/fb-12312017x10k.htm (cash flow statement, fb:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2016-12-31",
+      "fiscalYearStart": "2016-01-01",
+      "metric": "acquisitions",
+      "value": 123000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000132680119000009/fb-12312018x10k.htm (cash flow statement, fb:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2017-12-31",
+      "fiscalYearStart": "2017-01-01",
+      "metric": "acquisitions",
+      "value": 122000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000132680120000013/fb-12312019x10k.htm (cash flow statement, fb:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2018-12-31",
+      "fiscalYearStart": "2018-01-01",
+      "metric": "acquisitions",
+      "value": 137000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000132680121000014/fb-20201231.htm (cash flow statement, fb:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2019-12-31",
+      "fiscalYearStart": "2019-01-01",
+      "metric": "acquisitions",
+      "value": 508000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000018/fb-20211231.htm (cash flow statement, fb:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2020-12-31",
+      "fiscalYearStart": "2020-01-01",
+      "metric": "acquisitions",
+      "value": 388000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000013/meta-20221231.htm (cash flow statement, meta:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2021-12-31",
+      "fiscalYearStart": "2021-01-01",
+      "metric": "acquisitions",
+      "value": 851000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm (cash flow statement, meta:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2022-12-31",
+      "fiscalYearStart": "2022-01-01",
+      "metric": "acquisitions",
+      "value": 1312000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000132680125000017/meta-20241231.htm (cash flow statement, meta:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2023-12-31",
+      "fiscalYearStart": "2023-01-01",
+      "metric": "acquisitions",
+      "value": 629000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm (cash flow statement, meta:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2024-12-31",
+      "fiscalYearStart": "2024-01-01",
+      "metric": "acquisitions",
+      "value": 270000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm (cash flow statement, meta:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "META",
+      "fiscalYearEnd": "2025-12-31",
+      "fiscalYearStart": "2025-01-01",
+      "metric": "acquisitions",
+      "value": 4231000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm (cash flow statement, meta:PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets: the company files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "NVDA",
+      "fiscalYearEnd": "2016-01-31",
+      "fiscalYearStart": "2015-01-26",
+      "metric": "capex",
+      "value": 86000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581018000010/nvda-2018x10k.htm (cash flow statement, nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets: Nvidia files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "NVDA",
+      "fiscalYearEnd": "2017-01-29",
+      "fiscalYearStart": "2016-02-01",
+      "metric": "capex",
+      "value": 176000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581019000023/nvda-2019x10k.htm (cash flow statement, nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets: Nvidia files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "NVDA",
+      "fiscalYearEnd": "2018-01-28",
+      "fiscalYearStart": "2017-01-30",
+      "metric": "capex",
+      "value": 593000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581020000010/nvda-2020x10k.htm (cash flow statement, nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets: Nvidia files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "NVDA",
+      "fiscalYearEnd": "2019-01-27",
+      "fiscalYearStart": "2018-01-29",
+      "metric": "capex",
+      "value": 600000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm (cash flow statement, nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets: Nvidia files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "NVDA",
+      "fiscalYearEnd": "2020-01-26",
+      "fiscalYearStart": "2019-01-28",
+      "metric": "capex",
+      "value": 489000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm (cash flow statement, nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets: Nvidia files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    },
+    {
+      "ticker": "NVDA",
+      "fiscalYearEnd": "2021-01-31",
+      "fiscalYearStart": "2020-01-27",
+      "metric": "capex",
+      "value": 1128000000,
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm (cash flow statement, nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets: Nvidia files this line under its own tag, so the SEC's standard summary feed leaves it out)"
+    }
+  ]
 }

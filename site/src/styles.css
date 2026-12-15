@@ -228,6 +228,12 @@ svg { fill: currentColor; }
 .mode button[aria-pressed='true'] { color: var(--text); font-weight: 650; }
 
 .dock-foot { display: flex; align-items: center; gap: 12px; animation: rise 0.8s 0.5s var(--smooth) both; }
+/* Dollars / Per $100 of sales: same sliding switch as Year / Quarter, on its own glass pill */
+.mode.unit { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.85); box-shadow: var(--shadow); }
+.mode.unit button[aria-pressed='true'] { color: var(--text); }
+.per100-line { margin: 2px 0 10px; font-size: 13.5px; color: var(--muted); }
+.per100-line b { color: var(--text); font-weight: 700; }
 .hint { font-size: 12px; color: var(--muted); }
 
 /* ---------- Details panel (floating card on the right on desktop) ---------- */

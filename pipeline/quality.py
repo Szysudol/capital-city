@@ -19,7 +19,7 @@ def company_report(ticker, name, years, quarters, metric_config):
 
 def _report(ticker, name, years, metric_config):
     rows = []
-    for metric, cfg in list(metric_config.items()) + [("otherOperating", {"label": "Other operating costs (derived)"})]:
+    for metric, cfg in list(metric_config.items()) + [("otherOperating", {"label": "Other operating costs (derived)"}), ("freeCashFlow", {"label": "Free cash flow (derived)"})]:
         tags = defaultdict(list)
         missing, not_reported = [], []
         for y in years:

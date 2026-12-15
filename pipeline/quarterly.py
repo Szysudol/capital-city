@@ -16,7 +16,7 @@ day, e.g. Nvidia's Q4 FY2025 (Nov 2024 - Jan 2025) -> 2024-Q4.
 
 from datetime import date, timedelta
 
-from normalize import ANNUAL_FORMS, add_other_operating_costs, fiscal_year_ends, usd_facts
+from normalize import ANNUAL_FORMS, add_derived, fiscal_year_ends, usd_facts
 
 QUARTERLY_FORMS = {"10-Q", "10-Q/A"}
 ALL_FORMS = ANNUAL_FORMS | QUARTERLY_FORMS
@@ -160,7 +160,7 @@ def normalize_quarters(companyfacts, metric_config, start_year):
                     entry = {"value": None, "flag": "missing" if used else "not_reported"}
                 rec["metrics"][name] = entry
 
-            add_other_operating_costs(rec)
+            add_derived(rec)
             records.append(rec)
     records.sort(key=lambda r: r["key"])
     return records

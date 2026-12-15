@@ -18,7 +18,7 @@ const Effects = lazy(() => import('./Effects'))
 import { facingFor, HOME_DIR, live, MAX_HEIGHT, origin } from './layout'
 import { districtOf, SCENE, STREETS } from '../theme'
 import { qualityTier, useReducedMotion } from '../lib/device'
-import { useCompanyYear, useStore, value } from '../store'
+import { shown, useCompanyYear, useStore } from '../store'
 
 // Where the sun is: low in the west-ish sky, about 28 degrees up.
 const SUN = new THREE.Vector3(8, 4.6, 4.4).normalize()
@@ -96,7 +96,7 @@ export default function Scene() {
 }
 
 function City({ reduce, low }) {
-  const { year, max, meta } = useCompanyYear()
+  const { year, max, meta, per100 } = useCompanyYear()
   const ticker = useStore((s) => s.ticker)
   const scale = max ? MAX_HEIGHT / max : 0
   // On tall screens (phones), turn the city so the streets run away from the
@@ -117,13 +117,13 @@ function City({ reduce, low }) {
       <Surroundings low={low} reduce={reduce} portrait={portrait} district={district} />
       <group position={[origin.x, 0, origin.z]}>
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
-        const v = value(year, metric)
+        const v = shown(year, metric, per100)
         return (
           <Building
             key={metric}
             metric={metric}
             value={v}
-            height={v == null ? 0 : Math.abs(v) * scale}
+            height={v == null ? 0 : Math.min(Math.abs(v) * scale, MAX_HEIGHT * 1.2)}
             style={meta.style}
             reduce={reduce}
             order={order++}

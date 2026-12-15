@@ -42,6 +42,10 @@
       "label": "Dividends", "group": "cash",
       "tags": ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock"]
     },
+    "stockComp": {
+      "label": "Stock-based pay", "group": "cash",
+      "tags": ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"]
+    },
     "acquisitions": {
       "label": "Acquisitions", "group": "cash",
       "tags": ["PaymentsToAcquireBusinessesNetOfCashAcquired", "PaymentsToAcquireBusinessesNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets", "PaymentsToAcquireBusinessesGross"]

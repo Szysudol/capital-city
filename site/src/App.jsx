@@ -51,7 +51,7 @@ function useStartup() {
       const periods = index.periods[mode]
       const ticker = index.companies.some((c) => c.ticker === params.get('c')) ? params.get('c') : s.ticker
       s.setTicker(ticker)
-      useStore.setState({ mode })
+      useStore.setState({ mode, per100: params.get('v') === '100' })
       if (periods.includes(linked)) {
         s.setPeriod(linked)
       } else {
@@ -63,14 +63,15 @@ function useStartup() {
   }, [])
 }
 
-/** Keep ?c=NVDA&y=2024 in the address bar so any view can be shared as a link. */
+/** Keep ?c=NVDA&y=2024 (plus &v=100 in the per-$100 view) in the address bar so any view can be shared as a link. */
 function useShareableUrl() {
   const ticker = useStore((s) => s.ticker)
   const period = useStore((s) => s.period)
+  const per100 = useStore((s) => s.per100)
   useEffect(() => {
     if (!period) return
-    history.replaceState(null, '', `?c=${ticker}&y=${period}`)
-  }, [ticker, period])
+    history.replaceState(null, '', `?c=${ticker}&y=${period}${per100 ? '&v=100' : ''}`)
+  }, [ticker, period, per100])
 }
 
 /** If the 3D city crashes for any reason, show the 2D version instead. */

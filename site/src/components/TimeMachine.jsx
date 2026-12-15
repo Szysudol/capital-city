@@ -1,6 +1,6 @@
 // The dock at the bottom: a one-line headline for the period, then the time
 // machine (back to start, step, play, step, speed, scrubber), the Year/Quarter
-// switch and a usage hint. The list of periods comes from
+// switch, the Dollars / Per $100 of sales switch and a usage hint. The list of periods comes from
 // data/index.json, so it grows by itself when the pipeline adds new filings.
 
 import { useEffect, useRef, useState } from 'react'
@@ -17,7 +17,8 @@ export default function TimeMachine() {
   const period = useStore((s) => s.period)
   const playing = useStore((s) => s.playing)
   const speed = useStore((s) => s.speed)
-  const { setPeriod, setPlaying, setMode, setSpeed } = useStore.getState()
+  const per100 = useStore((s) => s.per100)
+  const { setPeriod, setPlaying, setMode, setSpeed, setPer100 } = useStore.getState()
   const { company, year, prev } = useCompanyYear()
   const [dragging, setDragging] = useState(false)
   const track = useRef()
@@ -80,7 +81,7 @@ export default function TimeMachine() {
     mode === 'annual'
       ? n === 0 || n === last || (Number(p) % 5 === 0 && n > 1 && last - n > 1)
       : p.endsWith('Q1') && Number(p.slice(0, 4)) % 2 === 1)
-  const line = company ? headline(company, year, prev, periodLabel(period)) : ''
+  const line = company ? headline(company, year, prev, periodLabel(period), per100) : ''
 
   return (
     <section className="dock" aria-label="Time machine">
@@ -146,6 +147,11 @@ export default function TimeMachine() {
       </div>
 
       <div className="dock-foot">
+        {/* Dollars, or every tower as a share of sales: the view for comparing companies */}
+        <div className={`mode unit ${per100 ? 'is-q' : ''}`} role="group" aria-label="Show the towers as">
+          <button aria-pressed={!per100} onClick={() => setPer100(false)}>Dollars</button>
+          <button aria-pressed={per100} onClick={() => setPer100(true)}>Per $100 of sales</button>
+        </div>
         <span className="hint">Drag to turn · Pinch or scroll to zoom · Tap a tower to see what it means</span>
       </div>
     </section>

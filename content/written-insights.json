@@ -116,7 +116,7 @@
       "mode": "annual",
       "period": "2024",
       "metric": "acquisitions",
-      "text": "Microsoft completed its purchase of **Activision Blizzard** (the maker of Call of Duty) in October 2023, **its biggest acquisition ever**. This item is blank here because Microsoft reports it under a label the SEC data doesn’t standardise.",
+      "text": "Microsoft completed its purchase of **Activision Blizzard** (the maker of Call of Duty) in October 2023, **its biggest acquisition ever**.",
       "sources": [
         "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/0000950170-24-087843-index.htm"
       ]

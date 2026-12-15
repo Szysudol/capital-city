@@ -3,26 +3,26 @@
 
 import { useEffect, useRef } from 'react'
 import { METRIC_INFO, STREETS } from '../theme'
-import { change, filingUrl, money, monthYear, pct } from '../lib/format'
-import { periodLabel, useCompanyYear, useStore, value, yearEarlier } from '../store'
+import { change, filingUrl, money, monthYear, pct, perHundred } from '../lib/format'
+import { periodLabel, shown, useCompanyYear, useStore, value, yearEarlier } from '../store'
 import Icon from './Icon'
 import Rolling from '../lib/Rolling'
 
 export default function DetailPanel() {
-  const { company, year, prev, mode } = useCompanyYear()
+  const { company, year, prev, mode, per100 } = useCompanyYear()
   const period = useStore((s) => s.period)
   const selected = useStore((s) => s.selected)
   const select = useStore((s) => s.select)
   const open = useStore((s) => s.sheetOpen)
   const setOpen = useStore((s) => s.setSheetOpen)
-  const shown = useStore((s) => s.panelOpen)
+  const panelShown = useStore((s) => s.panelOpen)
   const setShown = useStore((s) => s.setPanelOpen)
 
   if (!company) return <aside className="panel"><p className="muted pad">Loading…</p></aside>
   const vsLabel = mode === 'annual' ? 'vs year before' : `vs ${periodLabel(yearEarlier(period))}`
 
   return (
-    <aside className={`panel ${open ? 'is-open' : ''} ${shown ? 'is-shown' : ''}`}>
+    <aside className={`panel ${open ? 'is-open' : ''} ${panelShown ? 'is-shown' : ''}`}>
       <button className="handle" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="grip" />
         <span className="handle-title">{company.name} · {periodLabel(period)}</span>
@@ -52,18 +52,20 @@ export default function DetailPanel() {
         {STREETS.map((street) => (
           <section key={street.id} className="metric-list">
             <h3>{street.title}</h3>
-            <p className="street-sub">{street.subtitle}</p>
+            <p className="street-sub">{street.subtitle}{per100 && <> · <b>per $100 of sales</b></>}</p>
             <ul>
               {street.metrics.map((m) => {
-                const v = value(year, m)
-                const c = change(v, value(prev, m))
+                const v = shown(year, m, per100)
+                const before = shown(prev, m, per100)
+                // dollars: % change; per $100: how many dollars (of every $100) it moved
+                const c = per100 ? (v == null || before == null ? null : v - before) : change(v, before)
                 return (
                   <li key={m}>
                     <button className={selected === m ? 'is-on' : ''} onClick={() => select(selected === m ? null : m)}>
                       <Icon metric={m} size={17} />
                       <span className="name">{METRIC_INFO[m].plain}<small>{METRIC_INFO[m].name}</small></span>
-                      <span className={`val ${v < 0 ? 'neg' : ''}`}>{money(v)}</span>
-                      <span className={`chg ${c > 0 ? 'up' : c < 0 ? 'down' : ''}`}>{c == null ? '' : pct(c, true)}</span>
+                      <span className={`val ${v < 0 ? 'neg' : ''}`}>{per100 ? perHundred(v) : money(v)}</span>
+                      <span className={`chg ${c > 0.05 ? 'up' : c < -0.05 ? 'down' : ''}`}>{c == null ? '' : per100 ? (c > 0 ? '+' : '') + perHundred(c) : pct(c, true)}</span>
                     </button>
                   </li>
                 )
@@ -118,6 +120,13 @@ function SelectedCard({ metric }) {
       {c != null && (
         <p className="stats">
           <span className={c > 0 ? 'up' : 'down'}>{pct(c, true)}</span> vs {mode === 'annual' ? prev.key : periodLabel(prev.key)}
+        </p>
+      )}
+
+      {metric !== 'revenue' && v != null && value(year, 'revenue') > 0 && (
+        <p className="per100-line">
+          Equal to <b>{perHundred(shown(year, metric, true))}</b> for every $100 of sales
+          {prev && shown(prev, metric, true) != null && <> ({perHundred(shown(prev, metric, true))} {mode === 'annual' ? 'a year earlier' : `in ${periodLabel(prev.key)}`})</>}.
         </p>
       )}
 

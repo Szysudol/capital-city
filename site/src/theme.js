@@ -14,13 +14,13 @@ export const STREETS = [
     id: 'income',
     title: 'Where revenue goes',
     subtitle: 'Every dollar of sales, and what it pays for',
-    metrics: ['revenue', 'costOfRevenue', 'rnd', 'sga', 'otherOperating', 'operatingIncome', 'netIncome'],
+    metrics: ['revenue', 'costOfRevenue', 'rnd', 'sga', 'operatingIncome', 'netIncome'],
   },
   {
     id: 'cash',
     title: 'Where cash goes',
     subtitle: 'The cash the business made, and where it went',
-    metrics: ['operatingCashFlow', 'capex', 'buybacks', 'dividends', 'acquisitions'],
+    metrics: ['operatingCashFlow', 'capex', 'freeCashFlow', 'buybacks', 'stockComp', 'dividends', 'acquisitions'],
   },
 ]
 
@@ -89,7 +89,7 @@ export const METRIC_INFO = {
   operatingCashFlow: {
     name: 'Operating cash',
     plain: 'Cash the business made',
-    about: 'The **actual cash** the business brought in from its day-to-day work. This is **the pot of money that pays for everything on this street.**',
+    about: 'The **actual cash** the business brought in from its day-to-day work. This is **the pot that pays for the buildings, buybacks, dividends and deals on this street.**',
     like: 'The cash that really landed in your bank account this month, not just what you invoiced.',
     why: 'Mostly follows profit. It can differ because of timing, like customers paying late, or stock piling up in warehouses.',
     icon: 'M2 6h20v12H2z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M5.5 9.5h.5 M18 14.5h.5',
@@ -102,6 +102,14 @@ export const METRIC_INFO = {
     why: 'Shoots up when a company is **building for growth**. Right now big tech is spending **record amounts on data centers full of AI chips**, betting that AI demand will keep growing.',
     icon: 'M4 21h8 M7 21V4 M7 4h13 M7 4L4 8h3 M17 4v6 M15.5 10h3v3h-3z M7 8l4-4',
   },
+  freeCashFlow: {
+    name: 'Free cash flow',
+    plain: 'Cash left over',
+    about: 'The cash **left after paying for buildings and equipment**: operating cash minus capex. We calculate it from those two reported numbers. It is the money a company is **truly free to hand back to shareholders, save, or spend on deals**.',
+    like: 'Your pay after rent and the car loan: **what you can actually save or spend on fun**.',
+    why: 'Rises when the business makes more cash than it needs to reinvest. **Shrinks when a company builds hard**, like today’s AI data-center race, even if profits are booming.',
+    icon: 'M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l11-4 1.5 4 M16.5 13.5h.5',
+  },
   buybacks: {
     name: 'Buybacks',
     plain: 'Buying its own shares',
@@ -109,6 +117,14 @@ export const METRIC_INFO = {
     like: '**Buying out some of your business partners**, so your own share gets bigger.',
     why: 'Companies with **more cash than they can usefully invest** often do this. It tends to shrink when they need the cash for something else, like building data centers.',
     icon: 'M20 12a8 8 0 0 1-14.3 4.9 M4 12a8 8 0 0 1 14.3-4.9 M18.5 3v4.2h-4.2 M5.5 21v-4.2h4.2',
+  },
+  stockComp: {
+    name: 'Stock-based pay',
+    plain: 'Paid in stock',
+    about: 'Pay handed to employees **in company shares instead of cash**. No cash leaves the business, but **new shares make every existing share a slightly smaller slice**, which is why companies often buy shares back to make up for it.',
+    like: 'Paying a new partner with **a slice of the business** instead of a salary.',
+    why: 'Rises with **hiring, and with the share price**, since grants are worth more when the stock is high. Compare it with the buybacks tower next door: **a big part of many buybacks just cancels out these new shares.**',
+    icon: 'M9 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M3.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5 M15 8.5h6v6h-6z M18 7v9',
   },
   dividends: {
     name: 'Dividends',

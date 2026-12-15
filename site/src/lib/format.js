@@ -10,6 +10,13 @@ export function money(v) {
   return `${sign}$${a.toLocaleString('en-US')}`
 }
 
+/** An amount out of every $100 of sales: "$35", "$4.2". */
+export function perHundred(v) {
+  if (v == null) return '—'
+  const a = Math.abs(v)
+  return `${v < 0 ? '−' : ''}$${a.toFixed(a < 10 ? 1 : 0)}`
+}
+
 /** Change from prev to cur as a fraction (0.25 = +25%), or null if not comparable. */
 export function change(cur, prev) {
   if (cur == null || prev == null || prev === 0) return null

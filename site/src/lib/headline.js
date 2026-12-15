@@ -3,14 +3,20 @@
 // that matter for this company, and says it plainly.
 
 import { METRIC_INFO } from '../theme'
-import { money, pct } from './format'
+import { money, pct, perHundred } from './format'
 
-const CANDIDATES = ['revenue', 'capex', 'rnd', 'operatingIncome', 'netIncome', 'buybacks', 'dividends', 'costOfRevenue', 'sga', 'operatingCashFlow']
+const CANDIDATES = ['revenue', 'capex', 'rnd', 'operatingIncome', 'netIncome', 'freeCashFlow', 'buybacks', 'stockComp', 'dividends', 'costOfRevenue', 'sga', 'operatingCashFlow']
 
-export function headline(company, year, prev, periodName) {
+export function headline(company, year, prev, periodName, per100) {
   if (!year) return `No report for ${periodName} yet.`
   const m = year.metrics
   const rev = m.revenue?.value
+  // Per $100 of sales: the two numbers that best show what kind of business this is
+  if (per100 && rev) {
+    const part = (k) => m[k]?.value == null ? null : perHundred((m[k].value / rev) * 100)
+    const profit = part('netIncome'), built = part('capex')
+    if (profit && built) return `Of every $100 in sales: ${profit} profit, ${built} on buildings & equipment.`
+  }
   let best = null
   for (const k of CANDIDATES) {
     const cur = m[k]?.value, before = prev?.metrics[k]?.value

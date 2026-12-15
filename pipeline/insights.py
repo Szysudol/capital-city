@@ -5,8 +5,9 @@ can show them. If a number a rule needs is missing, that rule is skipped.
 
 Rules: change vs the year before (and vs the previous quarter), share of
 revenue / margin, share of operating cash, shareholder returns, streaks,
-records, reversals, what drove profit, and how the company ranks against the
-other companies tracked.
+records, reversals, what drove profit, the long-run shift in each share of
+revenue, stock pay vs buybacks, cash left after capex, and how the company
+ranks against the other companies tracked.
 """
 
 NAMES = {
@@ -15,10 +16,15 @@ NAMES = {
     "operatingIncome": "Operating profit", "netIncome": "Net income",
     "operatingCashFlow": "Operating cash flow", "capex": "Capex", "buybacks": "Buyback spending",
     "dividends": "Dividend spending", "acquisitions": "Acquisition spending",
+    "freeCashFlow": "Free cash flow", "stockComp": "Stock-based pay",
 }
-SPENDING = ["costOfRevenue", "rnd", "sga", "otherOperating", "capex", "buybacks", "dividends", "acquisitions"]
+SPENDING = ["costOfRevenue", "rnd", "sga", "otherOperating", "capex", "buybacks", "dividends", "acquisitions", "stockComp"]
 CASH_USES = ["capex", "buybacks", "dividends", "acquisitions"]
-MARGINS = {"operatingIncome": "operating margin", "netIncome": "net margin"}
+# How each item is named in "... as a share of revenue"
+SHARE_NAMES = {"costOfRevenue": "cost of revenue", "rnd": "R&D", "sga": "sales & admin", "otherOperating": "other costs",
+               "capex": "capex", "buybacks": "buybacks", "dividends": "dividends", "acquisitions": "acquisitions",
+               "stockComp": "stock-based pay"}
+MARGINS = {"operatingIncome": "operating margin", "netIncome": "net margin", "freeCashFlow": "free cash flow margin"}
 
 
 # ---------- formatting (matches the website's formatting) ----------
@@ -130,6 +136,22 @@ def build_insights(companies, mode):
                         n.append({"kind": "returns", "text": f"Buybacks and dividends together returned {money(bb + dv)} to shareholders, {pct((bb + dv) / ocf)} of operating cash flow.",
                                   "basis": basis((t, "buybacks", key), (t, "dividends", key), (t, "operatingCashFlow", key))})
 
+                # 4b. Stock pay next to buybacks: how much of the buying back just
+                # matched the new shares handed to employees
+                if m in ("stockComp", "buybacks"):
+                    sc, bb = val(t, key, "stockComp"), val(t, key, "buybacks")
+                    if sc and bb and sc > 0 and bb > 0:
+                        n.append({"kind": "dilution", "text": f"It paid employees {money(sc)} in stock, equal to {pct(sc / bb)} of the {money(bb)} it spent buying back shares.",
+                                  "basis": basis((t, "stockComp", key), (t, "buybacks", key))})
+                    elif m == "stockComp" and sc and sc > 0 and bb is not None and bb == 0:
+                        n.append({"kind": "dilution", "text": f"It paid employees {money(sc)} in stock and spent nothing buying back shares.",
+                                  "basis": basis((t, "stockComp", key), (t, "buybacks", key))})
+
+                # 4c. Free cash flow: how much of the cash made was left after capex
+                if m == "freeCashFlow" and ocf and ocf > 0:
+                    n.append({"kind": "cash_share", "text": f"After paying for buildings and equipment, {pct(cur / ocf) if cur >= 0 else 'none'} of the {money(ocf)} the business made was left over.",
+                              "basis": basis((t, m, key), (t, "operatingCashFlow", key), (t, "capex", key))})
+
                 # 5. Streaks, reversals and records
                 series = [(k, val(t, k, m)) for k in keys if k <= key]
                 series = [(k, v) for k, v in series if v is not None]
@@ -176,6 +198,18 @@ def build_insights(companies, mode):
                                   f"Revenue {'rose' if rc >= 0 else 'fell'} {pct(abs(rc))} while total operating costs {'rose' if cc >= 0 else 'fell'} {pct(abs(cc))}, so operating profit fell.",
                                   "basis": basis((t, "revenue", key), (t, "revenue", yk), (t, m, key), (t, m, yk))})
 
+                # 6b. The long view: how this item's share of revenue has moved since
+                # the first year in the data (only when it moved by 5 points or more)
+                first = keys[0]
+                if mode == "annual" and m != "revenue" and m != "operatingCashFlow" and key != first and rev:
+                    f_v, f_rev = val(t, first, m), val(t, first, "revenue")
+                    if f_v is not None and f_rev:
+                        a_, b2 = f_v / f_rev, cur / rev
+                        if abs(b2 - a_) >= 0.05:
+                            what = f"its {MARGINS[m]}" if m in MARGINS else f"{SHARE_NAMES[m]} as a share of revenue"
+                            n.append({"kind": "longrun", "text": f"Since {first}, {what} has gone from {pct(a_)} to {pct(b2)}.",
+                                      "basis": basis((t, m, first), (t, "revenue", first), (t, m, key), (t, "revenue", key))})
+
                 # 7. How it compares with the other companies tracked
                 peers = []
                 for p in data:
@@ -194,7 +228,7 @@ def build_insights(companies, mode):
                     peers.sort(key=lambda x: -x[1])
                     rank = [p for p, _, _ in peers].index(t) + 1
                     top_t, top_v, _ = peers[0]
-                    measure = (MARGINS[m] if m in MARGINS else f"{name.lower().replace(' spending', '')} as a share of revenue") if (m in SPENDING or m in MARGINS) else f"{name.lower()} growth"
+                    measure = (MARGINS[m] if m in MARGINS else f"{SHARE_NAMES[m]} as a share of revenue") if (m in SPENDING or m in MARGINS) else f"{name.lower()} growth"
                     fmt = (lambda x: pct(x)) if (m in SPENDING or m in MARGINS) else (lambda x: ("+" if x > 0 else "−") + pct(abs(x)))
                     txt = f"Among the {len(peers)} companies tracked, {names[t]} had the {ordinal(rank)} {measure} ({fmt(dict((p, v) for p, v, _ in peers)[t])})"
                     txt += "." if rank == 1 else f"; {names[top_t]} led at {fmt(top_v)}."

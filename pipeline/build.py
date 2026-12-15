@@ -81,7 +81,8 @@ def main():
         "companies": index_companies,
         "periods": {k: sorted(v) for k, v in periods.items()},
         "metrics": {k: {"label": v["label"], "group": v["group"]} for k, v in metrics.items()}
-                   | {"otherOperating": {"label": "Other operating costs", "group": "income"}},
+                   | {"otherOperating": {"label": "Other operating costs", "group": "income"},
+                      "freeCashFlow": {"label": "Free cash flow", "group": "cash"}},
     })
     write(OUT / "written.json", written)
     write(OUT / "quality.json", {"generatedAt": generated_at, "companies": reports})

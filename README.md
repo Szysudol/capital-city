@@ -4,8 +4,10 @@ A free, public website that shows how big tech companies make and spend their mo
 
 The site shows each company as a small city with two streets:
 
-- **Where revenue goes:** revenue, cost of revenue, R&D, sales & admin, other costs, operating profit and net income.
-- **Where cash goes:** operating cash flow, capex, buybacks, dividends and acquisitions.
+- **Where revenue goes:** revenue, cost of revenue, R&D, sales & admin, operating profit and net income.
+- **Where cash goes:** operating cash flow, capex, free cash flow, buybacks, stock-based pay, dividends and acquisitions.
+
+A switch under the time machine shows every tower either in **dollars** or **per $100 of sales**. Per $100 puts every company on the same scale (sales are always $100, full height), so you can compare them directly: Nvidia keeps $56 of every $100 as profit while Tesla keeps $4, and Microsoft and Meta now put around $35 of every $100 into data centers and other buildings. The link in the address bar keeps the choice (`&v=100`).
 
 Every building's height is a real dollar figure from the company's SEC filings, and each company's buildings take on its own colours and architectural style. Press play and the city grows and shrinks through the years or quarters. Tap a building to see the exact number, its history, plain-English explanations built from the data (including how it compares with the other companies), and a link to the filing it came from.
 
@@ -21,20 +23,21 @@ Rules the pipeline follows:
 
 - **Never estimate.** If a figure can't be found reliably, it stays blank and is flagged. The site shows it as "n/a" (an empty lot in the city).
 - **Tag fallbacks.** Companies use different tags for the same item. [`pipeline/config/metrics.json`](pipeline/config/metrics.json) lists the tags to try for each metric, in order. The tag actually used for every company and year is logged in [`DATA_QUALITY.md`](DATA_QUALITY.md).
-- **Derived values are labelled.** Two values are simple arithmetic on reported numbers, and the site says so:
+- **Derived values are labelled.** Some values are simple arithmetic on reported numbers, and the site says so:
   - "Sales & admin" for companies that report sales & marketing and G&A separately (the two are added together).
-  - "Other costs": revenue minus the listed costs minus operating profit.
+  - "Free cash flow": operating cash flow minus capex.
+  - "Other costs": revenue minus the listed costs minus operating profit. It is still calculated and logged in the data, but no longer has a tower (for most companies it was empty in most years).
 - **Restatements.** When a number appears in several filings, the most recently filed version is used.
 - **Fiscal years.** Each company keeps its own fiscal year (shown on the site, e.g. "FY2025: Jan 2024 – Jan 2025"). For lining companies up in time, a fiscal year counts toward the calendar year it ends in, **unless it ends in January–March**, in which case it counts toward the year before. So Nvidia's FY2025, which ends in January 2025, appears under 2024.
 
 **Quarters.** Quarterly reports (10-Q) often give *year-to-date* totals, always for cash flow. So a quarter's value is its 3-month figure where one is reported; otherwise this quarter's year-to-date total minus the previous quarter's. Q4 is the full year minus the first nine months. If any piece is missing, the quarter stays blank. Each fiscal quarter is placed in the calendar quarter containing its middle day; for example, Nvidia's Q4 FY2025 (Nov 2024 – Jan 2025) appears as Q4 2024.
 
-**Known gaps.** Some companies file certain items under their own custom tags, and the SEC's free structured data doesn't include those. These items are blank:
+**Custom tags.** Some companies file certain items under their own custom tags, and the SEC's free structured data doesn't include those. These were read from the cash flow statements in the 10-K filings themselves and entered in [`pipeline/manual/manual_data.json`](pipeline/manual/manual_data.json), each with a link to its filing:
 
-- Microsoft's and Meta's acquisition spending.
+- Microsoft's and Meta's acquisition spending (every year).
 - Nvidia's capex before 2021.
 
-They can be filled in by hand from the 10-K filings using [`pipeline/manual/manual_data.json`](pipeline/manual/manual_data.json). Every hand-entered number must include a link to its source.
+Hand-entered numbers only fill gaps (SEC data always wins), and the site says when a number was entered by hand. They cover years only, so Microsoft's and Meta's acquisitions are still blank in the quarterly view.
 
 ## How the explanations are made
 
@@ -45,6 +48,9 @@ There is no AI and nothing paid involved. [`pipeline/insights.py`](pipeline/insi
 - money returned to shareholders
 - streaks, records and reversals
 - what drove operating profit
+- the long view: how an item's share of revenue (or a margin) has moved since the first year in the data, e.g. "Since 2015, capex as a share of revenue has gone from 14% to 35%"
+- stock-based pay next to buybacks (how much of the buying back just matched the new shares given to employees)
+- how much cash was left after capex
 - how the company ranks against the other companies tracked
 
 Each note stores the exact numbers it is based on, and the site shows them under "Numbers behind this". A rule is skipped if any number it needs is missing, so a note never states a number that isn't in the data.

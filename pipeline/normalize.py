@@ -118,9 +118,27 @@ def normalize_company(companyfacts, metric_config, start_year):
                 entry = {"value": None, "flag": "missing" if used_ever else "not_reported"}
             record["metrics"][name] = entry
 
-        add_other_operating_costs(record)
+        add_derived(record)
         years.append(record)
     return years
+
+
+def add_derived(record):
+    """The numbers we calculate from reported ones (each clearly marked as derived)."""
+    add_other_operating_costs(record)
+    add_free_cash_flow(record)
+
+
+def add_free_cash_flow(record):
+    """Operating cash flow minus capex: the cash left after keeping the business
+    running and growing. The number analysts watch most; only computed when both
+    inputs exist."""
+    m = record["metrics"]
+    ocf, capex = m.get("operatingCashFlow", {}).get("value"), m.get("capex", {}).get("value")
+    if ocf is not None and capex is not None:
+        m["freeCashFlow"] = {"value": ocf - capex, "derived": True, "tag": "operatingCashFlow - capex"}
+    else:
+        m["freeCashFlow"] = {"value": None, "flag": "missing_inputs"}
 
 
 def add_other_operating_costs(record):
@@ -158,3 +176,4 @@ def apply_manual_entries(ticker, years, entries):
                 if current.get("value") is None:
                     y["metrics"][e["metric"]] = {"value": e["value"], "tag": "manual",
                                                  "source": e["source"]}
+                    add_derived(y)  # a filled-in number can complete a calculated one
