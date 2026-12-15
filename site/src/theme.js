@@ -168,7 +168,7 @@ export const SCENE = {
 export const DISTRICTS = [
   { id: 'downtown', name: 'Downtown Bay', category: 'megacaps', label: 'Megacaps', center: [0, 0] },
   { id: 'foundry', name: 'Foundry Row', category: 'chips', label: 'Chips', center: [78.2, 0] },
-  { id: 'heights', name: 'Cloud Heights', category: 'software', label: 'Software & cloud', center: [0, 64.4] },
-  { id: 'launch', name: 'Launch Point', category: 'frontier', label: 'Consumer & frontier', center: [78.2, 64.4] },
+  { id: 'heights', name: 'Cloud Heights', category: 'software', label: 'Software & AI', center: [0, 64.4] },
+  { id: 'launch', name: 'Launch Point', category: 'consumer', label: 'Consumer & space', center: [78.2, 64.4] },
 ]
 export const districtOf = (category) => DISTRICTS.find((d) => d.category === category) ?? DISTRICTS[0]

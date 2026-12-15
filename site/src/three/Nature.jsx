@@ -135,7 +135,7 @@ export function Trees({ spots, castShadow, seed }) {
 
 // ---------- where the trees go ----------
 
-const FOUNTAIN = [9.65, 0], POND = [-10.36, 0] // the pool sits beside the footpath (which runs at x = -9.6)
+const FOUNTAIN = [9.95, 0], POND = [-10.36, 0] // the pool sits beside the footpath (which runs at x = -9.6)
 const BELT_PATH = roundedRect(9.6, 5.75, 0.9, 6)
 
 /** Trees in and around a district's own blocks (the same in every district; positions relative to its centre). */

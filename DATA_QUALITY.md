@@ -1,6 +1,6 @@
 # Data quality report
 
-Generated 2026-12-15 22:37 UTC by `pipeline/build.py`. Do not edit by hand.
+Generated 2026-12-15 22:47 UTC by `pipeline/build.py`. Do not edit by hand.
 
 - **Tag used**: the XBRL tag each number came from, and for which calendar years.
 - **Missing**: the company reports this item in other years, but no full-year value was found for these years. Left blank on the site.
@@ -281,6 +281,48 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Other operating costs (derived) | — | 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025 | — | 0 of 47 |
 | Free cash flow (derived) | `operatingCashFlow - capex` (2015–2025) | — | — | 47 of 47 |
 
+## Palantir (PLTR)
+
+Years: 2020–2025. Quarters: 2020-Q3 to 2026-Q3 (25).
+
+| Metric | Tag used (years) | Missing years | Not reported | Quarters found |
+|---|---|---|---|---|
+| Revenue | `RevenueFromContractWithCustomerExcludingAssessedTax` (2020–2025) | — | — | 25 of 25 |
+| Cost of revenue | `CostOfRevenue` (2020–2025) | — | — | 25 of 25 |
+| R&D | `ResearchAndDevelopmentExpense` (2020–2025) | — | — | 25 of 25 |
+| Sales, general & admin | `SellingAndMarketingExpense + GeneralAndAdministrativeExpense` (2020–2025) | — | — | 25 of 25 |
+| Operating profit | `OperatingIncomeLoss` (2020–2025) | — | — | 25 of 25 |
+| Net income | `NetIncomeLoss` (2020–2025) | — | — | 25 of 25 |
+| Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2020–2025) | — | — | 24 of 25 |
+| Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2020–2025) | — | — | 24 of 25 |
+| Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2020–2025) | — | — | 15 of 25 |
+| Dividends | — | — | all years | 0 of 25 |
+| Stock-based pay | `ShareBasedCompensation` (2020–2025) | — | — | 25 of 25 |
+| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2021–2023) | 2020, 2024, 2025 | — | 0 of 25 |
+| Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2020–2025) | — | — | 25 of 25 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2020–2025) | — | — | 24 of 25 |
+
+## Anthropic (ANT)
+
+Years: 2023–2025. Quarters: — to — (0).
+
+| Metric | Tag used (years) | Missing years | Not reported | Quarters found |
+|---|---|---|---|---|
+| Revenue | `manual` (2023–2025) | — | — | 0 of 0 |
+| Cost of revenue | — | — | all years | 0 of 0 |
+| R&D | — | — | all years | 0 of 0 |
+| Sales, general & admin | — | — | all years | 0 of 0 |
+| Operating profit | `manual` (2023–2025) | — | — | 0 of 0 |
+| Net income | `manual` (2023–2025) | — | — | 0 of 0 |
+| Operating cash flow | `manual` (2023–2025) | — | — | 0 of 0 |
+| Capital expenditures | `manual` (2023–2025) | — | — | 0 of 0 |
+| Stock buybacks | `manual` (2023–2025) | — | — | 0 of 0 |
+| Dividends | — | — | all years | 0 of 0 |
+| Stock-based pay | `manual` (2023–2025) | — | — | 0 of 0 |
+| Acquisitions | — | — | all years | 0 of 0 |
+| Other operating costs (derived) | — | 2023, 2024, 2025 | — | 0 of 0 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2023–2025) | — | — | 0 of 0 |
+
 ## Netflix (NFLX)
 
 Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
@@ -364,48 +406,6 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2025) | — | — | 20 of 47 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2025) | — | — | 47 of 47 |
 | Free cash flow (derived) | `operatingCashFlow - capex` (2015–2025) | — | — | 47 of 47 |
-
-## Palantir (PLTR)
-
-Years: 2020–2025. Quarters: 2020-Q3 to 2026-Q3 (25).
-
-| Metric | Tag used (years) | Missing years | Not reported | Quarters found |
-|---|---|---|---|---|
-| Revenue | `RevenueFromContractWithCustomerExcludingAssessedTax` (2020–2025) | — | — | 25 of 25 |
-| Cost of revenue | `CostOfRevenue` (2020–2025) | — | — | 25 of 25 |
-| R&D | `ResearchAndDevelopmentExpense` (2020–2025) | — | — | 25 of 25 |
-| Sales, general & admin | `SellingAndMarketingExpense + GeneralAndAdministrativeExpense` (2020–2025) | — | — | 25 of 25 |
-| Operating profit | `OperatingIncomeLoss` (2020–2025) | — | — | 25 of 25 |
-| Net income | `NetIncomeLoss` (2020–2025) | — | — | 25 of 25 |
-| Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2020–2025) | — | — | 24 of 25 |
-| Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2020–2025) | — | — | 24 of 25 |
-| Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2020–2025) | — | — | 15 of 25 |
-| Dividends | — | — | all years | 0 of 25 |
-| Stock-based pay | `ShareBasedCompensation` (2020–2025) | — | — | 25 of 25 |
-| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2021–2023) | 2020, 2024, 2025 | — | 0 of 25 |
-| Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2020–2025) | — | — | 25 of 25 |
-| Free cash flow (derived) | `operatingCashFlow - capex` (2020–2025) | — | — | 24 of 25 |
-
-## Anthropic (ANT)
-
-Years: 2023–2025. Quarters: — to — (0).
-
-| Metric | Tag used (years) | Missing years | Not reported | Quarters found |
-|---|---|---|---|---|
-| Revenue | `manual` (2023–2025) | — | — | 0 of 0 |
-| Cost of revenue | — | — | all years | 0 of 0 |
-| R&D | — | — | all years | 0 of 0 |
-| Sales, general & admin | — | — | all years | 0 of 0 |
-| Operating profit | `manual` (2023–2025) | — | — | 0 of 0 |
-| Net income | `manual` (2023–2025) | — | — | 0 of 0 |
-| Operating cash flow | `manual` (2023–2025) | — | — | 0 of 0 |
-| Capital expenditures | `manual` (2023–2025) | — | — | 0 of 0 |
-| Stock buybacks | `manual` (2023–2025) | — | — | 0 of 0 |
-| Dividends | — | — | all years | 0 of 0 |
-| Stock-based pay | `manual` (2023–2025) | — | — | 0 of 0 |
-| Acquisitions | — | — | all years | 0 of 0 |
-| Other operating costs (derived) | — | 2023, 2024, 2025 | — | 0 of 0 |
-| Free cash flow (derived) | `operatingCashFlow - capex` (2023–2025) | — | — | 0 of 0 |
 
 ## SpaceX (SPCX)
 

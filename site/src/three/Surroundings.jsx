@@ -12,7 +12,8 @@
 //               wind turbines and a rocket
 //   Traffic   - cars, taxis, buses and people on the move
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import Many from './Many'
 import { DistrictGreen, IslandTrees } from './Nature'
@@ -38,8 +39,8 @@ export default function Surroundings({ low, reduce, portrait, district }) {
         <Lamps />
         <DistrictGreen low={low} reduce={reduce} active />
         <group position-y={HILL}>
+          <RowPaving />
           <RowSigns portrait={portrait} />
-          <RowGlow />
         </group>
       </group>
       <IslandTrees low={low} center={center} />
@@ -162,51 +163,50 @@ function Roads() {
 }
 
 /**
- * The two row names, "Where revenue goes" and "Where cash goes": solid signs
- * on two posts, planted on the hill just past the right-hand end of each row,
- * in line with it. They are square to the city (never turned): on wide screens
- * they face the front, and on tall screens (where the city is turned and you
- * look along the rows) they face down the row towards you. Where a tower or
- * tree stands in front, the sign shows faintly through it, like the flags.
+ * The two row names, "Where revenue goes" and "Where cash goes": plaques lying
+ * flat on the hill, face up, just past the right-hand end of each row. The
+ * writing faces the viewer: on wide screens it reads from the front, and on
+ * tall screens (where the city is turned and you look along the rows) it reads
+ * from the row's end. Hover over one (or tap it on a phone) to see what the row
+ * means. Where a tower stands in front, the plaque shows faintly through it.
  */
-const SIGN_W = 2.0, SIGN_H = 0.96, SIGN_LIFT = 0.3, SIGN_T = 0.06
-const signGeo = new THREE.PlaneGeometry(SIGN_W, SIGN_H)
-const postGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 10).translate(0, 0.5 - 0.15, 0) // starts a little below ground, so it never looks perched
+const SIGN_W = 2.2, SIGN_D = 1.35, SIGN_T = 0.07, SIGN_GAP = 0.22 // gap between the row's last tower block and the plaque
+const plaqueGeo = new THREE.PlaneGeometry(SIGN_W, SIGN_D).rotateX(-Math.PI / 2)
 
 function RowSigns({ portrait }) {
+  const [open, setOpen] = useState(null)
   const mats = useMemo(() => STREETS.map((street, i) => {
-    const t = signTexture(street.title, street.subtitle, ROW_COLORS[i])
+    const t = signTexture(street.title, ROW_COLORS[i])
     return {
       face: new THREE.MeshBasicMaterial({ map: t, toneMapped: false }),
       ghost: new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.45, depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, fog: false }),
-      frame: new THREE.MeshStandardMaterial({ color: ROW_COLORS[i], roughness: 0.6 }),
     }
   }), [])
   return STREETS.map((street, i) => {
     const [endX, z] = lot(street.metrics.at(-1))
     const tip = endX + 0.66 // the far edge of the last tower's lot
-    // wide screens: the sign continues the row, facing the front; tall screens: it stands across the row's end, facing along it
-    const pos = portrait ? [tip + 0.3, 0, z] : [tip + 0.14 + SIGN_W / 2, 0, z]
-    const turn = portrait ? Math.PI / 2 : 0
+    // wide screens: the plaque continues the row, reading from the front; tall screens: it lies across the row's end, reading from there
+    const pos = portrait ? [tip + SIGN_GAP + ((SIGN_D + 0.16) * 0.76) / 2, 0, z] : [tip + SIGN_GAP + 0.08 + SIGN_W / 2, 0, z]
+    const show = (on) => (e) => { e.stopPropagation(); setOpen(on ? street.id : null); document.body.style.cursor = on ? 'pointer' : '' }
     return (
-      <group key={street.id} position={pos} rotation-y={turn} scale={portrait ? 0.9 : 1}>
-        {[-1, 1].map((sx) => (
-          <mesh key={sx} geometry={postGeo} position-x={sx * (SIGN_W / 2 - 0.12)} scale-y={SIGN_LIFT + SIGN_H * 0.9 + 0.15} castShadow>
-            <meshStandardMaterial color="#3a3d42" roughness={0.45} metalness={0.6} />
+      <group key={street.id} position={pos} rotation-y={portrait ? Math.PI / 2 : 0} scale={portrait ? 0.76 : 1}>
+        <group onPointerOver={show(true)} onPointerOut={show(false)}
+          onClick={(e) => { e.stopPropagation(); setOpen(open === street.id ? null : street.id) }}>
+          {/* a low stone base with the coloured plaque on top */}
+          <mesh geometry={box} scale={[SIGN_W + 0.16, SIGN_T, SIGN_D + 0.16]} castShadow receiveShadow>
+            <meshStandardMaterial color={STONE} roughness={0.85} />
           </mesh>
-        ))}
-        <group position-y={SIGN_LIFT + SIGN_H / 2}>
-          {/* the board, with the writing on both sides (the back one turned round so it reads the right way) */}
-          <mesh scale={[SIGN_W + 0.05, SIGN_H + 0.05, SIGN_T]} material={mats[i].frame} castShadow>
-            <boxGeometry />
-          </mesh>
-          {[0, Math.PI].map((back) => (
-            <group key={back} rotation-y={back}>
-              <mesh geometry={signGeo} material={mats[i].face} position-z={SIGN_T / 2 + 0.002} />
-              <mesh geometry={signGeo} material={mats[i].ghost} position-z={SIGN_T / 2 + 0.002} renderOrder={-1} />
-            </group>
-          ))}
+          <mesh geometry={plaqueGeo} material={mats[i].face} position-y={SIGN_T + 0.003} />
+          <mesh geometry={plaqueGeo} material={mats[i].ghost} position-y={SIGN_T + 0.003} renderOrder={-1} />
         </group>
+        {open === street.id && (
+          <Html position={[0, 0.35, 0]} center zIndexRange={[30, 0]} pointerEvents="none">
+            <div className="sign-tip" style={{ '--row': ROW_COLORS[i] }}>
+              <b>{street.title}</b>
+              <span>{street.subtitle}</span>
+            </div>
+          </Html>
+        )}
       </group>
     )
   })
@@ -224,74 +224,52 @@ function halves(ctx, text) {
   return best ? best.pair : [text]
 }
 
-/** The sign: a rounded panel in the row's colour (slightly see-through), a big title and a readable line under it. */
-function signTexture(title, subtitle, color) {
+/** The plaque's face: the row's colour, a white inset border and the name on two big lines. */
+function signTexture(title, color) {
   const c = document.createElement('canvas')
-  c.width = 1080; c.height = 528
+  c.width = 1000; c.height = 600
   const ctx = c.getContext('2d')
   const font = '"Josefin Sans Variable", "Josefin Sans", system-ui, sans-serif'
-  const room = c.width - 110
-  const fit = (text, weight, max) => {
-    let size = max
-    ctx.font = `${weight} ${size}px ${font}`
-    while (ctx.measureText(text).width > room && size > 20) { size -= 2; ctx.font = `${weight} ${size}px ${font}` }
-    return size
-  }
   const draw = () => {
-    ctx.clearRect(0, 0, c.width, c.height)
     ctx.fillStyle = color
     ctx.fillRect(0, 0, c.width, c.height)
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 10
-    ctx.strokeRect(26, 26, c.width - 52, c.height - 52)
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 12
+    ctx.strokeRect(30, 30, c.width - 60, c.height - 60)
     ctx.fillStyle = '#ffffff'
     ctx.textAlign = 'center'
-    const t = title.toUpperCase()
-    const ts = fit(t, 700, 132)
-    const titleBase = 92 + ts * 0.82
-    ctx.fillText(t, c.width / 2, titleBase)
-    // the explanation, on up to two lines, big enough to read
-    ctx.font = `500 70px ${font}`
-    const lines = ctx.measureText(subtitle).width > room ? halves(ctx, subtitle) : [subtitle]
-    const ss = Math.min(...lines.map((l) => fit(l, 500, 70)))
-    ctx.font = `500 ${ss}px ${font}`
-    lines.forEach((l, k) => ctx.fillText(l, c.width / 2, titleBase + 52 + ss * (0.85 + k * 1.12)))
+    let size = 190
+    ctx.font = `700 ${size}px ${font}`
+    const lines = halves(ctx, title.toUpperCase())
+    while (Math.max(...lines.map((l) => ctx.measureText(l).width)) > c.width - 130) { size -= 4; ctx.font = `700 ${size}px ${font}` }
+    const gap = size * 1.02
+    const first = c.height / 2 - (gap * (lines.length - 1)) / 2 + size * 0.36
+    lines.forEach((l, k) => ctx.fillText(l, c.width / 2, first + k * gap))
   }
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 8
+  tex.anisotropy = 16 // stays sharp when seen at a low angle
   draw()
   document.fonts?.load(`700 100px ${font}`).then(() => { draw(); tex.needsUpdate = true })
   return tex
 }
 
 /**
- * A soft wash of the row's colour on the ground under each row of towers
- * (blue for revenue, green for cash), so you can tell the rows apart at a glance.
+ * Coloured paving under each row of towers (blue for revenue, green for cash),
+ * so you can tell the rows apart at a glance. It is solid ground, a little
+ * softer in colour than the towers' own blocks, which stand on it.
  */
-function RowGlow() {
-  const shape = useMemo(() => softRect(), [])
+function RowPaving() {
   return STREETS.map((street, i) => {
     const first = lot(street.metrics[0]), last = lot(street.metrics.at(-1))
     return (
-      <mesh key={street.id} rotation-x={-Math.PI / 2} position={[(first[0] + last[0]) / 2, 0.024, first[1]]}>
-        <planeGeometry args={[last[0] - first[0] + 2.2, 1.7]} />
-        <meshBasicMaterial color={ROW_TINTS[i]} alphaMap={shape} transparent opacity={0.75} depthWrite={false} toneMapped={false}
-          polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
+      <mesh key={street.id} geometry={box} position={[(first[0] + last[0]) / 2, 0, first[1]]}
+        scale={[last[0] - first[0] + 1.32 + 0.36, 0.03, 1.32 + 0.44]} receiveShadow>
+        <meshStandardMaterial color={ROW_PAVING[i]} roughness={0.9} />
       </mesh>
     )
   })
 }
-
-/** A white rounded rectangle with soft, blurred edges (for alpha maps). */
-function softRect() {
-  const c = document.createElement('canvas')
-  c.width = 256; c.height = 128
-  const ctx = c.getContext('2d')
-  ctx.filter = 'blur(12px)'
-  ctx.fillStyle = '#fff'
-  ctx.beginPath(); ctx.roundRect(26, 26, 204, 76, 30); ctx.fill()
-  return new THREE.CanvasTexture(c)
-}
+const ROW_PAVING = ROW_TINTS.map((c) => '#' + new THREE.Color(c).lerp(new THREE.Color('#d9d3c7'), 0.35).getHexString())
 
 /** Street lamps around the ring road. */
 const poleGeo = new THREE.CylinderGeometry(0.011, 0.013, 1, 6).translate(0, 0.5, 0)

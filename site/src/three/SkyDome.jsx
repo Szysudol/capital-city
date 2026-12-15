@@ -2,7 +2,11 @@
 // pale blue at the horizon) and a warm glow around the low sun.
 //
 // Its horizon colour is exactly the colour of the haze that distant things
-// fade into, so the land melts into the sky with no visible line.
+// fade into, so the land melts into the sky with no visible line. three.js
+// gives the haze its colour in the colour space of wherever it is drawing
+// (the screen, or a buffer when the extra effects are on), so the sky picks
+// the haze colour the same way every frame; using one fixed value left a faint
+// line at the horizon whenever the effects were off (phones).
 
 import { useMemo } from 'react'
 import * as THREE from 'three'
@@ -17,6 +21,7 @@ export default function SkyDome({ sun }) {
       top: { value: new THREE.Color(SCENE.skyTop) },
       mid: { value: new THREE.Color(SCENE.skyMid) },
       horizon: { value: new THREE.Color(SCENE.fog) },
+      haze: { value: new THREE.Color(SCENE.fog) },
       glow: { value: new THREE.Color(SCENE.sunGlow) },
       sunDir: { value: sun.clone().normalize() },
     },
@@ -28,7 +33,7 @@ export default function SkyDome({ sun }) {
         gl_Position = projectionMatrix * viewMatrix * world;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 top, mid, horizon, glow, sunDir;
+      uniform vec3 top, mid, horizon, haze, glow, sunDir;
       varying vec3 vDir;
       void main() {
         vec3 d = normalize(vDir);
@@ -45,12 +50,20 @@ export default function SkyDome({ sun }) {
         #include <colorspace_fragment>
         // Fade into the haze exactly the way the fog does on the ground (the fog
         // is mixed in after the colour conversion), so there is no line.
-        gl_FragColor.rgb = mix(horizon, gl_FragColor.rgb, smoothstep(-0.01, 0.16, h));
+        gl_FragColor.rgb = mix(haze, gl_FragColor.rgb, smoothstep(-0.01, 0.16, h));
       }`,
   }), [sun])
   return (
-    <mesh material={material} renderOrder={-1} frustumCulled={false}>
+    <mesh material={material} renderOrder={-1} frustumCulled={false} onBeforeRender={(renderer, scene) => matchHaze(renderer, scene, material)}>
       <sphereGeometry args={[900, 48, 24]} />
     </mesh>
   )
+}
+
+const fogColor = new THREE.Color(SCENE.fog)
+
+/** Same colour space three.js uses for the fog (see getUnlitUniformColorSpace in three.js). */
+function matchHaze(renderer, scene, material) {
+  const space = renderer.getRenderTarget() ? THREE.ColorManagement.workingColorSpace : renderer.outputColorSpace
+  ;(scene.fog?.color ?? fogColor).getRGB(material.uniforms.haze.value, space)
 }

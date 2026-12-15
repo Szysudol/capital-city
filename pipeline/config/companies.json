@@ -3,8 +3,8 @@
   "categories": {
     "megacaps": "Megacaps",
     "chips": "Chips",
-    "software": "Software & cloud",
-    "frontier": "Consumer & frontier tech"
+    "software": "Software & AI",
+    "consumer": "Consumer & space"
   },
   "companies": [
     {
@@ -235,78 +235,10 @@
       "about": "Makes Photoshop, Acrobat and other creative and document software, sold as subscriptions."
     },
     {
-      "ticker": "NFLX",
-      "name": "Netflix",
-      "cik": 1065280,
-      "category": "frontier",
-      "color": "#e50914",
-      "style": {
-        "glass": "#2a1a1a",
-        "frame": "#141414",
-        "accent": "#e50914",
-        "facade": "#141414",
-        "windows": [
-          "#e50914"
-        ]
-      },
-      "about": "Streams films and TV shows to subscribers around the world, many of them its own. It has also started selling ads."
-    },
-    {
-      "ticker": "UBER",
-      "name": "Uber",
-      "cik": 1543151,
-      "category": "frontier",
-      "color": "#06c167",
-      "style": {
-        "glass": "#2d2f33",
-        "frame": "#0b0b0b",
-        "accent": "#06c167",
-        "facade": "#000000",
-        "windows": [
-          "#ffffff"
-        ]
-      },
-      "about": "Runs the Uber ride-hailing app and Uber Eats delivery, taking a cut of each trip and order."
-    },
-    {
-      "ticker": "ABNB",
-      "name": "Airbnb",
-      "cik": 1559720,
-      "category": "frontier",
-      "color": "#ff385c",
-      "style": {
-        "glass": "#d98a8f",
-        "frame": "#ffffff",
-        "accent": "#ff385c",
-        "facade": "#ff385c",
-        "windows": [
-          "#ffe1e6"
-        ]
-      },
-      "about": "Runs a website and app where people rent out homes and rooms to travelers, taking a fee on each booking."
-    },
-    {
-      "ticker": "TSLA",
-      "name": "Tesla",
-      "cik": 1318605,
-      "category": "frontier",
-      "color": "#e31937",
-      "style": {
-        "glass": "#2a2e33",
-        "frame": "#b4b9bf",
-        "accent": "#e31937",
-        "facade": "#c5c9ce",
-        "windows": [
-          "#3a3f45"
-        ]
-      },
-      "about": "Makes electric cars, plus home batteries and solar panels, and is working on self-driving and robots."
-    },
-    {
       "ticker": "PLTR",
       "name": "Palantir",
       "cik": 1321655,
-      "category": "frontier",
+      "category": "software",
       "color": "#d7dce2",
       "style": {
         "glass": "#3a3f47",
@@ -323,7 +255,7 @@
       "ticker": "ANT",
       "name": "Anthropic",
       "cik": 2130357,
-      "category": "frontier",
+      "category": "software",
       "color": "#d97757",
       "style": {
         "glass": "#b8a58f",
@@ -337,10 +269,78 @@
       "about": "Builds Claude, an AI model, and sells access to it to businesses, developers and individual subscribers."
     },
     {
+      "ticker": "NFLX",
+      "name": "Netflix",
+      "cik": 1065280,
+      "category": "consumer",
+      "color": "#e50914",
+      "style": {
+        "glass": "#2a1a1a",
+        "frame": "#141414",
+        "accent": "#e50914",
+        "facade": "#141414",
+        "windows": [
+          "#e50914"
+        ]
+      },
+      "about": "Streams films and TV shows to subscribers around the world, many of them its own. It has also started selling ads."
+    },
+    {
+      "ticker": "UBER",
+      "name": "Uber",
+      "cik": 1543151,
+      "category": "consumer",
+      "color": "#06c167",
+      "style": {
+        "glass": "#2d2f33",
+        "frame": "#0b0b0b",
+        "accent": "#06c167",
+        "facade": "#000000",
+        "windows": [
+          "#ffffff"
+        ]
+      },
+      "about": "Runs the Uber ride-hailing app and Uber Eats delivery, taking a cut of each trip and order."
+    },
+    {
+      "ticker": "ABNB",
+      "name": "Airbnb",
+      "cik": 1559720,
+      "category": "consumer",
+      "color": "#ff385c",
+      "style": {
+        "glass": "#d98a8f",
+        "frame": "#ffffff",
+        "accent": "#ff385c",
+        "facade": "#ff385c",
+        "windows": [
+          "#ffe1e6"
+        ]
+      },
+      "about": "Runs a website and app where people rent out homes and rooms to travelers, taking a fee on each booking."
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "cik": 1318605,
+      "category": "consumer",
+      "color": "#e31937",
+      "style": {
+        "glass": "#2a2e33",
+        "frame": "#b4b9bf",
+        "accent": "#e31937",
+        "facade": "#c5c9ce",
+        "windows": [
+          "#3a3f45"
+        ]
+      },
+      "about": "Makes electric cars, plus home batteries and solar panels, and is working on self-driving and robots."
+    },
+    {
       "ticker": "SPCX",
       "name": "SpaceX",
       "cik": 1181412,
-      "category": "frontier",
+      "category": "consumer",
       "color": "#a7b4c2",
       "style": {
         "glass": "#4c5560",
