@@ -1,6 +1,7 @@
 // Everything that moves on the ground: cars, taxis and buses on the ring road,
 // the avenue and the grid of streets; people strolling the sidewalks, the
-// park path, the boardwalk and the pier.
+// park path, the boardwalk and the pier. Walkers, Standing, ParkedCars and
+// Trucks are also used around the landmarks (see Grounds.jsx).
 
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -11,6 +12,7 @@ import {
 import { HILL_TOP } from './hill'
 import { HILL } from './layout'
 import { seeded } from './textures'
+import Many from './Many'
 
 const CAR_COLORS = ['#f2f2f0', '#1d1e20', '#9fa4a8', '#5d6266', '#22324a', '#8c1c1c', '#e8e4da', '#3b4a3a', '#2a2a2c', '#b8bcc0', '#2f5f8a', '#c9c3b5']
 const TAXI = '#f2c230'
@@ -24,6 +26,9 @@ const geo = {
   busWindows: new THREE.BoxGeometry(0.5, 0.045, 0.144).translate(0, 0.115, 0),
   person: new THREE.CapsuleGeometry(0.016, 0.045, 3, 6).translate(0, 0.04, 0),
   head: new THREE.SphereGeometry(0.014, 8, 6).translate(0, 0.088, 0),
+  truckBase: new THREE.BoxGeometry(0.5, 0.04, 0.14).translate(0, 0.024, 0),
+  truckCab: new THREE.BoxGeometry(0.12, 0.1, 0.14).translate(0.18, 0.09, 0),
+  truckBox: new THREE.BoxGeometry(0.34, 0.15, 0.15).translate(-0.06, 0.115, 0),
 }
 
 /** Moves every vehicle or walker along its path. Returns the position/heading, and a 0-1 size for pulling in and out at the ends of open streets. */
@@ -154,16 +159,26 @@ export function People({ low, center }) {
     if (Math.hypot(PIER_X - cx, COAST_Z - cz) < 30) {
       routes.push({ paths: [-0.2, 0.2].map((dx) => makePath([[PIER_X + dx, COAST_Z + SAND - 0.3], [PIER_X + dx, COAST_Z - 5.6]])), y: 0.135, n: low ? 3 : 8 })
     }
-    const list = []
-    for (const r of routes) for (let i = 0; i < r.n; i++) {
-      const path = r.paths[Math.floor(rand() * r.paths.length)]
-      list.push({
-        path, y: r.y, s0: rand() * path.length, rev: rand() < 0.5, speed: 0.1 + rand() * 0.08, phase: rand() * 6,
-        color: CLOTHES[Math.floor(rand() * CLOTHES.length)], skin: SKIN[Math.floor(rand() * SKIN.length)],
-      })
-    }
-    return list
+    return walkersOn(routes, rand)
   }, [low, center])
+  return <Walkers people={people} />
+}
+
+/** Walkers spread along routes: [{ paths, y, n }], each walker on one of its route's paths. */
+export function walkersOn(routes, rand) {
+  const list = []
+  for (const r of routes) for (let i = 0; i < r.n; i++) {
+    const path = r.paths[Math.floor(rand() * r.paths.length)]
+    list.push({
+      path, y: r.y, s0: rand() * path.length, rev: rand() < 0.5, speed: 0.1 + rand() * 0.08, phase: rand() * 6,
+      color: CLOTHES[Math.floor(rand() * CLOTHES.length)], skin: SKIN[Math.floor(rand() * SKIN.length)],
+    })
+  }
+  return list
+}
+
+/** People walking along their paths (from walkersOn). */
+export function Walkers({ people }) {
   const bodies = useRef(), heads = useRef()
   useColors(bodies, people)
   const skins = useMemo(() => people.map((x) => ({ color: x.skin })), [people])
@@ -191,6 +206,69 @@ export function People({ low, center }) {
       </instancedMesh>
       <instancedMesh ref={heads} args={[geo.head, null, people.length]} frustumCulled={false}>
         <meshStandardMaterial roughness={0.8} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+/** People standing still (a crowd watching, a queue): spots [{ x, z, y?, r? }]. */
+export function Standing({ spots, seed = 3 }) {
+  const items = useMemo(() => {
+    const rand = seeded(seed)
+    return spots.map((t) => ({ p: [t.x, t.y ?? 0, t.z], r: t.r ?? rand() * 6.28, color: CLOTHES[Math.floor(rand() * CLOTHES.length)], skin: SKIN[Math.floor(rand() * SKIN.length)] }))
+  }, [spots, seed])
+  const heads = useMemo(() => items.map((it) => ({ ...it, color: it.skin })), [items])
+  return (
+    <group>
+      <Many geometry={geo.person} items={items} castShadow><meshStandardMaterial roughness={0.9} /></Many>
+      <Many geometry={geo.head} items={heads}><meshStandardMaterial roughness={0.8} /></Many>
+    </group>
+  )
+}
+
+/** Parked cars: spots [{ x, z, r }] (r = which way it points). */
+export function ParkedCars({ spots, seed = 5 }) {
+  const items = useMemo(() => {
+    const rand = seeded(seed)
+    return spots.map((t) => ({ p: [t.x, t.y ?? 0.03, t.z], r: t.r ?? 0, color: CAR_COLORS[Math.floor(rand() * CAR_COLORS.length)] }))
+  }, [spots, seed])
+  return (
+    <group>
+      <Many geometry={geo.chassis} items={items}><meshStandardMaterial color="#202224" roughness={0.8} /></Many>
+      <Many geometry={geo.body} items={items} castShadow><meshStandardMaterial roughness={0.25} metalness={0.45} /></Many>
+      <Many geometry={geo.cabin} items={items}><meshStandardMaterial color="#1c232b" roughness={0.08} metalness={0.7} /></Many>
+    </group>
+  )
+}
+
+/** Trucks (a white box behind a coloured cab) driving round paths: [{ path, s0, speed, rev, color }]. */
+export function Trucks({ trucks, y = 0.03 }) {
+  const cabs = useRef(), boxes = useRef(), wheels = useRef()
+  useColors(cabs, trucks)
+  const d = useMemo(() => new THREE.Object3D(), [])
+  const p = useMemo(() => ({}), [])
+  useFrame(({ clock }) => {
+    if (!cabs.current) return
+    trucks.forEach((it, i) => {
+      place(it, clock.elapsedTime, p)
+      d.position.set(p.x, y, p.z)
+      d.rotation.set(0, p.h, 0)
+      d.scale.setScalar(Math.max(p.fade, 0.0001))
+      d.updateMatrix()
+      for (const m of [cabs, boxes, wheels]) m.current.setMatrixAt(i, d.matrix)
+    })
+    for (const m of [cabs, boxes, wheels]) m.current.instanceMatrix.needsUpdate = true
+  })
+  return (
+    <group>
+      <instancedMesh ref={wheels} args={[geo.truckBase, null, trucks.length]} frustumCulled={false}>
+        <meshStandardMaterial color="#202224" roughness={0.8} />
+      </instancedMesh>
+      <instancedMesh ref={cabs} args={[geo.truckCab, null, trucks.length]} castShadow frustumCulled={false}>
+        <meshStandardMaterial roughness={0.35} metalness={0.3} />
+      </instancedMesh>
+      <instancedMesh ref={boxes} args={[geo.truckBox, null, trucks.length]} castShadow frustumCulled={false}>
+        <meshStandardMaterial color="#f1efe9" roughness={0.6} />
       </instancedMesh>
     </group>
   )

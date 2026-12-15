@@ -21,6 +21,7 @@ import Outskirts from './Outskirts'
 import Transit from './Transit'
 import Coast from './Coast'
 import Landmarks from './Landmarks'
+import Grounds from './Grounds'
 import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
 import { HILL_TOP, HILL_FOOT } from './hill'
@@ -48,6 +49,7 @@ export default function Surroundings({ low, reduce, portrait, district }) {
       {district.id === 'downtown' && <Transit reduce={reduce} />}
       <Coast low={low} reduce={reduce} />
       <Landmarks reduce={reduce} district={district.id} />
+      <Grounds district={district.id} low={low} reduce={reduce} />
       {!reduce && <Vehicles low={low} center={center} />}
       {!reduce && <People low={low} center={center} />}
     </group>

@@ -2,12 +2,13 @@
 // lighthouse and train live in Coast.jsx and Transit.jsx):
 //   Foundry Row (chips)            - a container port with cranes and a ship,
 //                                    chip factories, cooling towers letting off steam
-//   Cloud Heights (software & cloud) - data centres with spinning roof fans,
+//   Cloud Heights (software & AI)  - data centres with spinning roof fans,
 //                                    a lake with an island, a telecom tower
-//   Launch Point (consumer & frontier) - a solar farm, wind turbines, a stadium,
+//   Launch Point (consumer & space) - a solar farm, wind turbines, a stadium,
 //                                    and a rocket on its launch pad
 // Only the landmarks of the district you are in are drawn; the rest of the
-// island is hidden in haze.
+// island is hidden in haze. The life around them (car parks, people, trucks,
+// fields, boats) is in Grounds.jsx.
 
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -24,7 +25,7 @@ export default function Landmarks({ reduce, district }) {
     return (
       <group>
         <Pad zone="stadium" color={LAWN} /><Pad zone="turbines" color={MEADOW} /><Pad zone="rocket" color={MEADOW} />
-        <SolarFarm /><Stadium /><WindTurbines reduce={reduce} /><LaunchPad />
+        <SolarFarm /><Stadium /><WindTurbines reduce={reduce} /><LaunchPad reduce={reduce} />
       </group>
     )
   }
@@ -269,16 +270,16 @@ function Lake() {
         <circleGeometry args={[1, 48]} />
         <meshStandardMaterial color="#d9cdb4" roughness={1} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[cx, 0.035, cz]} scale={[5.5, 8.5, 1]} material={water}>
+      <mesh rotation-x={-Math.PI / 2} position={[cx, 0.042, cz]} scale={[5.5, 8.5, 1]} material={water}>
         <circleGeometry args={[1, 48]} />
       </mesh>
       {/* the little island */}
-      <mesh rotation-x={-Math.PI / 2} position={[cx + 1, 0.045, cz + 2]} scale={[1, 1.3, 1]}>
+      <mesh rotation-x={-Math.PI / 2} position={[cx + 1, 0.054, cz + 2]} scale={[1, 1.3, 1]}>
         <circleGeometry args={[1, 24]} />
         <meshStandardMaterial color="#6c8a43" roughness={1} />
       </mesh>
       {/* a wooden jetty */}
-      <mesh geometry={box} position={[cx - 4.2, 0.04, cz - 3]} scale={[2, 0.04, 0.32]}>
+      <mesh geometry={box} position={[cx - 4.2, 0.03, cz - 3]} scale={[2, 0.05, 0.32]}>
         <meshStandardMaterial color="#9a7b55" roughness={0.9} />
       </mesh>
       <Trees spots={trees} seed={7} />
@@ -341,8 +342,29 @@ function SolarFarm() {
   )
 }
 
+/** The stands, full of fans: dots of every colour over the seats. */
+function crowdTexture() {
+  const c = document.createElement('canvas')
+  c.width = 512; c.height = 64
+  const ctx = c.getContext('2d')
+  const rand = seeded(12)
+  ctx.fillStyle = '#b9675c'
+  ctx.fillRect(0, 0, c.width, c.height)
+  const colors = ['#f4f2ec', '#2f3e5a', '#e2533f', '#f2c230', '#2a9d8f', '#222222', '#d9cfba', '#2f6db5', '#c99b78']
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = colors[Math.floor(rand() * colors.length)]
+    ctx.fillRect(Math.floor(rand() * c.width), Math.floor(rand() * 56) + 4, 2, 2)
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = THREE.RepeatWrapping
+  t.repeat.set(4, 1)
+  return t
+}
+
 function Stadium() {
   const [cx, cz] = mid(ZONES.stadium)
+  const crowd = useMemo(() => crowdTexture(), [])
   return (
     <group position={[cx - 0.8, 0, cz]} scale={[0.74, 0.75, 0.83]}>
       <mesh position-y={0.6} castShadow receiveShadow>
@@ -351,7 +373,7 @@ function Stadium() {
       </mesh>
       <mesh position-y={0.62} receiveShadow>
         <cylinderGeometry args={[5.7, 3.4, 1.1, 48, 1, true]} />
-        <meshStandardMaterial color="#b9675c" roughness={0.8} side={THREE.DoubleSide} />
+        <meshStandardMaterial map={crowd} roughness={0.85} side={THREE.DoubleSide} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.04}>
         <circleGeometry args={[3.45, 40]} />
@@ -418,8 +440,12 @@ function WindTurbines({ reduce }) {
   ))
 }
 
-function LaunchPad() {
+function LaunchPad({ reduce }) {
   const [cx, cz] = mid(ZONES.rocket)
+  const beacon = useRef()
+  useFrame(({ clock }) => {
+    if (beacon.current && !reduce) beacon.current.material.emissiveIntensity = clock.elapsedTime % 1.4 < 0.45 ? 3 : 0.2
+  })
   return (
     <group position={[cx, 0, cz]}>
       <mesh position-y={0.04} receiveShadow>
@@ -455,6 +481,10 @@ function LaunchPad() {
       </mesh>
       <mesh geometry={box} position={[0.55, 3, 0]} scale={[0.5, 0.08, 0.12]}>
         <meshStandardMaterial color="#8a2b22" roughness={0.7} metalness={0.3} />
+      </mesh>
+      <mesh ref={beacon} position={[0.9, 4.16, 0]}>
+        <sphereGeometry args={[0.06, 10, 8]} />
+        <meshStandardMaterial color="#ff4a3a" emissive="#ff2a1a" emissiveIntensity={2} />
       </mesh>
       {/* the hangar, and the wide crawler road the rocket is rolled out on */}
       <mesh geometry={box} position={[-6.5, 0, -1.5]} scale={[4, 1.2, 3]} castShadow receiveShadow>
