@@ -167,58 +167,59 @@ svg { fill: currentColor; }
 .numbers-btn:hover { transform: translateY(-1px); }
 .numbers-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Dock (bottom): headline, time machine, hint ---------- */
+/* ---------- Dock (bottom): one slim box with the headline over the time machine; the view switches and a hint below ---------- */
 .dock {
   position: absolute; left: 24px; right: calc(24px + var(--right)); bottom: calc(16px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
   transition: right 0.55s var(--smooth);
 }
 .dock > * { pointer-events: auto; }
-.caption {
-  margin: 0; max-width: 640px; text-align: center;
-  font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.25; letter-spacing: -0.015em;
-  animation: caption-in 0.7s var(--smooth) both;
-  text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg);
-}
 .dock-bar {
-  width: 100%; max-width: 980px; display: flex; align-items: center; gap: 16px;
-  padding: 10px 16px 10px 10px; border-radius: 999px;
+  width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 3px;
+  padding: 8px 16px 5px; border-radius: 20px;
   background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   border: 1px solid rgba(255,255,255,0.85); box-shadow: var(--shadow);
   animation: rise 0.8s 0.35s var(--smooth) both;
 }
-.transport { flex: none; display: flex; align-items: center; gap: 2px; }
+.caption {
+  margin: 0; text-align: center;
+  font-family: var(--display); font-weight: 600; font-size: 15px; line-height: 1.3; letter-spacing: -0.01em;
+  animation: caption-in 0.7s var(--smooth) both;
+}
+.dock-controls { display: flex; align-items: center; gap: 14px; }
+.transport { flex: none; display: flex; align-items: center; gap: 2px; margin-left: -6px; }
+.transport svg { width: 14px; height: 14px; }
 .transport .ghost {
-  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--muted);
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted);
   transition: background 0.2s, color 0.2s, transform 0.3s var(--spring);
 }
 .transport .ghost svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .transport .ghost:hover { background: rgba(0,0,0,0.05); color: var(--text); }
 .transport .ghost:active { transform: scale(0.88); }
 .play {
-  position: relative; width: 46px; height: 46px; margin: 0 2px; border-radius: 50%; display: grid; place-items: center;
+  position: relative; width: 34px; height: 34px; margin: 0 2px; border-radius: 50%; display: grid; place-items: center;
   background: var(--text); color: #fff;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
   transition: transform 0.35s var(--spring), box-shadow 0.3s;
 }
 .play:hover { transform: scale(1.06); }
 .play:active { transform: scale(0.92); }
-.play svg { position: absolute; transition: transform 0.35s var(--spring), opacity 0.2s; }
+.play svg { position: absolute; width: 13px; height: 13px; transition: transform 0.35s var(--spring), opacity 0.2s; }
 .play .i-pause, .play.is-playing .i-play { transform: scale(0.3) rotate(-90deg); opacity: 0; }
 .play.is-playing .i-pause { transform: none; opacity: 1; }
 .play.is-playing::before { /* a soft pulse while time is running */
-  content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--tint);
+  content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--tint);
   animation: pulse 1.6s ease-out infinite;
 }
 .speed {
-  min-width: 38px; height: 30px; padding: 0 8px; border-radius: 999px; font-size: 12.5px; font-weight: 650;
+  min-width: 32px; height: 24px; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 650;
   color: var(--muted); font-variant-numeric: tabular-nums; transition: background 0.2s, color 0.2s;
 }
 .speed:hover { background: rgba(0,0,0,0.05); color: var(--text); }
 
-.scrubber { flex: 1; min-width: 0; padding-top: 24px; }
-.track { position: relative; height: 26px; cursor: pointer; outline: none; touch-action: none; }
-.track .rail, .track .fill { position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 2px; }
+.scrubber { flex: 1; min-width: 0; padding-top: 6px; }
+.track { position: relative; height: 18px; cursor: pointer; outline: none; touch-action: none; }
+.track .rail, .track .fill { position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 2px; }
 .track .rail { background: rgba(0,0,0,0.08); }
 .track .rail i { position: absolute; top: 1px; width: 2px; height: 2px; margin-left: -1px; border-radius: 50%; background: rgba(0,0,0,0.25); transition: background 0.3s; }
 .track .rail i.is-past { background: rgba(255,255,255,0.7); }
@@ -227,39 +228,44 @@ svg { fill: currentColor; }
   transform-origin: left; transition: transform var(--glide);
 }
 .track .thumb {
-  position: absolute; top: 13px; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
-  background: #fff; border: 2px solid var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  position: absolute; top: 9px; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.18);
   transition: left var(--glide), transform 0.3s var(--spring);
 }
 .track:hover .thumb, .track.is-dragging .thumb { transform: scale(1.18); }
 .track.is-dragging .fill, .track.is-dragging .thumb { transition: transform 0.3s var(--spring); }
 .track:focus-visible .thumb { box-shadow: 0 0 0 4px rgba(0,0,0,0.15); }
+/* the period under the handle, shown while you point at or drag it (the big year in the corner shows it the rest of the time) */
 .bubble {
-  position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
   background: var(--text); color: #fff; font-size: 12px; font-weight: 650; white-space: nowrap;
   padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
 }
-.ticks { position: relative; height: 14px; font-size: 10.5px; color: var(--muted); }
+.track:hover .bubble, .track.is-dragging .bubble, .track:focus-visible .bubble { opacity: 1; }
+.ticks { position: relative; height: 12px; font-size: 10px; color: var(--muted); }
 .ticks span { position: absolute; transform: translateX(-50%); }
+.ticks span.is-start { transform: none; } /* the end labels stay inside the slider's ends */
+.ticks span.is-end { transform: translateX(-100%); }
 
-/* Year / Quarter switch with a sliding highlight */
+/* Sliding switches (Dollars / Per $100 of sales, Year / Quarter) */
 .mode { flex: none; position: relative; display: grid; grid-template-columns: 1fr 1fr; background: rgba(0,0,0,0.05); border-radius: 999px; padding: 3px; }
 .mode::before {
   content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px;
   background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.12); transition: transform 0.45s var(--spring);
 }
 .mode.is-q::before { transform: translateX(100%); }
-.mode button { position: relative; padding: 7px 14px; border-radius: 999px; font-size: 13px; color: var(--muted); transition: color 0.3s; }
+.mode button { position: relative; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; color: var(--muted); transition: color 0.3s; }
 .mode button[aria-pressed='true'] { color: var(--text); font-weight: 650; }
+.mode button:disabled { opacity: 0.45; cursor: default; }
 
-.dock-foot { display: flex; align-items: center; gap: 12px; animation: rise 0.8s 0.5s var(--smooth) both; }
-/* Dollars / Per $100 of sales: same sliding switch as Year / Quarter, on its own glass pill */
+.dock-foot { display: flex; align-items: center; gap: 8px; animation: rise 0.8s 0.5s var(--smooth) both; }
 .mode.unit { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   border: 1px solid rgba(255,255,255,0.85); box-shadow: var(--shadow); }
 .mode.unit button[aria-pressed='true'] { color: var(--text); }
 .per100-line { margin: 2px 0 10px; font-size: 13.5px; color: var(--muted); }
 .per100-line b { color: var(--text); font-weight: 700; }
-.hint { font-size: 12px; color: var(--muted); }
+.hint { font-size: 12px; color: var(--muted); margin-left: 4px; }
 
 /* ---------- Details panel (floating card on the right on desktop) ---------- */
 .panel {
@@ -403,14 +409,13 @@ svg { fill: currentColor; }
   .headline-stats dd { font-size: 13px; min-width: 0; }
 
   .dock { left: 8px; right: 8px; bottom: calc(var(--sheet-peek) + 6px + env(safe-area-inset-bottom)); gap: 6px; }
-  .caption { font-size: 19px; padding: 0 8px; min-height: 2.4em; display: flex; align-items: flex-end; justify-content: center; } /* fixed height: the city doesn't jump when the line wraps */
-  .dock-bar { flex-wrap: wrap; gap: 4px 8px; border-radius: 22px; padding: 8px 12px 6px; }
-  .transport { order: 1; }
-  .mode { order: 2; margin-left: auto; }
-  .scrubber { order: 3; flex-basis: 100%; padding-top: 22px; }
-  .play { width: 42px; height: 42px; }
-  .mode button { padding: 6px 10px; font-size: 12px; }
-  .dock-foot { gap: 8px; }
+  .dock-bar { padding: 6px 12px 3px; border-radius: 18px; gap: 1px; }
+  .caption { font-size: 14px; min-height: 2.6em; display: flex; align-items: center; justify-content: center; } /* room for two lines, so the city doesn't jump when a headline wraps */
+  .dock-controls { gap: 10px; }
+  .transport { margin-left: -4px; }
+  .transport .ghost { width: 26px; height: 26px; }
+  .play { width: 32px; height: 32px; }
+  .mode button { padding: 5px 8px; font-size: 11.5px; }
   .hint { display: none; }
   
   /* The panel becomes a sheet you pull up from the bottom */
@@ -545,13 +550,12 @@ svg { fill: currentColor; }
   .readout-head .now { order: 0; --f: calc(var(--p) * 0.5); --h: calc(var(--p) * 0.69); margin-top: calc(var(--p) * 0.053); }
 
   /* the headline beside the Dollars / Per $100 switch, then the time machine on one line */
-  .dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 10px; bottom: calc(var(--sheet-peek) + 4px + env(safe-area-inset-bottom)); }
-  .caption { font-size: 14px; min-height: 0; justify-content: flex-start; text-align: left; }
-  .dock-foot { grid-column: 2; grid-row: 1; }
-  .dock-bar { grid-column: 1 / -1; flex-wrap: nowrap; padding: 4px 10px 4px 6px; border-radius: 999px; gap: 10px; }
-  .transport, .mode { order: 0; margin-left: 0; }
-  .scrubber { order: 0; flex-basis: auto; padding-top: 18px; }
-  .play { width: 34px; height: 34px; }
-  .mode button { padding: 4px 9px; font-size: 11.5px; }
+  /* the box with the headline and time machine, and the two switches stacked beside it */
+  .dock { flex-direction: row; align-items: stretch; gap: 8px; bottom: calc(var(--sheet-peek) + 4px + env(safe-area-inset-bottom)); }
+  .dock-bar { flex: 1; min-width: 0; padding: 4px 12px 2px; border-radius: 16px; }
+  .caption { font-size: 13px; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .dock-foot { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 4px; }
+  .play { width: 30px; height: 30px; }
+  .mode button { padding: 3px 8px; font-size: 11px; }
   .panel, .panel.is-shown { height: 86vh; }
 }

@@ -24,7 +24,7 @@ export default function TopBar() {
   return (
     <header className="topbar">
       <div className="brand">
-        <h1>Dollar <em>Skyline</em></h1>
+        <h1>Capital <em>City</em></h1>
         <p className="kicker">Where Big Tech Spends</p>
         <p className="tagline"><span className="coin" aria-hidden="true">$</span> <span>Every tower is a pile of money: the taller, the more dollars. <b>Tap any tower</b> to see what it means and why it changed.</span></p>
       </div>

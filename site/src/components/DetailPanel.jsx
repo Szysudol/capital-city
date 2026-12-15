@@ -78,7 +78,7 @@ export default function DetailPanel() {
         <footer className="source muted small">
           Source: SEC EDGAR filings ({mode === 'annual' ? '10-K annual reports' : '10-Q and 10-K reports'}).
           Companies’ fiscal years differ; each period is placed in the calendar {mode === 'annual' ? 'year' : 'quarter'} it mostly covers so companies line up.{' '}
-          <a href="https://github.com/Szysudol/where-big-tech-spends/blob/main/DATA_QUALITY.md" target="_blank" rel="noreferrer">Data notes</a>
+          <a href="https://github.com/Szysudol/capital-city/blob/main/DATA_QUALITY.md" target="_blank" rel="noreferrer">Data notes</a>
         </footer>
       </div>
     </aside>

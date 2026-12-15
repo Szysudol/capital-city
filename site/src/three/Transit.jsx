@@ -1,5 +1,5 @@
 // Getting around: an elevated train loop on pillars around the park belt,
-// with a train that pulls into "Skyline Central" station, waits, and sets
+// with a train that pulls into "Capital Central" station, waits, and sets
 // off again; and subway entrances on the corners of the money district.
 
 import { useMemo, useRef } from 'react'
@@ -61,7 +61,7 @@ function Viaduct() {
 
 /** An elevated station: two platforms, a glass-edged canopy with the name board, and a ticket hall underneath. */
 function Station() {
-  const sign = useMemo(() => stationSignTexture('Skyline Central'), [])
+  const sign = useMemo(() => stationSignTexture('Capital Central'), [])
   const z = RAIL.hz
   const roofY = TOP + 0.42
   return (

@@ -15,7 +15,7 @@ export default function App() {
   const [webgl] = useState(hasWebGL)
   if (reduce) return <MotionNotice />
   if (!webgl) return <Notice title="This browser can’t show the 3D city">
-    <p>Dollar Skyline is drawn in 3D, which needs WebGL graphics. They’re turned off or not supported in this browser.</p>
+    <p>Capital City is drawn in 3D, which needs WebGL graphics. They’re turned off or not supported in this browser.</p>
     <p>Try the latest Chrome, Safari, Edge or Firefox.</p>
   </Notice>
   return <Site />
@@ -92,7 +92,7 @@ function Notice({ title, children }) {
   return (
     <main className="notice">
       <div className="notice-card">
-        <p className="notice-brand">Dollar <em>Skyline</em></p>
+        <p className="notice-brand">Capital <em>City</em></p>
         <h2>{title}</h2>
         {children}
       </div>
@@ -103,7 +103,7 @@ function Notice({ title, children }) {
 function MotionNotice() {
   return (
     <Notice title="Please turn off reduced motion">
-      <p>Dollar Skyline is a moving 3D city, and your device is set to reduce motion, so it can’t run here.</p>
+      <p>Capital City is a moving 3D city, and your device is set to reduce motion, so it can’t run here.</p>
       <p>To explore it, turn that setting off. This page opens by itself as soon as you do.</p>
       <ul>
         <li><b>iPhone or iPad:</b> Settings › Accessibility › Motion › Reduce Motion</li>

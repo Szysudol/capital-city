@@ -1,6 +1,6 @@
-// The dock at the bottom: a one-line headline for the period, then the time
-// machine (back to start, step, play, step, speed, scrubber), the Year/Quarter
-// switch, the Dollars / Per $100 of sales switch and a usage hint. The list of periods comes from
+// The dock at the bottom: one slim box with the headline for the period over
+// the time machine (back to start, step, play, step, speed, scrubber), and under
+// it the view switches (Dollars / Per $100 of sales, Year / Quarter) and a usage hint. The list of periods comes from
 // data/index.json (the selected company's own years), so it grows by itself when the
 // pipeline adds new filings and never plays into a year a company hasn't reported.
 
@@ -87,65 +87,61 @@ export default function TimeMachine() {
 
   return (
     <section className="dock" aria-label="Time machine">
-      <p className="caption" key={line} aria-live="polite">{line}</p>
-
       <div className="dock-bar">
-        <div className="transport">
-          <button className="ghost hide-phone" onClick={() => { setPlaying(false); go(0) }} aria-label="Back to the start">
-            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3v10M13 3.6v8.8a.6.6 0 0 1-.9.5L5.5 8.5a.6.6 0 0 1 0-1l6.6-4.4a.6.6 0 0 1 .9.5z" /></svg>
-          </button>
-          <button className="ghost" onClick={() => stepBy(-1)} aria-label="Previous">
-            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" /></svg>
-          </button>
-          <button className={`play ${playing ? 'is-playing' : ''}`} onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play through time'}>
-            <svg width="16" height="16" viewBox="0 0 16 16" className="i-play"><path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7z" /></svg>
-            <svg width="16" height="16" viewBox="0 0 16 16" className="i-pause"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1" /><rect x="9.3" y="2.5" width="3.2" height="11" rx="1" /></svg>
-          </button>
-          <button className="ghost" onClick={() => stepBy(1)} aria-label="Next">
-            <svg width="16" height="16" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
-          </button>
-          <button className="speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} aria-label={`Speed ${speed} times`}>
-            {speed}×
-          </button>
-        </div>
+        <p className="caption" key={line} aria-live="polite">{line}</p>
+        <div className="dock-controls">
+          <div className="transport">
+            <button className="ghost hide-phone" onClick={() => { setPlaying(false); go(0) }} aria-label="Back to the start">
+              <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3v10M13 3.6v8.8a.6.6 0 0 1-.9.5L5.5 8.5a.6.6 0 0 1 0-1l6.6-4.4a.6.6 0 0 1 .9.5z" /></svg>
+            </button>
+            <button className="ghost" onClick={() => stepBy(-1)} aria-label="Previous">
+              <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" /></svg>
+            </button>
+            <button className={`play ${playing ? 'is-playing' : ''}`} onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play through time'}>
+              <svg width="16" height="16" viewBox="0 0 16 16" className="i-play"><path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7z" /></svg>
+              <svg width="16" height="16" viewBox="0 0 16 16" className="i-pause"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1" /><rect x="9.3" y="2.5" width="3.2" height="11" rx="1" /></svg>
+            </button>
+            <button className="ghost" onClick={() => stepBy(1)} aria-label="Next">
+              <svg width="16" height="16" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
+            </button>
+            <button className="speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} aria-label={`Speed ${speed} times`}>
+              {speed}×
+            </button>
+          </div>
 
-        <div className="scrubber">
-          <div
-            ref={track}
-            className={`track ${dragging ? 'is-dragging' : ''} ${playing ? 'is-playing' : ''}`}
-            role="slider"
-            tabIndex={0}
-            aria-label={mode === 'annual' ? 'Year' : 'Quarter'}
-            aria-valuemin={0}
-            aria-valuemax={last}
-            aria-valuenow={i}
-            aria-valuetext={periodLabel(period)}
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            onKeyDown={onSliderKey}
-            style={{ '--glide': glide }}
-          >
-            <div className="rail">
-              {periods.map((p, n) => <i key={p} className={n <= i ? 'is-past' : ''} style={{ left: `${(n / Math.max(last, 1)) * 100}%` }} />)}
+          <div className="scrubber">
+            <div
+              ref={track}
+              className={`track ${dragging ? 'is-dragging' : ''} ${playing ? 'is-playing' : ''}`}
+              role="slider"
+              tabIndex={0}
+              aria-label={mode === 'annual' ? 'Year' : 'Quarter'}
+              aria-valuemin={0}
+              aria-valuemax={last}
+              aria-valuenow={i}
+              aria-valuetext={periodLabel(period)}
+              onPointerDown={onDown}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={onUp}
+              onKeyDown={onSliderKey}
+              style={{ '--glide': glide }}
+            >
+              <div className="rail">
+                {periods.map((p, n) => <i key={p} className={n <= i ? 'is-past' : ''} style={{ left: `${(n / Math.max(last, 1)) * 100}%` }} />)}
+              </div>
+              <div className="fill" style={{ transform: `scaleX(${frac})` }} />
+              <div className="thumb" style={{ left: `${frac * 100}%` }}>
+                <span className="bubble">{periodLabel(period)}</span>
+              </div>
             </div>
-            <div className="fill" style={{ transform: `scaleX(${frac})` }} />
-            <div className="thumb" style={{ left: `${frac * 100}%` }}>
-              <span className="bubble">{periodLabel(period)}</span>
+            <div className="ticks" aria-hidden="true">
+              {ticks.map(({ p, n }) => (
+                <span key={p} className={n === 0 ? 'is-start' : n === last ? 'is-end' : ''} style={{ left: `${(n / Math.max(last, 1)) * 100}%` }}>{p.slice(0, 4)}</span>
+              ))}
             </div>
           </div>
-          <div className="ticks" aria-hidden="true">
-            {ticks.map(({ p, n }) => (
-              <span key={p} style={{ left: `${(n / Math.max(last, 1)) * 100}%` }}>{p.slice(0, 4)}</span>
-            ))}
-          </div>
-        </div>
 
-        <div className={`mode ${mode === 'quarterly' ? 'is-q' : ''}`} role="group" aria-label="View by">
-          <button aria-pressed={mode === 'annual'} onClick={() => setMode('annual')}>Year</button>
-          <button aria-pressed={mode === 'quarterly'} onClick={() => setMode('quarterly')} disabled={!hasQuarters}
-            title={hasQuarters ? undefined : 'No quarterly reports filed yet'}>Quarter</button>
         </div>
       </div>
 
@@ -154,6 +150,11 @@ export default function TimeMachine() {
         <div className={`mode unit ${per100 ? 'is-q' : ''}`} role="group" aria-label="Show the towers as">
           <button aria-pressed={!per100} onClick={() => setPer100(false)}>Dollars</button>
           <button aria-pressed={per100} onClick={() => setPer100(true)}>Per $100 of sales</button>
+        </div>
+        <div className={`mode unit ${mode === 'quarterly' ? 'is-q' : ''}`} role="group" aria-label="View by">
+          <button aria-pressed={mode === 'annual'} onClick={() => setMode('annual')}>Year</button>
+          <button aria-pressed={mode === 'quarterly'} onClick={() => setMode('quarterly')} disabled={!hasQuarters}
+            title={hasQuarters ? undefined : 'No quarterly reports filed yet'}>Quarter</button>
         </div>
         <span className="hint">Drag to turn · Pinch or scroll to zoom · Tap a tower to see what it means</span>
       </div>
