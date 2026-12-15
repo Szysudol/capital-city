@@ -40,10 +40,12 @@ export default function SkyDome({ sun }) {
         col = mix(col, glow, pow(s, 4.0) * 0.45 * low); // warm light around the sun, strongest near the horizon
         col += glow * pow(s, 64.0) * 0.6;               // the sun's halo
         col += vec3(1.0, 0.96, 0.88) * smoothstep(0.9993, 0.9997, s) * 3.0; // the sun itself
-        if (h < 0.0) col = horizon;                      // below the horizon: the same haze as the distance
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        // Fade into the haze exactly the way the fog does on the ground (the fog
+        // is mixed in after the colour conversion), so there is no line.
+        gl_FragColor.rgb = mix(horizon, gl_FragColor.rgb, smoothstep(-0.01, 0.16, h));
       }`,
   }), [sun])
   return (

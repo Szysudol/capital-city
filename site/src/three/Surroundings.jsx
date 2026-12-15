@@ -23,8 +23,8 @@ import Landmarks from './Landmarks'
 import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
 import { roadTexture } from './textures'
-import { lot, SPACING } from './layout'
-import { SCENE, STREETS } from '../theme'
+import { lot } from './layout'
+import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
 
 export default function Surroundings({ low, reduce, portrait, district }) {
   const center = district.center
@@ -36,6 +36,7 @@ export default function Surroundings({ low, reduce, portrait, district }) {
         <Lamps />
         <DistrictGreen low={low} reduce={reduce} active />
         <RowSigns portrait={portrait} />
+        <RowGlow />
       </group>
       <IslandTrees low={low} center={center} />
       <Outskirts low={low} center={center} />
@@ -147,7 +148,6 @@ function RowSigns({ portrait }) {
   })
 }
 
-const ROW_COLORS = ['#1d4f8c', '#1f5c45']
 function plaqueTexture(title, subtitle, color) {
   const c = document.createElement('canvas')
   c.width = 1024; c.height = 348
@@ -178,6 +178,34 @@ function plaqueTexture(title, subtitle, color) {
   draw()
   document.fonts?.load(`700 100px ${font}`).then(() => { draw(); tex.needsUpdate = true })
   return tex
+}
+
+/**
+ * A soft wash of the row's colour on the ground under each row of towers
+ * (blue for revenue, green for cash), so you can tell the rows apart at a glance.
+ */
+function RowGlow() {
+  const shape = useMemo(() => softRect(), [])
+  return STREETS.map((street, i) => {
+    const first = lot(street.metrics[0]), last = lot(street.metrics.at(-1))
+    return (
+      <mesh key={street.id} rotation-x={-Math.PI / 2} position={[(first[0] + last[0]) / 2, 0.042, first[1]]}>
+        <planeGeometry args={[last[0] - first[0] + 2.4, 2.5]} />
+        <meshBasicMaterial color={ROW_TINTS[i]} alphaMap={shape} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
+      </mesh>
+    )
+  })
+}
+
+/** A white rounded rectangle with soft, blurred edges (for alpha maps). */
+function softRect() {
+  const c = document.createElement('canvas')
+  c.width = 256; c.height = 128
+  const ctx = c.getContext('2d')
+  ctx.filter = 'blur(12px)'
+  ctx.fillStyle = '#fff'
+  ctx.beginPath(); ctx.roundRect(26, 26, 204, 76, 30); ctx.fill()
+  return new THREE.CanvasTexture(c)
 }
 
 /** Street lamps around the ring road. */

@@ -133,7 +133,7 @@ export function Trees({ spots, castShadow, seed }) {
 
 // ---------- where the trees go ----------
 
-const FOUNTAIN = [9.6, 0], POND = [-9.4, 0]
+const FOUNTAIN = [9.6, 0], POND = [-10.36, 0] // the pool sits beside the footpath (which runs at x = -9.6)
 const BELT_PATH = roundedRect(9.6, 5.75, 0.9, 6)
 
 /** Trees in and around a district's own blocks (the same in every district; positions relative to its centre). */
@@ -147,7 +147,7 @@ function localSpots(low) {
   // the park belt: both sides of its footpath, plus clumps on the wide sides
   const clear = (x, z) =>
     Math.hypot(x - FOUNTAIN[0], z - FOUNTAIN[1]) > 1.35 &&
-    !(Math.abs(x - POND[0]) < 1.35 && Math.abs(z - POND[1]) < 2.5) &&
+    !(Math.abs(x - POND[0]) < 0.75 && Math.abs(z - POND[1]) < 2.55) &&
     !(Math.abs(x - STATION_X) < 1.7 && z > GREEN_Z - 1.4) &&
     Math.abs(x) < GREEN_X - 0.2 && Math.abs(z) < GREEN_Z - 0.2 &&
     (Math.abs(x) > OUTER + WALK + 0.15 || Math.abs(z) > OUTERZ + WALK + 0.15)
@@ -178,6 +178,7 @@ function islandSpots(low, center) {
 
 // ---------- the park belt ----------
 
+const boxGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
 const pathGeo = ribbonGeometry([...BELT_PATH, BELT_PATH[0]], -0.12, 0.12, 0.012)
 
 function ParkBelt({ reduce }) {
@@ -217,15 +218,14 @@ function ParkBelt({ reduce }) {
           <meshStandardMaterial color="#ffffff" transparent opacity={0.55} roughness={0.2} side={THREE.DoubleSide} />
         </mesh>
       </group>
-      {/* the pond */}
+      {/* a long reflecting pool beside the footpath, with a stone rim */}
       <group position={[POND[0], 0, POND[1]]}>
-        <mesh rotation-x={-Math.PI / 2} position-y={0.008} scale={[1.18, 2.38, 1]}>
-          <circleGeometry args={[1, 40]} />
-          <meshStandardMaterial color="#c9bfa8" roughness={1} />
+        <mesh geometry={boxGeo} position-y={0.004} scale={[1.12, 0.05, 4.7]} receiveShadow>
+          <meshStandardMaterial color="#d3cab8" roughness={0.9} />
         </mesh>
-        <mesh rotation-x={-Math.PI / 2} position-y={0.012} scale={[1.05, 2.25, 1]} receiveShadow>
-          <circleGeometry args={[1, 40]} />
-          <meshStandardMaterial color="#3a7f8e" roughness={0.06} metalness={0.1} />
+        <mesh rotation-x={-Math.PI / 2} position-y={0.058} receiveShadow>
+          <planeGeometry args={[0.92, 4.5]} />
+          <meshStandardMaterial color="#3a7f8e" roughness={0.08} metalness={0.1} />
         </mesh>
       </group>
     </group>

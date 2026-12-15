@@ -9,7 +9,7 @@ import { useFrame } from '@react-three/fiber'
 import { easing } from 'maath'
 import * as THREE from 'three'
 import { curtainWall, FLOORS_PER_TILE, lobbyTexture } from './textures'
-import { SCENE } from '../theme'
+import { ROW_TINTS, SCENE, STREETS } from '../theme'
 import { useStore } from '../store'
 import { live, lot, origin } from './layout'
 import Flag from './Flag'
@@ -69,9 +69,10 @@ export default function Building({ metric, value, height, style, reduce, order, 
       frame: new THREE.MeshStandardMaterial({ color: style.frame, roughness: 0.4, metalness: 0.55 }),
       accent: new THREE.MeshStandardMaterial({ color: style.accent, emissive: style.accent, emissiveIntensity: 0.6, roughness: 0.3 }),
       plant: new THREE.MeshStandardMaterial({ color: '#b9b4aa', roughness: 0.9 }),
-      lot: new THREE.MeshStandardMaterial({ color: SCENE.lot, roughness: 0.85 }),
+      // the foundation is in the row's colour: blue for revenue, green for cash
+      lot: new THREE.MeshStandardMaterial({ color: ROW_TINTS[STREETS.findIndex((r) => r.metrics.includes(metric))] ?? SCENE.lot, roughness: 0.6 }),
     }
-  }, [style])
+  }, [style, metric])
   useEffect(() => {
     const c = value < 0 ? SCENE.loss : style.accent
     mats.accent.color.set(c)

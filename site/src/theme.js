@@ -4,6 +4,11 @@
 // pipeline/config/companies.json ("style").
 
 // The two "streets" of the city, and which buildings stand on each.
+// Each row's colour: blue for "where revenue goes", green for "where cash goes".
+// Used for the row signs, the writing on the flags, and the ground under the towers.
+export const ROW_COLORS = ['#1d4f8c', '#1f5c45']  // deep: signs and flag text
+export const ROW_TINTS = ['#4f86cc', '#43a072']   // lighter: the foundations and the glow around them
+
 export const STREETS = [
   {
     id: 'income',
