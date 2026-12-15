@@ -1,6 +1,6 @@
 import { useStore } from '../store'
 
-/** Title plus the company picker (a row of chips that scrolls sideways on phones). */
+/** Title plus the company picker: a row of square tiles (scrolls sideways on phones). */
 export default function TopBar() {
   const index = useStore((s) => s.index)
   const ticker = useStore((s) => s.ticker)
@@ -10,18 +10,24 @@ export default function TopBar() {
     <header className="topbar">
       <div className="brand">
         <h1>Where Big Tech Spends</h1>
-        <p>Follow the money, year by year. Tap a building.</p>
+        <p>Follow the money through time. Tap a building to see what changed.</p>
       </div>
-      <nav className="chips" aria-label="Choose a company">
+      <nav className="tiles" aria-label="Choose a company">
         {index?.companies.map((c) => (
           <button
             key={c.ticker}
-            className={`chip ${c.ticker === ticker ? 'is-on' : ''}`}
-            style={{ '--chip': c.color }}
+            className={`tile ${c.ticker === ticker ? 'is-on' : ''}`}
+            style={{ '--brand': c.style.accent, '--brand2': c.color }}
             onClick={() => setTicker(c.ticker)}
             aria-pressed={c.ticker === ticker}
           >
-            {c.name}
+            <span className="tile-mark" aria-hidden="true">
+              {(c.style.windows.length > 1 ? c.style.windows : [c.style.facade, c.style.accent]).map((col, i) => (
+                <i key={i} style={{ background: col }} />
+              ))}
+            </span>
+            <span className="tile-name">{c.name}</span>
+            <span className="tile-ticker">{c.ticker}</span>
           </button>
         ))}
       </nav>

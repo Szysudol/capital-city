@@ -7,7 +7,17 @@ years), which years are missing, and which values were derived by arithmetic.
 from collections import defaultdict
 
 
-def company_report(ticker, name, years, metric_config):
+def company_report(ticker, name, years, quarters, metric_config):
+    report = _report(ticker, name, years, metric_config)
+    q = _report(ticker, name, quarters, metric_config)
+    report["quarters"] = q["years"]
+    for row, qrow in zip(report["metrics"], q["metrics"]):
+        row["quartersMissing"] = qrow["missing"]
+        row["quartersFound"] = sum(len(t["years"]) for t in qrow["tags"])
+    return report
+
+
+def _report(ticker, name, years, metric_config):
     rows = []
     for metric, cfg in list(metric_config.items()) + [("otherOperating", {"label": "Other operating costs (derived)"})]:
         tags = defaultdict(list)
@@ -50,14 +60,16 @@ def markdown(reports, generated_at):
         "- **Missing**: the company reports this item in other years, but no full-year value was found for these years. Left blank on the site.",
         "- **Not reported**: the company never reports this item (e.g. it pays no dividends). Left blank on the site.",
         "- Values marked *derived* are simple arithmetic on reported numbers (e.g. sales & marketing + G&A).",
+        "- **Quarters found**: single-quarter values found or derived (Q2/Q3 from year-to-date differences, Q4 = full year minus nine months). A quarter is left blank if any piece is missing.",
         "",
     ]
     for r in reports:
-        lines += [f"## {r['name']} ({r['ticker']})", "", f"Years: {_span(r['years'])}", "",
-                  "| Metric | Tag used (years) | Missing | Not reported |", "|---|---|---|---|"]
+        lines += [f"## {r['name']} ({r['ticker']})", "", f"Years: {_span(r['years'])}. Quarters: {r['quarters'][0] if r.get('quarters') else '—'} to {r['quarters'][-1] if r.get('quarters') else '—'} ({len(r.get('quarters', []))}).", "",
+                  "| Metric | Tag used (years) | Missing years | Not reported | Quarters found |", "|---|---|---|---|---|"]
         for m in r["metrics"]:
             tags = "<br>".join(f"`{t['tag']}` ({_span(t['years'])})" for t in m["tags"]) or "—"
             lines.append(f"| {m['label']} | {tags} | {', '.join(m['missing']) or '—'} | "
-                         f"{'all years' if m['notReported'] and len(m['notReported']) == len(r['years']) else ', '.join(m['notReported']) or '—'} |")
+                         f"{'all years' if m['notReported'] and len(m['notReported']) == len(r['years']) else ', '.join(m['notReported']) or '—'} | "
+                         f"{m.get('quartersFound', 0)} of {len(r.get('quarters', []))} |")
         lines.append("")
     return "\n".join(lines)

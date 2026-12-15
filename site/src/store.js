@@ -1,54 +1,91 @@
-// The app's shared state: which company and year are selected, whether the
-// time machine is playing, and which building is selected. Both the 3D city
-// and the 2D panels read from here, so they always stay in sync.
+// The app's shared state: which company and period are selected, year or
+// quarter view, whether the time machine is playing, and which building is
+// selected. The 3D city and the 2D panels both read from here, so they stay in sync.
 
 import { create } from 'zustand'
 import { useMemo } from 'react'
 
 const base = import.meta.env.BASE_URL
+const getJSON = (path) => fetch(`${base}data/${path}`).then((r) => r.json())
 
 export const useStore = create((set, get) => ({
   index: null,          // data/index.json: companies, periods, metric labels
-  companies: {},        // ticker -> loaded company file
+  companies: {},        // ticker -> company file
+  insights: {},         // "NVDA-annual" -> automatic explanations
+  written: null,        // hand-written context
   ticker: 'NVDA',
-  period: null,         // e.g. "2024"
+  mode: 'annual',       // 'annual' or 'quarterly'
+  period: null,         // "2024" or "2024-Q3"
   playing: false,
   selected: null,       // metric id of the selected building
   hovered: null,
+  sheetOpen: false,     // phone only: is the details sheet pulled up?
 
   setTicker: (ticker) => { set({ ticker, selected: null }); get().loadCompany(ticker) },
   setPeriod: (period) => set({ period }),
   setPlaying: (playing) => set({ playing }),
-  select: (selected) => set({ selected }),
+  select: (selected) => { set({ selected, sheetOpen: selected ? true : get().sheetOpen }); if (selected) get().loadInsights() },
   hover: (hovered) => set({ hovered }),
+  setSheetOpen: (sheetOpen) => set({ sheetOpen }),
+
+  /** Switch between year and quarter view, keeping roughly the same point in time. */
+  setMode: (mode) => {
+    const { index, period, mode: old } = get()
+    if (!index || mode === old) return
+    const list = index.periods[mode]
+    let next
+    if (mode === 'quarterly') next = list.filter((k) => k.startsWith(period)).at(-1)
+    else next = period?.slice(0, 4)
+    set({ mode, period: list.includes(next) ? next : list.at(-1) })
+    get().loadInsights()
+  },
 
   loadIndex: async () => {
-    const index = await fetch(`${base}data/index.json`).then((r) => r.json())
+    const index = await getJSON('index.json')
     set({ index })
     return index
   },
   loadCompany: async (ticker) => {
-    if (get().companies[ticker]) return
-    const data = await fetch(`${base}data/companies/${ticker}.json`).then((r) => r.json())
-    set((s) => ({ companies: { ...s.companies, [ticker]: data } }))
+    if (!get().companies[ticker]) {
+      const data = await getJSON(`companies/${ticker}.json`)
+      set((s) => ({ companies: { ...s.companies, [ticker]: data } }))
+    }
+    if (get().selected) get().loadInsights()
+  },
+  /** Explanations are only downloaded once someone opens a building's details. */
+  loadInsights: async () => {
+    const { ticker, mode, insights, written } = get()
+    const key = `${ticker}-${mode}`
+    if (!written) getJSON('written.json').then((w) => set({ written: w }))
+    if (insights[key]) return
+    const data = await getJSON(`insights/${key}.json`)
+    set((s) => ({ insights: { ...s.insights, [key]: data } }))
   },
 }))
 
-/** The selected company, its numbers for the selected year and the year before. */
+/** Label for a period key: "2024" or "Q3 2024". */
+export const periodLabel = (key) => (key?.includes('-Q') ? `Q${key.slice(-1)} ${key.slice(0, 4)}` : key ?? '')
+
+/** The key one year earlier: "2024" -> "2023", "2024-Q3" -> "2023-Q3". */
+export const yearEarlier = (key) => (key?.includes('-Q') ? `${Number(key.slice(0, 4)) - 1}${key.slice(4)}` : String(Number(key) - 1))
+
+/** The selected company, its numbers for the selected period and a year earlier. */
 export function useCompanyYear() {
   const ticker = useStore((s) => s.ticker)
   const period = useStore((s) => s.period)
+  const mode = useStore((s) => s.mode)
   const company = useStore((s) => s.companies[ticker])
+  const style = useStore((s) => s.index?.companies.find((c) => c.ticker === ticker))
   return useMemo(() => {
-    const years = company?.annual ?? []
-    const year = years.find((y) => y.key === period) ?? null
-    const prev = years.find((y) => y.key === String(Number(period) - 1)) ?? null
-    // One height scale per company (its largest number in any year), so the
+    const list = company?.[mode] ?? []
+    const year = list.find((y) => y.key === period) ?? null
+    const prev = list.find((y) => y.key === yearEarlier(period)) ?? null
+    // One height scale per company and view (its largest number ever), so the
     // buildings grow and shrink honestly as you move through time.
     let max = 0
-    for (const y of years) for (const m of Object.values(y.metrics)) if (m.value != null) max = Math.max(max, Math.abs(m.value))
-    return { company, year, prev, max }
-  }, [company, period])
+    for (const y of list) for (const m of Object.values(y.metrics)) if (m.value != null) max = Math.max(max, Math.abs(m.value))
+    return { company, year, prev, max, list, meta: style, mode }
+  }, [company, period, mode, style])
 }
 
 export const value = (year, metric) => year?.metrics?.[metric]?.value ?? null

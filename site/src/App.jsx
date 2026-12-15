@@ -41,11 +41,14 @@ function useStartup() {
     const s = useStore.getState()
     s.loadIndex().then((index) => {
       const params = new URLSearchParams(location.search)
-      const periods = index.periods.annual
+      const linked = params.get('y') ?? ''
+      const mode = linked.includes('-Q') ? 'quarterly' : 'annual'
+      const periods = index.periods[mode]
       const ticker = index.companies.some((c) => c.ticker === params.get('c')) ? params.get('c') : s.ticker
       s.setTicker(ticker)
-      if (periods.includes(params.get('y'))) {
-        s.setPeriod(params.get('y'))
+      useStore.setState({ mode })
+      if (periods.includes(linked)) {
+        s.setPeriod(linked)
       } else {
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
         s.setPeriod(reduce ? periods.at(-1) : periods[0])

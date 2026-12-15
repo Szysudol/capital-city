@@ -1,44 +1,43 @@
-// The panel beside the city (a pull-up sheet on phones): the selected year's
-// numbers, details for the selected building, and where each number came from.
+// The panel beside the city (a pull-up sheet on phones): the period's numbers,
+// and a full explanation card for the selected building.
 
-import { useState } from 'react'
 import { METRIC_INFO, STREETS } from '../theme'
 import { change, filingUrl, money, monthYear, pct } from '../lib/format'
-import { useCompanyYear, useStore, value } from '../store'
+import { periodLabel, useCompanyYear, useStore, value, yearEarlier } from '../store'
+import Icon from './Icon'
 
 export default function DetailPanel() {
-  const { company, year, prev } = useCompanyYear()
+  const { company, year, prev, mode } = useCompanyYear()
   const period = useStore((s) => s.period)
   const selected = useStore((s) => s.selected)
   const select = useStore((s) => s.select)
-  const [open, setOpen] = useState(false)
+  const open = useStore((s) => s.sheetOpen)
+  const setOpen = useStore((s) => s.setSheetOpen)
 
-  if (!company) return <aside className="panel"><p className="muted">Loading…</p></aside>
+  if (!company) return <aside className="panel"><p className="muted pad">Loading…</p></aside>
+  const vsLabel = mode === 'annual' ? 'vs year before' : `vs ${periodLabel(yearEarlier(period))}`
 
   return (
     <aside className={`panel ${open ? 'is-open' : ''}`}>
       <button className="handle" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="grip" />
-        <span className="handle-title">{company.name} · {period}</span>
-        <span className="handle-hint">{open ? 'Hide numbers' : 'Show numbers'}</span>
+        <span className="handle-title">{company.name} · {periodLabel(period)}</span>
+        <span className="handle-hint">{open ? 'Hide' : 'Details'}</span>
       </button>
 
       <div className="panel-body">
         <header className="panel-head">
-          <h2>{company.name} <small>{period}</small></h2>
+          <h2>{company.name} <small>{periodLabel(period)}</small></h2>
           {year ? (
             <p className="muted">
-              Company’s {year.fiscalLabel}: {monthYear(year.start)} – {monthYear(year.end)}.{' '}
-              <span title="Each company's fiscal year is placed in the calendar year it mostly covers, so companies line up.">
-                {company.fiscalYearEnd}.
-              </span>
+              Company’s {year.fiscalLabel}: {monthYear(year.start)} – {monthYear(year.end)}. {company.fiscalYearEnd}.
             </p>
           ) : (
-            <p className="muted">No annual report for {period} yet.</p>
+            <p className="muted">No report for {periodLabel(period)} {mode === 'quarterly' ? 'quarter ' : ''}yet.</p>
           )}
         </header>
 
-        {selected && year && <SelectedCard metric={selected} company={company} year={year} prev={prev} />}
+        {selected && <SelectedCard key={`${selected}-${period}`} metric={selected} />}
 
         {STREETS.map((street) => (
           <section key={street.id} className="metric-list">
@@ -50,9 +49,9 @@ export default function DetailPanel() {
                 return (
                   <li key={m}>
                     <button className={selected === m ? 'is-on' : ''} onClick={() => select(selected === m ? null : m)}>
-                      <i style={{ background: METRIC_INFO[m].color }} />
+                      <Icon metric={m} size={17} />
                       <span className="name">{METRIC_INFO[m].name}</span>
-                      <span className="val">{money(v)}</span>
+                      <span className={`val ${v < 0 ? 'neg' : ''}`}>{money(v)}</span>
                       <span className={`chg ${c > 0 ? 'up' : c < 0 ? 'down' : ''}`}>{c == null ? '' : pct(c, true)}</span>
                     </button>
                   </li>
@@ -61,14 +60,11 @@ export default function DetailPanel() {
             </ul>
           </section>
         ))}
+        <p className="muted small">Changes are {vsLabel}.</p>
 
-        <section className="insights">
-          <h3>What changed</h3>
-          <p className="muted">Automatic, data-backed insights for each year arrive in the next version.</p>
-        </section>
-
-        <footer className="source muted">
-          Source: SEC EDGAR filings (10-K annual reports). Changes are vs. the year before.{' '}
+        <footer className="source muted small">
+          Source: SEC EDGAR filings ({mode === 'annual' ? '10-K annual reports' : '10-Q and 10-K reports'}).
+          Companies’ fiscal years differ; each period is placed in the calendar {mode === 'annual' ? 'year' : 'quarter'} it mostly covers so companies line up.{' '}
           <a href="https://github.com/Szysudol/where-big-tech-spends/blob/main/DATA_QUALITY.md" target="_blank" rel="noreferrer">Data notes</a>
         </footer>
       </div>
@@ -76,36 +72,126 @@ export default function DetailPanel() {
   )
 }
 
-function SelectedCard({ metric, company, year, prev }) {
+/** Everything about one building for the selected period. */
+function SelectedCard({ metric }) {
+  const { company, year, prev, list, mode, meta } = useCompanyYear()
+  const ticker = useStore((s) => s.ticker)
+  const period = useStore((s) => s.period)
+  const notes = useStore((s) => s.insights[`${ticker}-${mode}`]?.[period]?.[metric])
+  const loaded = useStore((s) => !!s.insights[`${ticker}-${mode}`])
+  const written = useStore((s) => s.written)
+  const index = useStore((s) => s.index)
   const info = METRIC_INFO[metric]
-  const entry = year.metrics[metric] ?? {}
+  const entry = year?.metrics[metric] ?? {}
   const v = entry.value ?? null
   const c = change(v, value(prev, metric))
-  const rev = value(year, 'revenue')
-  const share = v != null && rev ? v / rev : null
+  const accent = meta?.style.accent
+
+  const context = (written?.entries ?? []).filter((w) =>
+    w.mode === mode && w.period === period && (w.metric ?? metric) === metric &&
+    (w.ticker === ticker || w.ticker === meta?.category || w.ticker === 'all'))
 
   return (
-    <div className="selected" style={{ '--accent': info.color }}>
+    <article className="selected" style={{ '--accent': accent }}>
       <div className="selected-top">
+        <span className="selected-icon"><Icon metric={metric} size={22} /></span>
         <h3>{info.name}</h3>
-        <button className="close" onClick={() => useStore.getState().select(null)} aria-label="Close">×</button>
+        <button className="close" onClick={() => useStore.getState().select(null)} aria-label="Close details">×</button>
       </div>
-      <div className="big">{money(v)}</div>
-      {v != null && (
+      <div className={`big ${v < 0 ? 'neg' : ''}`}>{money(v)}</div>
+      {c != null && (
         <p className="stats">
-          {c != null && <span className={c > 0 ? 'up' : 'down'}>{pct(c, true)} vs {prev.key}</span>}
-          {share != null && metric !== 'revenue' && <span>{pct(share)} of revenue</span>}
+          <span className={c > 0 ? 'up' : 'down'}>{pct(c, true)}</span> vs {mode === 'annual' ? prev.key : periodLabel(prev.key)}
         </p>
       )}
+
+      <History list={list} metric={metric} period={period} />
+
       <p className="about">{info.about}</p>
-      <p className="provenance muted">
-        {v == null && (entry.flag === 'not_reported'
-          ? 'Not reported: this company doesn’t report this item in its filings.'
-          : 'Not available: no reliable full-year figure was found in the SEC data, so it’s left blank rather than estimated.')}
-        {entry.derived && 'Calculated from reported numbers. '}
-        {entry.tag && entry.tag !== 'manual' && <>From <code>{entry.tag}</code>{entry.accn && <> in the <a href={filingUrl(company.cik, entry.accn)} target="_blank" rel="noreferrer">{entry.form} filed {entry.filed}</a></>}.</>}
+
+      <section className="notes">
+        <h4><span className="badge data">Data</span> What the numbers show</h4>
+        {v == null ? (
+          <p className="muted small">
+            {entry.flag === 'not_reported'
+              ? `${company.name} doesn’t report this item in its filings, so there is nothing to show.`
+              : 'No reliable figure was found in the SEC data for this period, so it’s left blank rather than estimated.'}
+          </p>
+        ) : !loaded ? (
+          <p className="muted small">Loading…</p>
+        ) : notes?.length ? (
+          <ul>
+            {notes.map((n, i) => (
+              <li key={i}>
+                {n.text}
+                {n.basis.length > 0 && (
+                  <details>
+                    <summary>Numbers behind this</summary>
+                    <table>
+                      <tbody>
+                        {n.basis.map((b, j) => (
+                          <tr key={j}>
+                            <td>{index.companies.find((x) => x.ticker === b.ticker)?.name}</td>
+                            <td>{METRIC_INFO[b.metric]?.name}</td>
+                            <td>{periodLabel(b.period)}</td>
+                            <td className="num">{money(b.value)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted small">Not enough earlier data to compare this period.</p>
+        )}
+      </section>
+
+      <section className="notes">
+        <h4><span className="badge written">Written</span> Context</h4>
+        {context.length ? (
+          <ul>
+            {context.map((w, i) => (
+              <li key={i}>
+                {w.text}{' '}
+                {w.sources?.map((s, j) => <a key={j} href={s} target="_blank" rel="noreferrer">[source]</a>)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted small">No written context for {periodLabel(period)} yet. Reasons that can’t be read from the numbers (like product launches or the AI build-out) are added here by hand.</p>
+        )}
+      </section>
+
+      <p className="provenance muted small">
+        {entry.derived && (entry.method === 'year-to-date difference'
+          ? 'Calculated as this quarter’s year-to-date total minus the previous quarter’s. '
+          : 'Calculated from reported numbers. ')}
+        {entry.tag && entry.tag !== 'manual' && <>From the XBRL tag <code>{entry.tag}</code>{entry.accn && <> in the <a href={filingUrl(company.cik, entry.accn)} target="_blank" rel="noreferrer">{entry.form} filed {entry.filed}</a></>}.</>}
         {entry.tag === 'manual' && <>Entered by hand from <a href={entry.source} target="_blank" rel="noreferrer">this filing</a>.</>}
       </p>
-    </div>
+    </article>
+  )
+}
+
+/** A small bar chart of this metric over every period, with the current one highlighted. */
+function History({ list, metric, period }) {
+  const vals = list.map((r) => ({ key: r.key, v: r.metrics[metric]?.value ?? null }))
+  const max = Math.max(...vals.map((x) => Math.abs(x.v ?? 0)), 1)
+  const w = 100 / Math.max(vals.length, 1)
+  return (
+    <svg className="history" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="History over time">
+      {vals.map((x, i) => {
+        const h = x.v == null ? 0 : Math.max((Math.abs(x.v) / max) * 28, 0.6)
+        return (
+          <rect key={x.key} x={i * w + w * 0.15} width={w * 0.7} y={30 - h} height={h}
+                className={`${x.key === period ? 'is-now' : ''} ${x.v < 0 ? 'neg' : ''}`}>
+            <title>{`${periodLabel(x.key)}: ${money(x.v)}`}</title>
+          </rect>
+        )
+      })}
+    </svg>
   )
 }

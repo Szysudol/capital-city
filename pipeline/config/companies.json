@@ -1,5 +1,5 @@
 {
-  "_note": "The companies the pipeline pulls. CIK = the SEC's ID number for the company. 'category' groups companies in the compare view (V2). Add the other 15 companies here in Version 2.",
+  "_note": "The companies the pipeline pulls. CIK = the SEC's ID number for the company. 'category' groups companies in the compare view (V2). 'style' sets how the company's buildings look in the 3D city: shape (rounded | box | round | tapered | wedge), crown (flat | stepped | dome | spire | slant), facade/glass/accent colours, and 'windows' (a list of window colours).",
   "categories": {
     "megacaps": "Megacaps",
     "chips": "Chips",
@@ -8,10 +8,15 @@
     "frontier": "AI & frontier"
   },
   "companies": [
-    { "ticker": "AAPL", "name": "Apple",     "cik": 320193,  "category": "megacaps", "color": "#c9d4e6" },
-    { "ticker": "MSFT", "name": "Microsoft", "cik": 789019,  "category": "megacaps", "color": "#8fb8f0" },
-    { "ticker": "META", "name": "Meta",      "cik": 1326801, "category": "megacaps", "color": "#7f9cf5" },
-    { "ticker": "NVDA", "name": "Nvidia",    "cik": 1045810, "category": "chips",    "color": "#9be38a" },
-    { "ticker": "TSLA", "name": "Tesla",     "cik": 1318605, "category": "frontier", "color": "#f2a38c" }
+    { "ticker": "AAPL", "name": "Apple", "cik": 320193, "category": "megacaps", "color": "#1d1d1f",
+      "style": { "shape": "rounded", "crown": "flat", "facade": "#f2f2f4", "glass": "#c9d3de", "accent": "#0071e3", "windows": ["#dfe8f2"], "sign": "#1d1d1f" } },
+    { "ticker": "MSFT", "name": "Microsoft", "cik": 789019, "category": "megacaps", "color": "#00a4ef",
+      "style": { "shape": "box", "crown": "stepped", "facade": "#e9eaec", "glass": "#5f6b78", "accent": "#00a4ef", "windows": ["#f25022", "#7fba00", "#00a4ef", "#ffb900"], "sign": "#2b2b2b" } },
+    { "ticker": "META", "name": "Meta", "cik": 1326801, "category": "megacaps", "color": "#0064e0",
+      "style": { "shape": "round", "crown": "dome", "facade": "#0a66e4", "glass": "#7fb8ff", "accent": "#0081fb", "windows": ["#d6e9ff"], "sign": "#0a1f44" } },
+    { "ticker": "NVDA", "name": "Nvidia", "cik": 1045810, "category": "chips", "color": "#76b900",
+      "style": { "shape": "tapered", "crown": "spire", "facade": "#202020", "glass": "#2e3a1a", "accent": "#76b900", "windows": ["#9ade2a"], "sign": "#111111" } },
+    { "ticker": "TSLA", "name": "Tesla", "cik": 1318605, "category": "frontier", "color": "#e31937",
+      "style": { "shape": "wedge", "crown": "slant", "facade": "#c5c9ce", "glass": "#2b2f34", "accent": "#e31937", "windows": ["#3a3f45"], "sign": "#171a20" } }
   ]
 }
