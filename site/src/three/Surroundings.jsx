@@ -183,9 +183,8 @@ function Roads() {
 /**
  * The two row names, "Where revenue goes" and "Where cash goes": plaques lying
  * flat on the hill, face up, filling the right-hand end of each row (see
- * SIGN_X in layout.js). They lie the same way on every screen; only the
- * lettering turns, so it reads from where you look: from the front on wide
- * screens, and from the row's end on tall ones (where the city is turned).
+ * SIGN_X in layout.js). They look the same on every screen: the name always
+ * runs along the plaque, as on a computer, in two lines.
  * Hover over one (or tap it on a phone) and a note beside it says what the row
  * means. Where a tower stands in front, the plaque shows faintly through it.
  */
@@ -195,12 +194,12 @@ const plaqueGeo = new THREE.PlaneGeometry(SIGN_W, SIGN_D).rotateX(-Math.PI / 2)
 function RowSigns({ portrait }) {
   const [open, setOpen] = useState(null)
   const mats = useMemo(() => STREETS.map((street, i) => {
-    const t = signTexture(street.title, ROW_COLORS[i], portrait)
+    const t = signTexture(street.title, ROW_COLORS[i])
     return {
       face: new THREE.MeshBasicMaterial({ map: t, toneMapped: false }),
       ghost: new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.45, depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, fog: false }),
     }
-  }), [portrait])
+  }), [])
   // the note sits just off the plaque's right-hand side as you see it (the city is turned on tall screens)
   const notePos = portrait ? [0, 0.1, -(SIGN_D + SIGN_RIM) / 2 - 0.12] : [(SIGN_W + SIGN_RIM) / 2 + 0.12, 0.1, 0]
   return STREETS.map((street, i) => {
@@ -244,10 +243,9 @@ function halves(ctx, text) {
 
 /**
  * The plaque's face: the row's colour, a white inset border and the name in big
- * letters. On tall screens the letters are turned a quarter (three short lines
- * stacked along the plaque) so they read from the row's end.
+ * letters, in two lines along the plaque.
  */
-function signTexture(title, color, turned) {
+function signTexture(title, color) {
   const c = document.createElement('canvas')
   c.width = 1000; c.height = 600
   const ctx = c.getContext('2d')
@@ -258,16 +256,14 @@ function signTexture(title, color, turned) {
     ctx.fillRect(0, 0, c.width, c.height)
     ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 12
     ctx.strokeRect(30, 30, c.width - 60, c.height - 60)
-    // the writing area: the plaque as is, or turned so "up" points along the plaque
-    const [w, h] = turned ? [c.height, c.width] : [c.width, c.height]
+    const [w, h] = [c.width, c.height]
     ctx.translate(c.width / 2, c.height / 2)
-    if (turned) ctx.rotate(-Math.PI / 2)
     ctx.fillStyle = '#ffffff'
     ctx.textAlign = 'center'
     const words = title.toUpperCase()
-    let size = turned ? 160 : 190
+    let size = 190
     ctx.font = `700 ${size}px ${font}`
-    const lines = turned ? words.split(' ') : halves(ctx, words)
+    const lines = halves(ctx, words)
     const fits = () => Math.max(...lines.map((l) => ctx.measureText(l).width)) <= w - 130 && lines.length * size * 1.02 <= h - 110
     while (!fits() && size > 30) { size -= 4; ctx.font = `700 ${size}px ${font}` }
     const gap = size * 1.02
