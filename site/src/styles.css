@@ -460,30 +460,41 @@ svg { fill: currentColor; }
 /* Wide screens: wrap onto a second line rather than hide a neighborhood off the edge */
 @media (min-width: 901px) { .districts { flex-wrap: wrap; overflow: visible; } }
 .district {
-  flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 12px; text-align: left;
-  background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(10px); border: 1px solid rgba(0, 0, 0, 0.06);
+  /* fixed height, so the icon has the same gap above, below and to its left */
+  flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 7px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(10px); border: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); /* an outline that takes no room, so it can't nudge the icon on any screen */
   transition: background 0.3s, color 0.3s, box-shadow 0.3s, transform 0.3s var(--spring);
 }
 .district:hover:not(:disabled) { transform: translateY(-1px); }
-.district.is-on { background: #16181b; color: #fff; border-color: #16181b; box-shadow: 0 0 0 2px var(--d), 0 8px 18px rgba(0, 0, 0, 0.14); }
+.district.is-on { background: #16181b; color: #fff; box-shadow: 0 0 0 2px var(--d), 0 8px 18px rgba(0, 0, 0, 0.14); }
 .district:disabled { opacity: 0.5; cursor: default; }
 .district-icon { flex: none; width: 30px; height: 30px; border-radius: 8px; transition: transform 0.4s var(--spring); }
-.district:hover:not(:disabled) .district-icon, .district.is-on .district-icon { transform: rotate(-6deg) scale(1.06); }
-.district-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.district-name { font-family: var(--display); font-weight: 700; font-size: 13px; line-height: 1.1; letter-spacing: -0.01em; }
+.district:hover:not(:disabled) .district-icon { transform: scale(1.06); }
+/* the name and its tag share one centre line */
+.district-text { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; margin-top: -0.4px; } /* name capitals to tag bottom, centred top to bottom */
+.district-name { font-family: var(--display); font-weight: 700; font-size: 13px; line-height: 1.1; letter-spacing: -0.01em;
+  translate: -0.04em 0; } /* the capitals start with a little space of their own; this centres the letters, not their box, over the tag */
 /* the kind of company, as a coloured tag so it reads as the district's category */
 .district-label {
   font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
-  padding: 3px 6px; border-radius: 999px; color: var(--d); background: color-mix(in srgb, var(--d) 13%, white);
+  /* Josefin Sans draws capitals high in their line, so more padding goes on top to centre them in the pill;
+     the right side is 0.05em less, because letter-spacing also adds that much after the last letter */
+  padding: var(--pt) calc(var(--px) - 0.05em) var(--pb) var(--px); --pt: 0.443em; --pb: 0.107em; --px: 0.57em;
+  border-radius: 999px; color: var(--d); background: color-mix(in srgb, var(--d) 13%, white);
 }
 .district.is-on .district-label { color: #fff; background: var(--d); }
+/* "SOFTWARE & AI" ends in an I, which has more room on its right than other letters: move the words over by half of that */
+[data-d="heights"] :is(.district-label, em) { padding-left: calc(var(--px) + 0.031em); padding-right: calc(var(--px) - 0.081em); }
+[data-d="heights"] .district-name { translate: -0.007em 0; } /* its round C needs almost none of the nudge the other names get */
 @media (max-width: 900px) {
   .hoods-title, .hoods-title span { font-size: 10px; }
   .districts { gap: 5px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
-  .district { padding: 4px 9px 4px 4px; border-radius: 10px; gap: 6px; }
+  .district { height: 38px; padding: 0 9px 0 6px; border-radius: 10px; gap: 6px; }
   .district-icon { width: 26px; height: 26px; border-radius: 7px; }
   .district-name { font-size: 11.5px; }
-  .district-label { font-size: 9px; padding: 2px 5px; }
+  .district-label { font-size: 9px; --pt: 0.406em; --pb: 0.144em; } /* at this size the letters land a third of a pixel lower, so a touch less on top */
+  .district-text { margin-top: -0.2px; }
 }
 
 /* The card that names the neighborhood you're flying to */
@@ -494,10 +505,12 @@ svg { fill: currentColor; }
   animation: arrive 2.6s var(--smooth) both;
 }
 .arrive img { width: 44px; height: 44px; border-radius: 11px; }
-.arrive span { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.arrive span { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 0.3px; }
 .arrive small { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #c9c4b8; }
-.arrive b { font-family: var(--display); font-size: 22px; line-height: 1; white-space: nowrap; }
-.arrive em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: var(--d); }
+.arrive b { font-family: var(--display); font-size: 22px; line-height: 1; white-space: nowrap; translate: -0.045em 0; } /* its capital's built-in space, so it lines up with the line above */
+.arrive[data-d="heights"] b { translate: none; } /* a round C has none */
+.arrive em { font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; background: var(--d);
+  padding: var(--pt) calc(var(--px) - 0.05em) var(--pb) var(--px); --pt: 0.416em; --pb: 0.134em; --px: 0.64em; margin-left: 1.1px; } /* centred the same way as the tags on the buttons; its edge lines up with the text above */
 @keyframes arrive {
   0% { opacity: 0; transform: translate(-50%, 12px) scale(0.96); }
   12%, 78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -506,7 +519,8 @@ svg { fill: currentColor; }
 @media (max-width: 900px) {
   .arrive { top: 46%; padding: 10px 18px 10px 10px; gap: 11px; }
   .arrive img { width: 38px; height: 38px; }
-  .arrive b { font-size: 19px; }
+  .arrive b { font-size: 19px; translate: -0.037em 0; } /* at this size the capital's space rounds a little smaller */
+  .arrive[data-d="heights"] b { translate: 0.01em 0; }
 }
 
 /* ---------- Phones turned sideways: very little height, so everything goes on as few lines as possible ---------- */

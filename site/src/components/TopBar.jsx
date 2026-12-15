@@ -37,6 +37,7 @@ export default function TopBar() {
             <button
               key={d.id}
               className={`district ${d.id === here.id ? 'is-on' : ''}`}
+              data-d={d.id}
               style={{ '--d': d.color }}
               disabled={!list.length}
               onClick={() => { if (d.id !== here.id) { setTicker(list[0].ticker); setArriving({ d, at: Date.now() }) } }}
@@ -56,7 +57,7 @@ export default function TopBar() {
       </nav>
       </div>
       {arriving && (
-        <div className="arrive" key={arriving.at} style={{ '--d': arriving.d.color }} aria-live="polite">
+        <div className="arrive" data-d={arriving.d.id} key={arriving.at} style={{ '--d': arriving.d.color }} aria-live="polite">
           <img src={icon(arriving.d)} alt="" width="44" height="44" />
           <span>
             <small>Flying to</small>{' '}
