@@ -20,7 +20,7 @@ export const useStore = create((set, get) => ({
   selected: null,       // metric id of the selected building
   hovered: null,
   sheetOpen: false,     // phone only: is the details sheet pulled up?
-  panelOpen: typeof window !== 'undefined' && window.innerWidth >= 1200, // desktop: numbers panel
+  panelOpen: typeof window !== 'undefined' && window.innerWidth >= 1280, // desktop: numbers panel
   speed: 1,             // time machine speed: 1, 2 or 4
   stacked: false,       // "Stack it up" view
 

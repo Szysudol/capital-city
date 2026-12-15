@@ -1,27 +1,33 @@
 // The 3D "Money City". This file is loaded separately (lazily) so the rest of
 // the page appears instantly while the 3D library downloads.
 //
-// The city stands on a block of "rock" (one layer per year), like a diorama.
-// Coins flow between the buildings, cloud shadows drift over, and the camera
-// glides in on arrival and swoops over to whatever you tap.
+// A warm, late-afternoon city: a real sky with a low sun, glass that reflects
+// that sky, soft contact shading where things meet, and haze in the distance.
+// The camera glides in on arrival and flies to whatever you tap.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
+import { Environment, OrbitControls, PerformanceMonitor, Sky } from '@react-three/drei'
 import { easing } from 'maath'
 import * as THREE from 'three'
 import Building from './Building'
-import MoneyFlow from './MoneyFlow'
-import Plinth from './Plinth'
-import { streetTexture } from './textures'
-import { live, MAX_HEIGHT, SPACING, STREET_GAP } from './layout'
+import Surroundings from './Surroundings'
+
+const Effects = lazy(() => import('./Effects'))
+import { live, MAX_HEIGHT } from './layout'
 import { SCENE, STREETS } from '../theme'
 import { qualityTier, useReducedMotion } from '../lib/device'
 import { useCompanyYear, useStore, value } from '../store'
 
+// Where the sun is: low in the west-ish sky, about 28 degrees up.
+const SUN = new THREE.Vector3(8, 4.6, 4.4).normalize()
+const SKY = { sunPosition: SUN.toArray(), turbidity: 9, rayleigh: 2.2, mieCoefficient: 0.006, mieDirectionalG: 0.86 }
+
 export default function Scene() {
   const [tier] = useState(qualityTier)
-  const [dpr, setDpr] = useState(tier === 'low' ? 1.25 : 1.75)
+  const low = tier === 'low'
+  const [dpr, setDpr] = useState(low ? 1.25 : 1.6)
+  const [effects, setEffects] = useState(!low) // extra shading and glow, on stronger devices only
   const reduce = useReducedMotion()
   const [autoRotate, setAutoRotate] = useState(true)
   const selected = useStore((s) => s.selected)
@@ -30,30 +36,38 @@ export default function Scene() {
     <Canvas
       dpr={dpr}
       shadows="percentage"
-      gl={{ alpha: true, antialias: true }}
-      camera={{ position: [5, 9, 16], fov: 36 }}
+      gl={{ antialias: !effects, toneMappingExposure: 0.95 }}
+      camera={{ position: [5, 9, 16], fov: 36, near: 0.1, far: 1200 }}
       onPointerMissed={() => useStore.getState().select(null)}
     >
-      {/* If the frame rate drops, render at a lower resolution */}
-      <PerformanceMonitor onDecline={() => setDpr(1)} />
+      {/* If the frame rate drops, switch off the extras, then lower the resolution */}
+      <PerformanceMonitor onDecline={() => (effects ? setEffects(false) : setDpr(1))} />
 
-      {/* Daylight: blue sky above, warm bounce light from below, and an afternoon sun */}
-      <hemisphereLight args={[SCENE.sky, SCENE.bounce, 1.15]} />
-      <Sun reduce={reduce}
+      <Sky {...SKY} distance={1000} />
+      <fog attach="fog" args={[SCENE.fog, 30, 85]} />
+      {/* Reflections and soft light come from the same sky, so the glass mirrors it */}
+      <Environment resolution={128} frames={1} environmentIntensity={0.85}>
+        <Sky {...SKY} distance={1000} />
+      </Environment>
+      <hemisphereLight args={[SCENE.sky, SCENE.bounce, 0.45]} />
+      <directionalLight
         color={SCENE.sun}
-        intensity={2.6}
+        position={SUN.clone().multiplyScalar(24).toArray()}
+        intensity={3.8}
         castShadow
-        shadow-mapSize={tier === 'low' ? [1024, 1024] : [2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
-        shadow-camera-far={40}
+        shadow-mapSize={low ? [1024, 1024] : [2048, 2048]}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.025}
+        shadow-radius={4}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
+        shadow-camera-near={1}
+        shadow-camera-far={60}
       />
 
-      <City reduce={reduce} low={tier === 'low'} />
+      <City reduce={reduce} low={low} />
       <CameraRig reduce={reduce} />
       <OrbitControls
         makeDefault
@@ -63,20 +77,21 @@ export default function Scene() {
         rotateSpeed={0.6}
         minPolarAngle={0.3}
         maxPolarAngle={1.38}
-        minDistance={5}
+        minDistance={3}
         maxDistance={60}
         autoRotate={autoRotate && !reduce && !selected} // hold still while a building is open
         autoRotateSpeed={0.175}
         onStart={() => setAutoRotate(false)} // stop spinning once the visitor takes over
       />
+
+      {effects && <Suspense fallback={null}><Effects /></Suspense>}
     </Canvas>
   )
 }
 
 function City({ reduce, low }) {
-  const { company, year, max, meta } = useCompanyYear()
+  const { year, max, meta } = useCompanyYear()
   const ticker = useStore((s) => s.ticker)
-  const period = useStore((s) => s.period)
   const scale = max ? MAX_HEIGHT / max : 0
   // On tall screens (phones), turn the city so the streets run away from the
   // viewer: it then fills the screen's height instead of being squeezed sideways.
@@ -86,23 +101,7 @@ function City({ reduce, low }) {
   let order = 0
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
-      <Plinth company={company} period={period} style={meta.style} reduce={reduce} />
-
-      {STREETS.map((street, row) => {
-        const z = (row - 0.5) * STREET_GAP
-        const width = street.metrics.length * SPACING
-        return (
-          <group key={street.id} position={[0, 0, z]}>
-            {/* the street block and its name painted on the pavement */}
-            <mesh rotation-x={-Math.PI / 2} position-y={0.005} receiveShadow>
-              <planeGeometry args={[width + 0.8, 1.9]} />
-              <meshStandardMaterial color={SCENE.street} roughness={1} />
-            </mesh>
-            <StreetName text={street.title} position={[-width / 2 - 0.3, 0.012, 1.35]} />
-          </group>
-        )
-      })}
-
+      <Surroundings low={low} reduce={reduce} portrait={portrait} accent={meta.style.accent} />
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = value(year, metric)
         return (
@@ -119,31 +118,8 @@ function City({ reduce, low }) {
           />
         )
       })}
-
-      {!reduce && <MoneyFlow year={year} color={meta.style.accent} low={low} />}
     </group>
   )
-}
-
-function StreetName({ text, position }) {
-  const tex = useMemo(() => streetTexture(text), [text])
-  return (
-    <mesh rotation-x={-Math.PI / 2} position={position}>
-      <planeGeometry args={[4.4, 0.41]} />
-      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
-    </mesh>
-  )
-}
-
-/** The afternoon sun drifts very slowly, so the shadows creep across the city. */
-function Sun({ reduce, ...props }) {
-  const ref = useRef()
-  useFrame(({ clock }) => {
-    if (!ref.current) return
-    const a = reduce ? 0.7 : 0.7 + Math.sin(clock.elapsedTime * 0.05) * 0.28
-    ref.current.position.set(Math.cos(a) * 9.2, 12, Math.sin(a) * 9.2)
-  })
-  return <directionalLight ref={ref} position={[7, 12, 6]} {...props} />
 }
 
 /** How much of the screen the floating controls cover, so the city can sit in the free space. */
@@ -152,8 +128,8 @@ function measureFreeSpace(panelOpen, sheetOpen) {
   const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0
   const dock = document.querySelector('.dock')?.getBoundingClientRect().top ?? H
   const panel = document.querySelector('.panel')
-  const desktop = W > 760
-  const right = desktop && panelOpen && panel ? panel.offsetWidth + 24 : 0
+  const desktop = W > 900
+  const right = W > 1100 && panelOpen && panel ? panel.offsetWidth + 24 : 0
   // Phones: when the details sheet is pulled up, only the strip above it is free.
   if (!desktop && sheetOpen && panel) return { left: 0, right: W, top: Math.min(top, H * 0.3), bottom: Math.max(H - panel.offsetHeight, top + 120) }
   return { left: 0, right: W - right, top: Math.min(top, H * 0.3), bottom: Math.max(dock, H * 0.6) }
@@ -192,7 +168,7 @@ function CameraRig({ reduce }) {
     const fw = free.right - free.left, fh = free.bottom - free.top
     const vertical = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fh / size.height))
     const horizontal = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fw / size.height))
-    const radius = portrait ? 5.3 : 6.9 // rough half-size of the city as seen from the camera
+    const radius = portrait ? 4.7 : 5.6 // rough half-size of the city as seen from the camera
     const dist = radius / Math.sin(Math.min(vertical, horizontal) / 2)
     const dir = new THREE.Vector3(...(portrait ? [-0.8, 6.2, 10] : [5, 5.2, 10])).normalize()
     const target = new THREE.Vector3(0, portrait ? 1.1 : 1.9, 0)

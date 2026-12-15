@@ -1,6 +1,7 @@
 // The panel beside the city (a pull-up sheet on phones): the period's numbers,
 // and a full explanation card for the selected building.
 
+import { useEffect, useRef } from 'react'
 import { METRIC_INFO, STREETS } from '../theme'
 import { change, filingUrl, money, monthYear, pct } from '../lib/format'
 import { periodLabel, useCompanyYear, useStore, value, yearEarlier } from '../store'
@@ -34,6 +35,7 @@ export default function DetailPanel() {
             <h2>{company.name} <small>{periodLabel(period)}</small></h2>
             <button className="close" onClick={() => { setShown(false); select(null) }} aria-label="Close the numbers">×</button>
           </div>
+          {company.about && <p className="company-about">{company.about}</p>}
           {year ? (
             <p className="muted">
               Company’s {year.fiscalLabel}: {monthYear(year.start)} – {monthYear(year.end)}. {company.fiscalYearEnd}.
@@ -45,9 +47,12 @@ export default function DetailPanel() {
 
         {selected && <SelectedCard key={selected} metric={selected} />}
 
+        {!selected && <p className="tip">Tap any tower (or a row below) to see what it means in plain English and why it changed.</p>}
+
         {STREETS.map((street) => (
           <section key={street.id} className="metric-list">
             <h3>{street.title}</h3>
+            <p className="street-sub">{street.subtitle}</p>
             <ul>
               {street.metrics.map((m) => {
                 const v = value(year, m)
@@ -56,7 +61,7 @@ export default function DetailPanel() {
                   <li key={m}>
                     <button className={selected === m ? 'is-on' : ''} onClick={() => select(selected === m ? null : m)}>
                       <Icon metric={m} size={17} />
-                      <span className="name">{METRIC_INFO[m].name}</span>
+                      <span className="name">{METRIC_INFO[m].plain}<small>{METRIC_INFO[m].name}</small></span>
                       <span className={`val ${v < 0 ? 'neg' : ''}`}>{money(v)}</span>
                       <span className={`chg ${c > 0 ? 'up' : c < 0 ? 'down' : ''}`}>{c == null ? '' : pct(c, true)}</span>
                     </button>
@@ -92,16 +97,21 @@ function SelectedCard({ metric }) {
   const v = entry.value ?? null
   const c = change(v, value(prev, metric))
   const accent = meta?.style.accent
+  const card = useRef()
+  // bring the card into view whenever a different item is picked
+  useEffect(() => { card.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [metric])
 
+  // Written notes for this period (in quarter view, the notes for that whole year show too)
   const context = (written?.entries ?? []).filter((w) =>
-    w.mode === mode && w.period === period && (w.metric ?? metric) === metric &&
+    (w.mode === mode && w.period === period || mode === 'quarterly' && w.mode === 'annual' && period?.startsWith(w.period)) &&
+    (w.metric ?? metric) === metric &&
     (w.ticker === ticker || w.ticker === meta?.category || w.ticker === 'all'))
 
   return (
-    <article className="selected" style={{ '--accent': accent }}>
+    <article ref={card} className="selected" style={{ '--accent': accent }}>
       <div className="selected-top">
         <span className="selected-icon"><Icon metric={metric} size={22} /></span>
-        <h3>{info.name}</h3>
+        <h3>{info.plain}<small>{info.name}</small></h3>
         <button className="close" onClick={() => useStore.getState().select(null)} aria-label="Close details">×</button>
       </div>
       <div className={`big ${v < 0 ? 'neg' : ''}`}><Rolling value={v} /></div>
@@ -113,7 +123,29 @@ function SelectedCard({ metric }) {
 
       <History list={list} metric={metric} period={period} />
 
-      <p className="about">{info.about}</p>
+      <section className="explain">
+        <h4>What is this?</h4>
+        <p>{info.about}</p>
+        <p className="like"><span>Think of it like</span> {info.like}</p>
+        <h4>What makes it go up or down?</h4>
+        <p>{info.why}</p>
+      </section>
+
+      <section className="notes">
+        <h4><span className="badge written">Written</span> Why {company.name}’s changed</h4>
+        {context.length ? (
+          <ul>
+            {context.map((w, i) => (
+              <li key={i}>
+                {w.text}{' '}
+                {w.sources?.map((s, j) => <a key={j} href={s} target="_blank" rel="noreferrer">[annual report]</a>)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted small">No written explanation for {periodLabel(period)} yet. The numbers below show what changed. Reasons that can’t be read from the numbers are added here by hand, with a link to the source.</p>
+        )}
+      </section>
 
       <section className="notes">
         <h4><span className="badge data">Data</span> What the numbers show</h4>
@@ -155,21 +187,6 @@ function SelectedCard({ metric }) {
         )}
       </section>
 
-      <section className="notes">
-        <h4><span className="badge written">Written</span> Context</h4>
-        {context.length ? (
-          <ul>
-            {context.map((w, i) => (
-              <li key={i}>
-                {w.text}{' '}
-                {w.sources?.map((s, j) => <a key={j} href={s} target="_blank" rel="noreferrer">[source]</a>)}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted small">No written context for {periodLabel(period)} yet. Reasons that can’t be read from the numbers (like product launches or the AI build-out) are added here by hand.</p>
-        )}
-      </section>
 
       <p className="provenance muted small">
         {entry.derived && (entry.method === 'year-to-date difference'

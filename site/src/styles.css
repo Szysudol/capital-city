@@ -16,7 +16,7 @@
   --loss: #d8342c;
   --radius: 14px;
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --display: 'Space Grotesk Variable', 'Space Grotesk', var(--font);
   --panel-w: 380px;
   --shadow: 0 1px 2px rgba(20, 20, 15, 0.05), 0 10px 34px rgba(20, 20, 15, 0.09);
   --spring: cubic-bezier(.2, .9, .25, 1.12);  /* a little overshoot, like a spring */
@@ -68,8 +68,8 @@ svg { fill: currentColor; }
 }
 .topbar > * { pointer-events: auto; }
 .brand { max-width: 420px; animation: rise 0.8s var(--smooth) both; }
-.brand h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: -0.01em; }
-.brand h1 em { font-style: italic; }
+.brand h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; letter-spacing: -0.035em; }
+.brand h1 em { font-style: normal; color: var(--tint); filter: saturate(1.2) brightness(0.85); transition: color 1.2s; }
 .brand p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
 
 /* Company tiles */
@@ -116,7 +116,7 @@ svg { fill: currentColor; }
   animation: rise 0.8s 0.2s var(--smooth) both;
 }
 .readout > * { pointer-events: auto; }
-.period { font-family: var(--serif); font-size: 64px; line-height: 0.95; letter-spacing: -0.01em; display: inline-flex; overflow: hidden; padding: 0 2px 4px; font-variant-numeric: tabular-nums; }
+.period { font-family: var(--display); font-weight: 700; font-size: 58px; line-height: 0.95; letter-spacing: -0.04em; display: inline-flex; overflow: hidden; padding: 0 2px 4px; font-variant-numeric: tabular-nums; }
 .digit { display: inline-block; animation: roll 0.55s var(--spring) both; }
 .period-sub { margin: 2px 0 10px; font-size: 12px; color: var(--muted); }
 .headline-stats { margin: 0; display: grid; gap: 2px; justify-items: end; }
@@ -141,7 +141,7 @@ svg { fill: currentColor; }
 .dock > * { pointer-events: auto; }
 .caption {
   margin: 0; max-width: 640px; text-align: center;
-  font-family: var(--serif); font-size: 25px; line-height: 1.2;
+  font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.25; letter-spacing: -0.015em;
   animation: caption-in 0.7s var(--smooth) both;
   text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg);
 }
@@ -245,13 +245,14 @@ svg { fill: currentColor; }
 .handle { display: none; }
 .panel-title { display: flex; align-items: flex-start; gap: 8px; }
 .panel-title h2 { flex: 1; }
-.panel-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.05; }
+.panel-head h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1.05; letter-spacing: -0.03em; }
 .panel-head h2 small { color: var(--muted); font-size: 0.7em; }
 .panel-head p { margin: 6px 0 0; font-size: 12.5px; }
 .close { font-size: 24px; line-height: 1; color: var(--muted); padding: 2px 6px; border-radius: 8px; transition: background 0.2s, transform 0.3s var(--spring); }
 .close:hover { background: var(--soft); color: var(--text); transform: rotate(90deg); }
 
 .selected {
+  scroll-margin-top: 12px;
   margin: 16px 0 6px; padding: 16px; border-radius: var(--radius);
   background: #fff; border: 1px solid var(--line);
   box-shadow: inset 4px 0 0 var(--accent), 0 8px 24px rgba(0,0,0,0.07);
@@ -265,10 +266,19 @@ svg { fill: currentColor; }
 .selected-top { display: flex; align-items: center; gap: 10px; }
 .selected-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--soft); }
 .selected h3 { margin: 0; font-size: 16px; flex: 1; }
-.selected .big { font-family: var(--serif); font-size: 46px; line-height: 1; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+.selected .big { font-family: var(--display); font-weight: 700; font-size: 42px; letter-spacing: -0.035em; line-height: 1; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
 .selected .stats { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
 .selected .stats span { font-weight: 650; }
-.selected .about { margin: 10px 0; font-size: 13px; line-height: 1.5; }
+.selected h3 small, .metric-list .name small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
+.explain { margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent, #888) 7%, #faf8f4); }
+.explain h4 { margin: 10px 0 4px; font-size: 12px; letter-spacing: 0.04em; }
+.explain h4:first-child { margin-top: 0; }
+.explain p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.explain .like { margin-top: 8px; font-style: italic; color: #3d3a34; }
+.explain .like span { font-style: normal; font-weight: 650; color: var(--text); }
+.company-about { margin: 8px 0 4px; font-size: 13.5px; line-height: 1.45; }
+.tip { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--soft); font-size: 12.5px; line-height: 1.45; color: #3d3a34; }
+.street-sub { margin: -2px 0 6px; font-size: 12px; color: var(--muted); }
 .history { width: 100%; height: 48px; display: block; }
 .history rect { fill: #d9d8d2; transform-box: fill-box; transform-origin: bottom; animation: grow 0.6s var(--spring) both; animation-delay: calc(var(--i) * 12ms); transition: fill 0.3s; }
 .history rect.is-now { fill: var(--accent, var(--text)); }
@@ -325,20 +335,22 @@ svg { fill: currentColor; }
 @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes pulse { from { transform: scale(0.95); opacity: 0.8; } to { transform: scale(1.35); opacity: 0; } }
 
-/* Medium screens: the panel starts closed, and the tiles get less room */
+/* Medium screens: the panel floats over the city instead of pushing it aside */
 @media (max-width: 1100px) {
-  .tiles { max-width: calc(100vw - 280px - var(--right)); }
-  .period { font-size: 52px; }
+  .app.panel-open { --right: 0px; }
+  .tiles { max-width: calc(100vw - 280px); }
+  .period { font-size: 50px; }
+  .panel { z-index: 40; }
 }
 
 /* ---------- Phones and narrow screens ---------- */
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   :root { --sheet-peek: 54px; }
   .app.panel-open { --right: 0px; }
   .hide-phone { display: none !important; }
   .topbar { padding: 12px 12px 0; gap: 10px; }
   .brand { padding-right: 112px; }
-  .brand h1 { font-size: 25px; }
+  .brand h1 { font-size: 21px; }
   .brand p { font-size: 11.5px; }
   .tiles { max-width: none; }
   .tile { min-width: 0; padding: 7px 12px 7px 8px; column-gap: 8px; }

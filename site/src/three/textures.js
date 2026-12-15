@@ -1,16 +1,18 @@
-// Textures for the city, drawn on small canvases in the browser (no image
-// files to download): each company's facade pattern, the rooftop signs, and
-// the street names painted on the ground.
+// Textures for the city, drawn on canvases in the browser (no image files to
+// download): the glass curtain walls of the towers, their stone lobbies, the
+// floating labels above them, the street signs, and the roads.
 
 import * as THREE from 'three'
 import { METRIC_INFO } from '../theme'
 import { money } from '../lib/format'
 
-function toTexture(canvas, repeat = true) {
+const FONT = "'Space Grotesk Variable', 'Space Grotesk', 'Inter Variable', system-ui, sans-serif"
+
+function toTexture(canvas, { repeat = true, color = true } = {}) {
   const tex = new THREE.CanvasTexture(canvas)
   if (repeat) tex.wrapS = tex.wrapT = THREE.RepeatWrapping
-  tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 4
+  if (color) tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
   return tex
 }
 
@@ -21,129 +23,196 @@ function canvas(w, h) {
   return [c, c.getContext('2d')]
 }
 
-// A fixed pseudo-random sequence, so the facades look the same on every visit.
-function seeded(seed) {
+// A fixed pseudo-random sequence, so the city looks the same on every visit.
+export function seeded(seed) {
   let s = seed
   return () => ((s = (s * 16807) % 2147483647) / 2147483647)
 }
 
-/**
- * One tile of facade for a company, chosen by its building shape:
- *  rounded (Apple)   - big clean glass panes, thin frames
- *  box (Microsoft)   - a regular grid of windows in the company's colours
- *  round (Meta)      - continuous horizontal glass bands
- *  tapered (Nvidia)  - dark facade with glowing vertical slits
- *  wedge (Tesla)     - brushed steel with long ribbon windows
- */
-const facadeCache = new Map()
-export function facadeTexture(style) {
-  const key = JSON.stringify(style)
-  if (facadeCache.has(key)) return facadeCache.get(key)
-  const [c, g] = canvas(128, 128)
-  const rand = seeded(7)
-  const win = (i) => style.windows[i % style.windows.length]
-  g.fillStyle = style.facade
-  g.fillRect(0, 0, 128, 128)
+function shade(hex, f) {
+  const c = new THREE.Color(hex)
+  c.multiplyScalar(f)
+  return `#${c.getHexString()}`
+}
 
-  if (style.shape === 'rounded') {
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
-      g.fillStyle = style.glass
-      g.fillRect(x * 64 + 5, y * 64 + 5, 54, 54)
-      g.fillStyle = 'rgba(255,255,255,0.35)'
-      g.fillRect(x * 64 + 5, y * 64 + 5, 54, 12)
+// One tile of curtain wall = 8 floors high, 6 panels wide.
+export const FLOORS_PER_TILE = 8
+export const PANELS_PER_TILE = 6
+
+/**
+ * The glass curtain wall for a company: two textures drawn on the same grid.
+ *  map - the colours: tinted glass panels (each a touch different, some with
+ *        blinds half drawn), frames and the floor bands between storeys
+ *  orm - how shiny each part is: the glass is smooth and mirror-like, the
+ *        frames are brushed metal (green = roughness, blue = metalness)
+ */
+const wallCache = new Map()
+export function curtainWall(style) {
+  const key = style.glass + style.frame
+  if (wallCache.has(key)) return wallCache.get(key)
+  const S = 512, fh = S / FLOORS_PER_TILE, pw = S / PANELS_PER_TILE
+  const [c, g] = canvas(S, S)
+  const [o, og] = canvas(S, S)
+  const rand = seeded(11)
+
+  g.fillStyle = style.frame
+  g.fillRect(0, 0, S, S)
+  og.fillStyle = 'rgb(255, 140, 150)' // frames: rough-ish metal
+  og.fillRect(0, 0, S, S)
+
+  const band = fh * 0.2, mull = 5
+  for (let f = 0; f < FLOORS_PER_TILE; f++) {
+    for (let p = 0; p < PANELS_PER_TILE; p++) {
+      const x = p * pw + mull / 2, y = f * fh + mull / 2
+      const w = pw - mull, h = fh - band - mull
+      // glass: slightly lighter at the top of each pane, a little variation pane to pane
+      const v = 0.95 + rand() * 0.1
+      const grad = g.createLinearGradient(0, y, 0, y + h)
+      grad.addColorStop(0, shade(style.glass, v * 1.18))
+      grad.addColorStop(1, shade(style.glass, v * 0.86))
+      g.fillStyle = grad
+      g.fillRect(x, y, w, h)
+      // some offices have their blinds partly down
+      if (rand() < 0.2) {
+        g.fillStyle = 'rgba(230, 222, 205, 0.16)'
+        g.fillRect(x, y, w, h * (0.25 + rand() * 0.4))
+      }
+      og.fillStyle = `rgb(255, ${Math.round(8 + rand() * 14)}, 70)` // glass: very smooth, mirror-like at an angle
+      og.fillRect(x, y, w, h)
     }
-  } else if (style.shape === 'box') {
-    let i = 0
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      g.fillStyle = rand() < 0.5 ? win(i++) : style.glass
-      g.fillRect(x * 32 + 6, y * 32 + 7, 20, 18)
-    }
-  } else if (style.shape === 'round') {
-    for (let y = 0; y < 4; y++) {
-      g.fillStyle = style.glass
-      g.fillRect(0, y * 32 + 6, 128, 20)
-      g.fillStyle = win(0)
-      for (let x = 0; x < 8; x++) if (rand() < 0.4) g.fillRect(x * 16 + 2, y * 32 + 8, 12, 16)
-    }
-  } else if (style.shape === 'tapered') {
-    for (let x = 0; x < 6; x++) {
-      g.fillStyle = style.glass
-      g.fillRect(x * 21 + 6, 0, 9, 128)
-      g.fillStyle = win(0)
-      for (let y = 0; y < 8; y++) if (rand() < 0.45) g.fillRect(x * 21 + 6, y * 16 + 3, 9, 10)
-    }
-  } else {
-    // wedge: brushed metal lines + ribbon windows
-    g.fillStyle = 'rgba(0,0,0,0.05)'
-    for (let y = 0; y < 128; y += 3) g.fillRect(0, y, 128, 1)
-    for (let y = 0; y < 4; y++) {
-      g.fillStyle = style.glass
-      g.fillRect(4, y * 32 + 12, 120, 10)
-    }
+    // spandrel: the opaque band hiding each floor slab
+    g.fillStyle = shade(style.frame, 0.82)
+    g.fillRect(0, f * fh + fh - band, S, band - mull / 2)
   }
+  const result = { map: toTexture(c), orm: toTexture(o, { color: false }) }
+  wallCache.set(key, result)
+  return result
+}
+
+/** The tower's base: a stone podium with a tall glass lobby. */
+const lobbyCache = new Map()
+export function lobbyTexture(style) {
+  if (lobbyCache.has(style.frame)) return lobbyCache.get(style.frame)
+  const [c, g] = canvas(256, 64)
+  g.fillStyle = '#d9d2c5'
+  g.fillRect(0, 0, 256, 64)
+  for (let i = 0; i < 8; i++) {
+    const grad = g.createLinearGradient(0, 14, 0, 60)
+    grad.addColorStop(0, '#5b5246')
+    grad.addColorStop(1, '#2d2822')
+    g.fillStyle = grad
+    g.fillRect(i * 32 + 4, 16, 24, 48)
+    g.fillStyle = 'rgba(255, 214, 150, 0.35)' // warm lights inside the lobby
+    g.fillRect(i * 32 + 6, 20, 20, 8)
+  }
+  g.fillStyle = shade(style.frame, 0.9)
+  g.fillRect(0, 10, 256, 4)
   const tex = toTexture(c)
-  facadeCache.set(key, tex)
+  lobbyCache.set(style.frame, tex)
   return tex
 }
 
-/** Rounded rectangle helper. */
-function roundRect(g, x, y, w, h, r) {
-  g.beginPath()
-  g.moveTo(x + r, y)
-  g.arcTo(x + w, y, x + w, y + h, r)
-  g.arcTo(x + w, y + h, x, y + h, r)
-  g.arcTo(x, y + h, x, y, r)
-  g.arcTo(x, y, x + w, y, r)
-  g.closePath()
-}
-
 /**
- * The rooftop sign for one building: icon, value and name. Returns
- * { texture, draw(value) }. draw() is called only when the value changes.
+ * The floating label above a building: icon, value, a plain-English name and
+ * the finance term. Dark text with a soft white halo, so it reads against
+ * anything. Returns { texture, draw(value) }.
  */
-export function signTexture(metric, style) {
-  const W = 512, H = 224
+export function labelTexture(metric) {
+  const W = 1024, H = 420
   const [c, g] = canvas(W, H)
-  const tex = toTexture(c, false)
-  const icon = new Path2D(METRIC_INFO[metric].icon)
+  const tex = toTexture(c, { repeat: false })
+  const info = METRIC_INFO[metric]
+  const icon = new Path2D(info.icon)
+
+  function halo(text, x, y, width) {
+    g.lineJoin = 'round'
+    g.strokeStyle = 'rgba(255, 255, 255, 0.92)'
+    g.lineWidth = width
+    g.strokeText(text, x, y)
+    g.fillText(text, x, y)
+  }
 
   function draw(value) {
     g.clearRect(0, 0, W, H)
-    g.fillStyle = style.sign
-    roundRect(g, 0, 0, W, H, 18)
-    g.fill()
-    // accent strip along the bottom
-    g.fillStyle = value < 0 ? '#d8342c' : style.accent
-    g.fillRect(0, H - 14, W, 14)
-    // icon
+    g.textAlign = 'center'
+    g.textBaseline = 'alphabetic'
+    const valueText = value == null ? 'n/a' : money(value)
+    g.font = `700 150px ${FONT}`
+    const vw = g.measureText(valueText).width
+    // icon in a white disc, to the left of the value
+    const ix = W / 2 - vw / 2 - 38, iy = 128
+    g.fillStyle = 'rgba(255, 255, 255, 0.95)'
+    g.beginPath(); g.arc(ix, iy - 46, 58, 0, Math.PI * 2); g.fill()
     g.save()
-    g.translate(26, 42)
-    g.scale(5.2, 5.2)
-    g.strokeStyle = style.accent
-    g.lineWidth = 1.7
+    g.translate(ix - 36, iy - 82)
+    g.scale(3, 3)
+    g.strokeStyle = '#111'
+    g.lineWidth = 2
     g.lineCap = g.lineJoin = 'round'
     g.stroke(icon)
     g.restore()
-    // value and name
-    g.fillStyle = value == null ? '#9a9a9a' : value < 0 ? '#ff6b61' : '#ffffff'
-    g.font = "700 84px 'Inter Variable', Inter, system-ui, sans-serif"
-    g.textBaseline = 'alphabetic'
-    g.fillText(value == null ? 'n/a' : money(value), 178, 118)
-    g.fillStyle = 'rgba(255,255,255,0.75)'
-    g.font = "500 40px 'Inter Variable', Inter, system-ui, sans-serif"
-    g.fillText(METRIC_INFO[metric].name, 180, 172)
+    g.fillStyle = value == null ? '#8a8a85' : value < 0 ? '#c62a22' : '#111111'
+    halo(valueText, W / 2 + 40, 175, 22)
+    g.fillStyle = '#1b1b1b'
+    g.font = `600 76px ${FONT}`
+    halo(info.plain, W / 2, 278, 18)
+    g.fillStyle = '#5c5c57'
+    g.font = `600 50px ${FONT}`
+    if ('letterSpacing' in g) g.letterSpacing = '6px'
+    halo(info.name.toUpperCase(), W / 2, 356, 14)
+    if ('letterSpacing' in g) g.letterSpacing = '0px'
     tex.needsUpdate = true
   }
   return { texture: tex, draw }
 }
 
-/** Street name painted on the ground. */
-export function streetTexture(text) {
-  const [c, g] = canvas(1024, 96)
-  g.fillStyle = 'rgba(0,0,0,0.55)'
-  g.font = "600 52px 'Inter Variable', Inter, system-ui, sans-serif"
-  g.textBaseline = 'middle'
-  g.letterSpacing = '8px'
-  g.fillText(text.toUpperCase(), 8, 50)
-  return toTexture(c, false)
+/** The face of a street's stone sign: title and a short explanation. */
+export function streetSignTexture(title, subtitle, accent) {
+  const [c, g] = canvas(2048, 400)
+  g.fillStyle = '#ebe5d9'
+  g.fillRect(0, 0, 2048, 400)
+  g.fillStyle = 'rgba(0,0,0,0.035)' // faint stone grain
+  const rand = seeded(5)
+  for (let i = 0; i < 900; i++) g.fillRect(rand() * 2048, rand() * 400, 2 + rand() * 6, 1 + rand() * 2)
+  g.fillStyle = accent
+  g.fillRect(90, 96, 14, 210)
+  g.fillStyle = '#1a1a1a'
+  g.font = `700 150px ${FONT}`
+  g.textBaseline = 'alphabetic'
+  if ('letterSpacing' in g) g.letterSpacing = '4px'
+  g.fillText(title.toUpperCase(), 150, 218)
+  if ('letterSpacing' in g) g.letterSpacing = '0px'
+  g.fillStyle = '#5a554c'
+  g.font = `500 70px ${FONT}`
+  g.fillText(subtitle, 154, 306)
+  return toTexture(c, { repeat: false })
+}
+
+/** Asphalt with a dashed centre line (tiles along the road). */
+export function roadTexture() {
+  const [c, g] = canvas(256, 256)
+  g.fillStyle = '#5d5b58'
+  g.fillRect(0, 0, 256, 256)
+  const rand = seeded(9)
+  for (let i = 0; i < 1400; i++) {
+    g.fillStyle = `rgba(${rand() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + rand() * 0.05})`
+    g.fillRect(rand() * 256, rand() * 256, 2, 2)
+  }
+  g.fillStyle = '#e8e0c8'
+  g.fillRect(124, 0, 8, 120) // dashed centre line, runs along v
+  return toTexture(c)
+}
+
+/** Plain office facade for the buildings in the distance. */
+export function backgroundFacade() {
+  const [c, g] = canvas(128, 256)
+  g.fillStyle = '#cfc9bf'
+  g.fillRect(0, 0, 128, 256)
+  const rand = seeded(3)
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 4; x++) {
+    const v = 0.85 + rand() * 0.25
+    g.fillStyle = shade('#7f8b96', v)
+    g.fillRect(x * 32 + 5, y * 16 + 3, 22, 10)
+  }
+  return toTexture(c)
 }
