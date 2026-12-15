@@ -14,7 +14,7 @@ export default function TopBar() {
       <div className="brand">
         <h1>Dollar <em>Skyline</em></h1>
         <p className="kicker">Where Big Tech Spends</p>
-        <p className="tagline"><span className="coin" aria-hidden="true">$</span> Every tower is a pile of money. The taller it is, the more dollars.</p>
+        <p className="tagline"><span className="coin" aria-hidden="true">$</span> <span>Every tower is a pile of money: the taller, the more dollars. <b>Tap any tower</b> to see what it means and why it changed.</span></p>
       </div>
       <nav className="districts" aria-label="Choose a district">
         {DISTRICTS.map((d) => {
