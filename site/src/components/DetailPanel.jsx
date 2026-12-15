@@ -5,6 +5,7 @@ import { METRIC_INFO, STREETS } from '../theme'
 import { change, filingUrl, money, monthYear, pct } from '../lib/format'
 import { periodLabel, useCompanyYear, useStore, value, yearEarlier } from '../store'
 import Icon from './Icon'
+import Rolling from '../lib/Rolling'
 
 export default function DetailPanel() {
   const { company, year, prev, mode } = useCompanyYear()
@@ -13,12 +14,14 @@ export default function DetailPanel() {
   const select = useStore((s) => s.select)
   const open = useStore((s) => s.sheetOpen)
   const setOpen = useStore((s) => s.setSheetOpen)
+  const shown = useStore((s) => s.panelOpen)
+  const setShown = useStore((s) => s.setPanelOpen)
 
   if (!company) return <aside className="panel"><p className="muted pad">Loading…</p></aside>
   const vsLabel = mode === 'annual' ? 'vs year before' : `vs ${periodLabel(yearEarlier(period))}`
 
   return (
-    <aside className={`panel ${open ? 'is-open' : ''}`}>
+    <aside className={`panel ${open ? 'is-open' : ''} ${shown ? 'is-shown' : ''}`}>
       <button className="handle" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="grip" />
         <span className="handle-title">{company.name} · {periodLabel(period)}</span>
@@ -27,7 +30,10 @@ export default function DetailPanel() {
 
       <div className="panel-body">
         <header className="panel-head">
-          <h2>{company.name} <small>{periodLabel(period)}</small></h2>
+          <div className="panel-title">
+            <h2>{company.name} <small>{periodLabel(period)}</small></h2>
+            <button className="close" onClick={() => { setShown(false); select(null) }} aria-label="Close the numbers">×</button>
+          </div>
           {year ? (
             <p className="muted">
               Company’s {year.fiscalLabel}: {monthYear(year.start)} – {monthYear(year.end)}. {company.fiscalYearEnd}.
@@ -37,7 +43,7 @@ export default function DetailPanel() {
           )}
         </header>
 
-        {selected && <SelectedCard key={`${selected}-${period}`} metric={selected} />}
+        {selected && <SelectedCard key={selected} metric={selected} />}
 
         {STREETS.map((street) => (
           <section key={street.id} className="metric-list">
@@ -98,7 +104,7 @@ function SelectedCard({ metric }) {
         <h3>{info.name}</h3>
         <button className="close" onClick={() => useStore.getState().select(null)} aria-label="Close details">×</button>
       </div>
-      <div className={`big ${v < 0 ? 'neg' : ''}`}>{money(v)}</div>
+      <div className={`big ${v < 0 ? 'neg' : ''}`}><Rolling value={v} /></div>
       {c != null && (
         <p className="stats">
           <span className={c > 0 ? 'up' : 'down'}>{pct(c, true)}</span> vs {mode === 'annual' ? prev.key : periodLabel(prev.key)}
@@ -186,7 +192,7 @@ function History({ list, metric, period }) {
       {vals.map((x, i) => {
         const h = x.v == null ? 0 : Math.max((Math.abs(x.v) / max) * 28, 0.6)
         return (
-          <rect key={x.key} x={i * w + w * 0.15} width={w * 0.7} y={30 - h} height={h}
+          <rect key={x.key} style={{ '--i': i }} x={i * w + w * 0.15} width={w * 0.7} y={30 - h} height={h}
                 className={`${x.key === period ? 'is-now' : ''} ${x.v < 0 ? 'neg' : ''}`}>
             <title>{`${periodLabel(x.key)}: ${money(x.v)}`}</title>
           </rect>

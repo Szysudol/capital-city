@@ -5,6 +5,7 @@ import TopBar from './components/TopBar'
 import TimeMachine from './components/TimeMachine'
 import DetailPanel from './components/DetailPanel'
 import Fallback2D from './components/Fallback2D'
+import Readout from './components/Readout'
 
 // The 3D city is downloaded separately, after the page is already usable.
 const Scene = lazy(() => import('./three/Scene'))
@@ -13,9 +14,12 @@ export default function App() {
   const [webgl] = useState(hasWebGL)
   useStartup()
   useShareableUrl()
+  const panelOpen = useStore((s) => s.panelOpen)
+  const tint = useStore((s) => s.index?.companies.find((c) => c.ticker === s.ticker)?.style.accent ?? '#888888')
 
   return (
-    <div className="app">
+    // The background takes on a faint wash of the company's colour.
+    <div className={`app ${panelOpen ? 'panel-open' : ''}`} style={{ '--tint': tint }}>
       <main className="stage">
         {webgl ? (
           <ErrorBoundary fallback={<Fallback2D />}>
@@ -28,6 +32,7 @@ export default function App() {
         )}
       </main>
       <TopBar />
+      <Readout />
       <DetailPanel />
       <TimeMachine />
     </div>

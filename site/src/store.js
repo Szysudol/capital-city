@@ -20,11 +20,21 @@ export const useStore = create((set, get) => ({
   selected: null,       // metric id of the selected building
   hovered: null,
   sheetOpen: false,     // phone only: is the details sheet pulled up?
+  panelOpen: typeof window !== 'undefined' && window.innerWidth >= 1200, // desktop: numbers panel
+  speed: 1,             // time machine speed: 1, 2 or 4
+  stacked: false,       // "Stack it up" view
+
+  setSpeed: (speed) => set({ speed }),
+  setStacked: (stacked) => set({ stacked }),
+  setPanelOpen: (panelOpen) => set({ panelOpen }),
 
   setTicker: (ticker) => { set({ ticker, selected: null }); get().loadCompany(ticker) },
   setPeriod: (period) => set({ period }),
   setPlaying: (playing) => set({ playing }),
-  select: (selected) => { set({ selected, sheetOpen: selected ? true : get().sheetOpen }); if (selected) get().loadInsights() },
+  select: (selected) => {
+    set({ selected, sheetOpen: selected ? true : get().sheetOpen, panelOpen: selected ? true : get().panelOpen })
+    if (selected) get().loadInsights()
+  },
   hover: (hovered) => set({ hovered }),
   setSheetOpen: (sheetOpen) => set({ sheetOpen }),
 

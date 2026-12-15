@@ -126,11 +126,11 @@ export function signTexture(metric, style) {
     g.restore()
     // value and name
     g.fillStyle = value == null ? '#9a9a9a' : value < 0 ? '#ff6b61' : '#ffffff'
-    g.font = '700 84px Inter, system-ui, sans-serif'
+    g.font = "700 84px 'Inter Variable', Inter, system-ui, sans-serif"
     g.textBaseline = 'alphabetic'
     g.fillText(value == null ? 'n/a' : money(value), 178, 118)
     g.fillStyle = 'rgba(255,255,255,0.75)'
-    g.font = '500 40px Inter, system-ui, sans-serif'
+    g.font = "500 40px 'Inter Variable', Inter, system-ui, sans-serif"
     g.fillText(METRIC_INFO[metric].name, 180, 172)
     tex.needsUpdate = true
   }
@@ -141,7 +141,7 @@ export function signTexture(metric, style) {
 export function streetTexture(text) {
   const [c, g] = canvas(1024, 96)
   g.fillStyle = 'rgba(0,0,0,0.55)'
-  g.font = '600 52px Inter, system-ui, sans-serif'
+  g.font = "600 52px 'Inter Variable', Inter, system-ui, sans-serif"
   g.textBaseline = 'middle'
   g.letterSpacing = '8px'
   g.fillText(text.toUpperCase(), 8, 50)

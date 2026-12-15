@@ -69,8 +69,9 @@ SEC EDGAR  ──►  pipeline/ (Python)  ──►  site/public/data/*.json  �
 
 ### The website, briefly
 
-- `src/three/`: the 3D city. `Scene.jsx` sets up the city, the daylight and the camera. `Building.jsx` is one animated building with its rooftop sign. `textures.js` draws the facades, signs and street names.
-- `src/components/`: the 2D parts (company picker, time machine, numbers panel, and a 2D fallback city for devices without 3D).
+- `src/three/`: the 3D city. `Scene.jsx` sets up the city, the daylight and the camera (which glides in on arrival and flies to whatever you tap). `Building.jsx` is one springy, animated building with its rooftop sign. `MoneyFlow.jsx` sends coins from revenue and operating cash into the buildings they pay for. `Plinth.jsx` is the layered block the city stands on (one layer per year, as thick as that year's revenue). `layout.js` says where each building stands and how "Stack it up" piles the pieces of revenue and cash beside their tower. `textures.js` draws the facades, signs and street names.
+- `src/components/`: the 2D parts (company picker, the big period readout, the dock with the headline and time machine, the numbers panel, and a 2D fallback city for devices without 3D). `src/lib/headline.js` writes the one-line headline for each period, only from the data.
+- Fonts (Inter and Instrument Serif) are bundled with the site, so no outside font service is contacted.
 - `src/theme.js` and `src/styles.css`: **all colors and styling**. Restyle the site by editing these two files.
 - The 3D code loads *after* the page, so numbers appear instantly. Phones and weaker devices render at a lower resolution with smaller shadow maps, and the scene lowers its resolution further if the frame rate drops. If the visitor's device is set to **reduce motion**, nothing animates. On tall phone screens the city turns so its streets run away from the viewer and fill the screen.
 - The address bar keeps the current view (e.g. `?c=NVDA&y=2024`), so any view can be shared as a link.
