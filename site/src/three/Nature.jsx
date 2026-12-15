@@ -169,9 +169,9 @@ function localSpots(low) {
 /** Trees out in the wider city near a district: parks, courtyards, streets, and palms along the boardwalk. */
 function islandSpots(low, center) {
   const near = (t, r) => Math.hypot(t.x - center[0], t.z - center[1]) < r
-  const list = farLayout(low, center).trees.filter((t) => near(t, t.street ? 30 : 42))
+  const list = farLayout(low, center).trees.filter((t) => near(t, t.street ? 38 : 52))
   for (const [x, z] of spotsAlong(coastLine(SAND + BOARDWALK + 0.22, 110), low ? 2.2 : 1.4, 0.5)) {
-    if (near({ x, z }, 40)) list.push({ x, z, kind: 'palm', s: 1.05 })
+    if (near({ x, z }, 50)) list.push({ x, z, kind: 'palm', s: 1.05 })
   }
   return list
 }

@@ -23,7 +23,7 @@ import Landmarks from './Landmarks'
 import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
 import { roadTexture } from './textures'
-import { lot } from './layout'
+import { facingFor, lot } from './layout'
 import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
 
 export default function Surroundings({ low, reduce, portrait, district }) {
@@ -109,68 +109,92 @@ function Roads() {
 }
 
 /**
- * The two street names, "Where revenue goes" and "Where cash goes", on low
- * stone signs set into the ground at the start of each row, leaning back so
- * they face up towards the camera. They sit below the towers, so they never
- * hide them.
+ * The two row names, "Where revenue goes" and "Where cash goes", on signs
+ * floating above the end of each row nearest the camera, facing the way the
+ * camera starts out. They float above the trees, and where a tower stands in
+ * front of one, it shows faintly through (like the flags), so you can always
+ * tell what each row is.
  */
-// At the end of each row nearest the camera, turned towards it (on tall
-// screens the city is turned, so that end is the one closest to you).
-const PLAQUE_W = 2.2, PLAQUE_H = 0.66, LEAN = 1.12 // lean: how far back from upright
+const SIGN_W = 2.7, SIGN_H = 1.12
+const signGeo = new THREE.PlaneGeometry(SIGN_W, SIGN_H)
 const signSpot = (i, portrait) => {
-  const row = STREETS[i].metrics
-  const [x1, z] = lot(row.at(-1))
-  return portrait ? [x1 + 1.08, z, Math.PI / 2] : [x1 + 1.22, z, 1.0]
+  const [x1, z] = lot(STREETS[i].metrics.at(-1))
+  // on wide screens the back row's sign floats higher, so the two don't overlap
+  // on tall screens they move in towards the avenue, so neither runs off the side,
+  // and the farther one (cash: its row is shorter) floats higher so they don't overlap
+  return portrait ? [x1 + 1.3, z * 0.25, z < 0 ? 1.15 : 2.05] : [x1 + 1.6, z, z < 0 ? 2.35 : 1.45]
 }
 
 function RowSigns({ portrait }) {
-  const faces = useMemo(() => STREETS.map((street, i) => {
-    const t = plaqueTexture(street.title, street.subtitle, ROW_COLORS[i])
-    return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: 0.3, roughness: 0.7 })
+  const mats = useMemo(() => STREETS.map((street, i) => {
+    const t = signTexture(street.title, street.subtitle, ROW_COLORS[i])
+    return {
+      face: new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }),
+      ghost: new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.45, depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, fog: false }),
+    }
   }), [])
+  const facing = facingFor(portrait)
   return STREETS.map((street, i) => {
-    const [x, z, turn] = signSpot(i, portrait)
-    const up = Math.cos(LEAN) * PLAQUE_H / 2
+    const [x, z, y] = signSpot(i, portrait)
     return (
-      <group key={street.id} position={[x, 0.02 + up, z]} rotation-y={turn}>
-        <group rotation-x={-LEAN}>
-          <mesh material={faces[i]}>
-            <planeGeometry args={[PLAQUE_W, PLAQUE_H]} />
-          </mesh>
-          {/* the stone it is set in */}
-          <mesh position-z={-0.035}>
-            <boxGeometry args={[PLAQUE_W + 0.1, PLAQUE_H + 0.1, 0.06]} />
-            <meshStandardMaterial color="#d8d2c6" roughness={0.9} />
-          </mesh>
-        </group>
+      <group key={street.id} position={[x, y, z]} rotation-y={facing} scale={portrait ? 0.86 : 1}>
+        {/* front and back (the back is turned round, so its writing reads the right way too) */}
+        {[0, Math.PI].map((turn) => (
+          <group key={turn} rotation-y={turn}>
+            <mesh geometry={signGeo} material={mats[i].face} />
+            <mesh geometry={signGeo} material={mats[i].ghost} renderOrder={-1} />
+          </group>
+        ))}
       </group>
     )
   })
 }
 
-function plaqueTexture(title, subtitle, color) {
+/** Split a line of text into two lines of about the same width. */
+function halves(ctx, text) {
+  const words = text.split(' ')
+  let best = null
+  for (let k = 1; k < words.length; k++) {
+    const pair = [words.slice(0, k).join(' '), words.slice(k).join(' ')]
+    const w = Math.max(...pair.map((t) => ctx.measureText(t).width))
+    if (!best || w < best.w) best = { pair, w }
+  }
+  return best ? best.pair : [text]
+}
+
+/** The sign: a rounded panel in the row's colour (slightly see-through), a big title and a readable line under it. */
+function signTexture(title, subtitle, color) {
   const c = document.createElement('canvas')
-  c.width = 1024; c.height = 348
+  c.width = 1080; c.height = 448
   const ctx = c.getContext('2d')
   const font = '"Josefin Sans Variable", "Josefin Sans", system-ui, sans-serif'
+  const room = c.width - 110
+  const fit = (text, weight, max) => {
+    let size = max
+    ctx.font = `${weight} ${size}px ${font}`
+    while (ctx.measureText(text).width > room && size > 20) { size -= 2; ctx.font = `${weight} ${size}px ${font}` }
+    return size
+  }
   const draw = () => {
     ctx.clearRect(0, 0, c.width, c.height)
+    ctx.globalAlpha = 0.88
     ctx.fillStyle = color
-    ctx.beginPath(); ctx.roundRect(0, 0, c.width, c.height, 36); ctx.fill()
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 6
-    ctx.beginPath(); ctx.roundRect(18, 18, c.width - 36, c.height - 36, 24); ctx.stroke()
+    ctx.beginPath(); ctx.roundRect(8, 8, c.width - 16, c.height - 16, 44); ctx.fill()
+    ctx.globalAlpha = 1
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 8
+    ctx.beginPath(); ctx.roundRect(8, 8, c.width - 16, c.height - 16, 44); ctx.stroke()
     ctx.fillStyle = '#ffffff'
     ctx.textAlign = 'center'
-    let ts = 124
-    ctx.font = `700 ${ts}px ${font}`
-    while (ctx.measureText(title.toUpperCase()).width > c.width - 90) { ts -= 3; ctx.font = `700 ${ts}px ${font}` }
-    ctx.fillText(title.toUpperCase(), c.width / 2, 178)
-    ctx.globalAlpha = 0.85
-    let size = 54
-    ctx.font = `500 ${size}px ${font}`
-    while (ctx.measureText(subtitle).width > c.width - 90) { size -= 2; ctx.font = `500 ${size}px ${font}` }
-    ctx.fillText(subtitle, c.width / 2, 268)
-    ctx.globalAlpha = 1
+    const t = title.toUpperCase()
+    const ts = fit(t, 700, 128)
+    const titleBase = 70 + ts * 0.82
+    ctx.fillText(t, c.width / 2, titleBase)
+    // the explanation, on up to two lines, big enough to read
+    ctx.font = `500 70px ${font}`
+    const lines = ctx.measureText(subtitle).width > room ? halves(ctx, subtitle) : [subtitle]
+    const ss = Math.min(...lines.map((l) => fit(l, 500, 70)))
+    ctx.font = `500 ${ss}px ${font}`
+    lines.forEach((l, k) => ctx.fillText(l, c.width / 2, titleBase + 40 + ss * (0.85 + k * 1.12)))
   }
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace

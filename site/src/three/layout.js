@@ -25,3 +25,10 @@ export const live = {}
 
 /** Where the current district's towers stand (its centre); live positions include it. */
 export const origin = { x: 0, z: 0 }
+
+/** The direction the camera looks from at the start, on wide and tall screens. */
+export const HOME_DIR = { wide: [5, 4.6, 10], portrait: [-5.5, 5.2, 10] }
+
+/** The turn that makes flags and signs face that starting camera (the city is turned on tall screens). */
+export const facingFor = (portrait) =>
+  portrait ? Math.atan2(HOME_DIR.portrait[0], HOME_DIR.portrait[2]) + Math.PI / 2 : Math.atan2(HOME_DIR.wide[0], HOME_DIR.wide[2])

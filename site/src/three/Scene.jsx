@@ -15,15 +15,13 @@ import SkyDome from './SkyDome'
 import Surroundings from './Surroundings'
 
 const Effects = lazy(() => import('./Effects'))
-import { live, MAX_HEIGHT, origin } from './layout'
+import { facingFor, HOME_DIR, live, MAX_HEIGHT, origin } from './layout'
 import { districtOf, SCENE, STREETS } from '../theme'
 import { qualityTier, useReducedMotion } from '../lib/device'
 import { useCompanyYear, useStore, value } from '../store'
 
 // Where the sun is: low in the west-ish sky, about 28 degrees up.
 const SUN = new THREE.Vector3(8, 4.6, 4.4).normalize()
-// The direction the camera looks from at the start, on wide and tall screens.
-const HOME_DIR = { wide: [5, 4.6, 10], portrait: [-5.5, 5.2, 10] }
 // How much the haze is pushed back (0 to 1); raised during flights between districts.
 const haze = { lift: 0 }
 
@@ -111,7 +109,7 @@ function City({ reduce, low }) {
   origin.z = district.center[1]
 
   // the flags face the way the camera starts out (the city is turned on tall screens)
-  const facing = portrait ? Math.atan2(HOME_DIR.portrait[0], HOME_DIR.portrait[2]) + Math.PI / 2 : Math.atan2(HOME_DIR.wide[0], HOME_DIR.wide[2])
+  const facing = facingFor(portrait)
 
   let order = 0
   return (
@@ -192,7 +190,7 @@ function CameraRig({ reduce }) {
     const vertical = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fh / size.height))
     const horizontal = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fw / size.height))
     // Fit the towers snugly: half their width across, and half their height up and down.
-    const across = portrait ? 3.4 : 6.0, up = portrait ? 4.8 : 4.3
+    const across = portrait ? 3.6 : 6.0, up = portrait ? 5.3 : 4.3
     const dist = Math.max(across / Math.sin(horizontal / 2), up / Math.sin(vertical / 2))
     const dir = new THREE.Vector3(...(portrait ? HOME_DIR.portrait : HOME_DIR.wide)).normalize()
     const [cx, cz] = district?.center ?? [0, 0]
@@ -336,15 +334,16 @@ function SunLight(props) {
 /**
  * Keeps the district you are looking at clear and hides everything beyond it
  * in a soft haze: the haze starts just past the point the camera looks at and
- * is complete about 20 steps further on. Up high during a flight it lifts a
+ * is complete about 30 steps further on, so the district's own landmarks
+ * stay in view. Up high during a flight it lifts a
  * little, so you glimpse the island passing below.
  */
 function FocusFog() {
   useFrame(({ scene, camera, controls }) => {
     if (!scene.fog || !controls) return
     const d = camera.position.distanceTo(controls.target)
-    scene.fog.near = d + 3 + haze.lift * 25
-    scene.fog.far = d + 22 + haze.lift * 60
+    scene.fog.near = d + 7 + haze.lift * 25
+    scene.fog.far = d + 36 + haze.lift * 60
   })
   return null
 }

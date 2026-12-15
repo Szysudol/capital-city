@@ -60,7 +60,7 @@ export function Vehicles({ low, center }) {
       { path: makePath(at([[-BX - RW / 2, -AVE * 0.48], [BX + RW / 2, -AVE * 0.48]])), rev: true, n: low ? 2 : 3, speed: 0.65 },
     ]
     // the streets around this district (each cut to a window round it)
-    const HX = 34, HZ = 28
+    const HX = 40, HZ = 34
     for (const r of streetSegments()) {
       let a = r.alongX ? r.x - r.len / 2 : r.z - r.len / 2, b = r.alongX ? r.x + r.len / 2 : r.z + r.len / 2
       const across = r.alongX ? r.z - cz : r.x - cx
@@ -140,7 +140,7 @@ export function People({ low, center }) {
     const rand = seeded(55)
     const [cx, cz] = center
     const at = (pts) => pts.map(([x, z]) => [x + cx, z + cz])
-    const nearHere = (pts) => pts.filter(([x, z]) => Math.abs(x - cx) < 36 && Math.abs(z - cz) < 30)
+    const nearHere = (pts) => pts.filter(([x, z]) => Math.abs(x - cx) < 44 && Math.abs(z - cz) < 38)
     const loops = (hx, hz, r) => [-0.07, 0, 0.07].map((o) => makePath(at(roundedRect(hx + o, hz + o, r + o)), true))
     const routes = [
       { paths: loops(BX - 0.12, BZ - 0.12, 0.2), y: 0.03, n: low ? 8 : 16 },

@@ -18,17 +18,36 @@ import { seeded, waterNormals } from './textures'
 import { Trees } from './Nature'
 
 export default function Landmarks({ reduce, district }) {
-  if (district === 'foundry') return <group><Harbour /><Fabs reduce={reduce} /></group>
-  if (district === 'heights') return <group><DataCenters reduce={reduce} /><Lake /><TelecomTower reduce={reduce} /></group>
-  if (district === 'launch') return <group><SolarFarm /><Stadium /><WindTurbines reduce={reduce} /><LaunchPad /></group>
+  if (district === 'foundry') return <group><Pad zone="fabs" color={PAVED} /><Harbour /><Fabs reduce={reduce} /></group>
+  if (district === 'heights') return <group><Pad zone="datacenters" color={PAVED} /><DataCenters reduce={reduce} /><Lake /><TelecomTower reduce={reduce} /></group>
+  if (district === 'launch') {
+    return (
+      <group>
+        <Pad zone="stadium" color={LAWN} /><Pad zone="turbines" color={MEADOW} /><Pad zone="rocket" color={MEADOW} />
+        <SolarFarm /><Stadium /><WindTurbines reduce={reduce} /><LaunchPad />
+      </group>
+    )
+  }
   return null
+}
+
+// The ground under each landmark area, so none of them stands on bare grey land.
+const PAVED = '#bdb6a9', LAWN = '#7d9a52', MEADOW = '#8fa261'
+function Pad({ zone, color }) {
+  const [x0, z0, x1, z1] = ZONES[zone]
+  return (
+    <mesh geometry={box} position={[(x0 + x1) / 2, -0.012, (z0 + z1) / 2]} scale={[x1 - x0 - 0.3, 0.025, z1 - z0 - 0.3]} receiveShadow>
+      <meshStandardMaterial color={color} roughness={1} />
+    </mesh>
+  )
 }
 
 const mid = ([x0, z0, x1, z1]) => [(x0 + x1) / 2, (z0 + z1) / 2]
 
 // ---------------- Foundry Row ----------------
 
-const CONTAINER = ['#c8372d', '#2f6db5', '#e09b2d', '#3b8f5a', '#7a7f86', '#b5563a', '#e6e2d8', '#2a5f6e']
+// muted, weathered container colours, so the port doesn't shout over the towers
+const CONTAINER = ['#a65a50', '#5a7a9c', '#c09a5e', '#628a6e', '#8a8f95', '#a57d62', '#d6d2c8', '#527680']
 
 function Harbour() {
   const [x0, , x1] = ZONES.harbour
@@ -39,7 +58,7 @@ function Harbour() {
       for (let k = 0; k < n; k++) containers.push({ p: [x, y0 + k * 0.245, z], s: [0.58, 0.24, 0.23], color: CONTAINER[Math.floor(rand() * CONTAINER.length)] })
     }
     // stacks on the quay
-    for (let x = x0 + 1.2; x < x1 - 1; x += 0.64) for (const z of [-10.7, -10.45, -9.1, -8.85, -7.9]) if (rand() < 0.85) stack(x, z, 1 + Math.floor(rand() * 3))
+    for (let x = x0 + 1.2; x < x1 - 1; x += 0.64) for (const z of [-10.7, -10.45, -9.1, -8.85, -7.9]) if (rand() < 0.62) stack(x, z, 1 + Math.floor(rand() * 2))
     // and on the ship's deck
     for (let x = 70.5; x < 84; x += 0.64) for (const z of [-15.95, -15.7, -15.45, -15.2]) stack(x, z, 1 + Math.floor(rand() * 3), 0.45)
     return { containers }
@@ -307,16 +326,16 @@ function SolarFarm() {
   const [x0, z0, x1, z1] = ZONES.solar
   const panels = useMemo(() => {
     const list = []
-    for (let x = x0 + 1.4; x < x1 - 1; x += 2.1) for (let z = z0 + 1; z < z1 - 0.5; z += 0.9) list.push({ p: [x, 0.22, z], r: [-0.45, 0, 0] })
+    for (let x = x0 + 1.4; x < x1 - 1; x += 2.4) for (let z = z0 + 1; z < z1 - 0.5; z += 1.3) list.push({ p: [x, 0.22, z], r: [-0.45, 0, 0] })
     return list
   }, [x0, z0, x1, z1])
   return (
     <group>
       <mesh geometry={box} position={[(x0 + x1) / 2, -0.01, (z0 + z1) / 2]} scale={[x1 - x0, 0.025, z1 - z0]} receiveShadow>
-        <meshStandardMaterial color="#8d9a5c" roughness={1} />
+        <meshStandardMaterial color="#8fa261" roughness={1} />
       </mesh>
       <Many geometry={panelGeo} items={panels} castShadow>
-        <meshStandardMaterial color="#1d3352" roughness={0.18} metalness={0.6} envMapIntensity={1.4} />
+        <meshStandardMaterial color="#4a6a96" roughness={0.25} metalness={0.35} envMapIntensity={1.2} />
       </Many>
     </group>
   )
@@ -325,14 +344,14 @@ function SolarFarm() {
 function Stadium() {
   const [cx, cz] = mid(ZONES.stadium)
   return (
-    <group position={[cx, 0, cz]} scale={[1, 1, 1.12]}>
+    <group position={[cx - 0.8, 0, cz]} scale={[0.74, 0.75, 0.83]}>
       <mesh position-y={0.6} castShadow receiveShadow>
         <cylinderGeometry args={[5.8, 6, 1.2, 48, 1, true]} />
         <meshStandardMaterial color="#eeece6" roughness={0.6} side={THREE.DoubleSide} />
       </mesh>
       <mesh position-y={0.62} receiveShadow>
         <cylinderGeometry args={[5.7, 3.4, 1.1, 48, 1, true]} />
-        <meshStandardMaterial color="#c8372d" roughness={0.8} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#b9675c" roughness={0.8} side={THREE.DoubleSide} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.04}>
         <circleGeometry args={[3.45, 40]} />
@@ -437,9 +456,31 @@ function LaunchPad() {
       <mesh geometry={box} position={[0.55, 3, 0]} scale={[0.5, 0.08, 0.12]}>
         <meshStandardMaterial color="#8a2b22" roughness={0.7} metalness={0.3} />
       </mesh>
-      {/* the hangar */}
+      {/* the hangar, and the wide crawler road the rocket is rolled out on */}
       <mesh geometry={box} position={[-6.5, 0, -1.5]} scale={[4, 1.2, 3]} castShadow receiveShadow>
         <meshStandardMaterial color="#e4e2dc" roughness={0.6} />
+      </mesh>
+      <mesh geometry={box} position={[-6.5, 1.0, 0.02]} scale={[2.2, 0.9, 0.02]}>
+        <meshStandardMaterial color="#8d9196" roughness={0.6} metalness={0.3} />
+      </mesh>
+      <mesh geometry={box} position={[-3.1, 0, -0.6]} scale={[3, 0.03, 1.1]} receiveShadow>
+        <meshStandardMaterial color="#c9c4ba" roughness={0.95} />
+      </mesh>
+      {/* fuel tanks and the control building */}
+      {[[4.6, -2.2], [5.6, -2.2]].map(([x, z]) => (
+        <mesh key={x} position={[x, 0.42, z]} castShadow>
+          <sphereGeometry args={[0.42, 20, 14]} />
+          <meshStandardMaterial color="#f2f1ec" roughness={0.4} metalness={0.2} />
+        </mesh>
+      ))}
+      <mesh geometry={box} position={[5.1, 0, -2.2]} scale={[2.4, 0.06, 1.2]} receiveShadow>
+        <meshStandardMaterial color="#c9c4ba" roughness={0.95} />
+      </mesh>
+      <mesh geometry={box} position={[7.5, 0, 2.4]} scale={[2.2, 0.55, 1.2]} castShadow receiveShadow>
+        <meshStandardMaterial color="#e9e6df" roughness={0.6} />
+      </mesh>
+      <mesh geometry={box} position={[7.5, 0.55, 2.4]} scale={[2.2, 0.08, 1.2]}>
+        <meshStandardMaterial color="#2e4b6b" roughness={0.3} metalness={0.4} />
       </mesh>
     </group>
   )
