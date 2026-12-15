@@ -1,6 +1,6 @@
 // The dock at the bottom: a one-line headline for the period, then the time
 // machine (back to start, step, play, step, speed, scrubber), the Year/Quarter
-// switch and the "Stack it up" button. The list of periods comes from
+// switch and a usage hint. The list of periods comes from
 // data/index.json, so it grows by itself when the pipeline adds new filings.
 
 import { useEffect, useRef, useState } from 'react'
@@ -17,8 +17,7 @@ export default function TimeMachine() {
   const period = useStore((s) => s.period)
   const playing = useStore((s) => s.playing)
   const speed = useStore((s) => s.speed)
-  const stacked = useStore((s) => s.stacked)
-  const { setPeriod, setPlaying, setMode, setSpeed, setStacked } = useStore.getState()
+  const { setPeriod, setPlaying, setMode, setSpeed } = useStore.getState()
   const { company, year, prev } = useCompanyYear()
   const [dragging, setDragging] = useState(false)
   const track = useRef()
@@ -147,11 +146,7 @@ export default function TimeMachine() {
       </div>
 
       <div className="dock-foot">
-        <button className={`stack-btn ${stacked ? 'is-on' : ''}`} onClick={() => setStacked(!stacked)} aria-pressed={stacked}>
-          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="10" width="10" height="3.5" rx="1" /><rect x="3" y="5.5" width="10" height="3.5" rx="1" /><rect x="3" y="1" width="10" height="3.5" rx="1" /></svg>
-          {stacked ? 'Put it back' : 'Stack it up'}
-        </button>
-        <span className="hint">{stacked ? 'Each tower’s pieces, stacked beside it: where every dollar went.' : 'Drag to turn · Pinch or scroll to zoom · Tap a building'}</span>
+        <span className="hint">Drag to turn · Pinch or scroll to zoom · Tap a tower to see what it means</span>
       </div>
     </section>
   )

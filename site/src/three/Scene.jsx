@@ -11,7 +11,8 @@ import { Environment, OrbitControls, PerformanceMonitor, Sky } from '@react-thre
 import { easing } from 'maath'
 import * as THREE from 'three'
 import Building from './Building'
-import Surroundings from './Surroundings'
+import Surroundings, { RowSignLayer } from './Surroundings'
+import { LabelTracker, TowerLabels } from './Labels'
 
 const Effects = lazy(() => import('./Effects'))
 import { live, MAX_HEIGHT } from './layout'
@@ -33,6 +34,7 @@ export default function Scene() {
   const selected = useStore((s) => s.selected)
 
   return (
+    <>
     <Canvas
       dpr={dpr}
       shadows="percentage"
@@ -86,6 +88,9 @@ export default function Scene() {
 
       {effects && <Suspense fallback={null}><Effects /></Suspense>}
     </Canvas>
+    <RowSignLayer />
+    <TowerLabels />
+    </>
   )
 }
 
@@ -101,7 +106,8 @@ function City({ reduce, low }) {
   let order = 0
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
-      <Surroundings low={low} reduce={reduce} portrait={portrait} accent={meta.style.accent} />
+      <Surroundings low={low} reduce={reduce} portrait={portrait} />
+      <LabelTracker portrait={portrait} />
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = value(year, metric)
         return (
@@ -112,7 +118,6 @@ function City({ reduce, low }) {
             height={v == null ? 0 : Math.abs(v) * scale}
             style={meta.style}
             reduce={reduce}
-            portrait={portrait}
             order={order++}
             ticker={ticker}
           />
@@ -168,10 +173,10 @@ function CameraRig({ reduce }) {
     const fw = free.right - free.left, fh = free.bottom - free.top
     const vertical = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fh / size.height))
     const horizontal = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fw / size.height))
-    const radius = portrait ? 4.7 : 5.6 // rough half-size of the city as seen from the camera
+    const radius = portrait ? 4.9 : 5.0 // rough half-size of the city as seen from the camera
     const dist = radius / Math.sin(Math.min(vertical, horizontal) / 2)
     const dir = new THREE.Vector3(...(portrait ? [-0.8, 6.2, 10] : [5, 5.2, 10])).normalize()
-    const target = new THREE.Vector3(0, portrait ? 1.1 : 1.9, 0)
+    const target = new THREE.Vector3(0, portrait ? 1.6 : 1.9, 0)
     home.current = { target, dist, dir }
     offset.current.goalX = size.width / 2 - (free.left + fw / 2)
     offset.current.goalY = size.height / 2 - (free.top + fh / 2)

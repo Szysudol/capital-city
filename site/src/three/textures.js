@@ -1,10 +1,8 @@
 // Textures for the city, drawn on canvases in the browser (no image files to
 // download): the glass curtain walls of the towers, their stone lobbies, the
-// floating labels above them, the street signs, and the roads.
+// gold coin emblem, the roads, the sea's ripples, sand, boards and signs.
 
 import * as THREE from 'three'
-import { METRIC_INFO } from '../theme'
-import { money } from '../lib/format'
 
 const FONT = "'Space Grotesk Variable', 'Space Grotesk', 'Inter Variable', system-ui, sans-serif"
 
@@ -107,88 +105,33 @@ export function lobbyTexture(style) {
   }
   g.fillStyle = shade(style.frame, 0.9)
   g.fillRect(0, 10, 256, 4)
+  // a gold $ emblem over the entrance: every tower is a pile of money
+  g.fillStyle = '#d9d2c5'
+  g.fillRect(104, 14, 48, 50)
+  drawCoin(g, 128, 38, 19)
   const tex = toTexture(c)
   lobbyCache.set(style.frame, tex)
   return tex
 }
 
-/**
- * The floating label above a building: icon, value, a plain-English name and
- * the finance term. Dark text with a soft white halo, so it reads against
- * anything. Returns { texture, draw(value) }.
- */
-export function labelTexture(metric) {
-  const W = 1024, H = 420
-  const [c, g] = canvas(W, H)
-  const tex = toTexture(c, { repeat: false })
-  const info = METRIC_INFO[metric]
-  const icon = new Path2D(info.icon)
-
-  function halo(text, x, y, width) {
-    g.lineJoin = 'round'
-    g.strokeStyle = 'rgba(255, 255, 255, 0.92)'
-    g.lineWidth = width
-    g.strokeText(text, x, y)
-    g.fillText(text, x, y)
-  }
-
-  function draw(value) {
-    g.clearRect(0, 0, W, H)
-    g.textAlign = 'center'
-    g.textBaseline = 'alphabetic'
-    const valueText = value == null ? 'n/a' : money(value)
-    g.font = `700 150px ${FONT}`
-    const vw = g.measureText(valueText).width
-    // icon in a white disc, to the left of the value
-    const ix = W / 2 - vw / 2 - 38, iy = 128
-    g.fillStyle = 'rgba(255, 255, 255, 0.95)'
-    g.beginPath(); g.arc(ix, iy - 46, 58, 0, Math.PI * 2); g.fill()
-    g.save()
-    g.translate(ix - 36, iy - 82)
-    g.scale(3, 3)
-    g.strokeStyle = '#111'
-    g.lineWidth = 2
-    g.lineCap = g.lineJoin = 'round'
-    g.stroke(icon)
-    g.restore()
-    g.fillStyle = value == null ? '#8a8a85' : value < 0 ? '#c62a22' : '#111111'
-    halo(valueText, W / 2 + 40, 175, 22)
-    g.fillStyle = '#1b1b1b'
-    g.font = `600 76px ${FONT}`
-    halo(info.plain, W / 2, 278, 18)
-    g.fillStyle = '#5c5c57'
-    g.font = `600 50px ${FONT}`
-    if ('letterSpacing' in g) g.letterSpacing = '6px'
-    halo(info.name.toUpperCase(), W / 2, 356, 14)
-    if ('letterSpacing' in g) g.letterSpacing = '0px'
-    tex.needsUpdate = true
-  }
-  return { texture: tex, draw }
+/** A gold coin with a dollar sign: the city's "this is money" mark. */
+export function drawCoin(g, x, y, r) {
+  const grad = g.createLinearGradient(x - r, y - r, x + r, y + r)
+  grad.addColorStop(0, '#ffe08a')
+  grad.addColorStop(0.5, '#f2b632')
+  grad.addColorStop(1, '#c98a12')
+  g.fillStyle = grad
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill()
+  g.strokeStyle = 'rgba(120, 70, 0, 0.45)'
+  g.lineWidth = r * 0.1
+  g.beginPath(); g.arc(x, y, r * 0.8, 0, Math.PI * 2); g.stroke()
+  g.fillStyle = '#6b4300'
+  g.font = `700 ${Math.round(r * 1.25)}px ${FONT}`
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillText('$', x, y + r * 0.06)
 }
 
-/** The face of a street's stone sign: title and a short explanation. */
-export function streetSignTexture(title, subtitle, accent) {
-  const [c, g] = canvas(2048, 400)
-  g.fillStyle = '#ebe5d9'
-  g.fillRect(0, 0, 2048, 400)
-  g.fillStyle = 'rgba(0,0,0,0.035)' // faint stone grain
-  const rand = seeded(5)
-  for (let i = 0; i < 900; i++) g.fillRect(rand() * 2048, rand() * 400, 2 + rand() * 6, 1 + rand() * 2)
-  g.fillStyle = accent
-  g.fillRect(90, 96, 14, 210)
-  g.fillStyle = '#1a1a1a'
-  g.font = `700 150px ${FONT}`
-  g.textBaseline = 'alphabetic'
-  if ('letterSpacing' in g) g.letterSpacing = '4px'
-  g.fillText(title.toUpperCase(), 150, 218)
-  if ('letterSpacing' in g) g.letterSpacing = '0px'
-  g.fillStyle = '#5a554c'
-  g.font = `500 70px ${FONT}`
-  g.fillText(subtitle, 154, 306)
-  return toTexture(c, { repeat: false })
-}
-
-/** Asphalt with a dashed centre line (tiles along the road). */
 export function roadTexture() {
   const [c, g] = canvas(256, 256)
   g.fillStyle = '#5d5b58'
@@ -206,13 +149,113 @@ export function roadTexture() {
 /** Plain office facade for the buildings in the distance. */
 export function backgroundFacade() {
   const [c, g] = canvas(128, 256)
-  g.fillStyle = '#cfc9bf'
+  g.fillStyle = '#ffffff'
   g.fillRect(0, 0, 128, 256)
   const rand = seeded(3)
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 4; x++) {
-    const v = 0.85 + rand() * 0.25
-    g.fillStyle = shade('#7f8b96', v)
-    g.fillRect(x * 32 + 5, y * 16 + 3, 22, 10)
+  for (let y = 0; y < 16; y++) {
+    g.fillStyle = 'rgba(0,0,0,0.08)' // a ledge under each floor
+    g.fillRect(0, y * 16 + 14, 128, 2)
+    for (let x = 0; x < 4; x++) {
+      const v = 0.75 + rand() * 0.3
+      g.fillStyle = rand() < 0.12 ? shade('#f3d9a6', v) : shade('#56616c', v) // a few windows catch the sun
+      g.fillRect(x * 32 + 6, y * 16 + 3, 20, 10)
+    }
   }
   return toTexture(c)
+}
+
+/**
+ * Ripples for the sea: a tiling bump pattern turned into a "normal map" (which
+ * way each spot of the surface tilts), so the water catches the sky unevenly.
+ */
+export function waterNormals() {
+  const N = 256
+  const [c, g] = canvas(N, N)
+  const img = g.createImageData(N, N)
+  const rand = seeded(17)
+  // a sum of waves that all repeat exactly across the tile
+  const waves = Array.from({ length: 14 }, () => ({
+    kx: Math.round((rand() - 0.5) * 16), ky: Math.round((rand() - 0.5) * 16), ph: rand() * 6.28, a: 0.4 + rand(),
+  })).filter((w) => w.kx || w.ky)
+  const height = (x, y) => waves.reduce((sum, w) => sum + w.a * Math.sin(((w.kx * x + w.ky * y) / N) * 6.283 + w.ph), 0)
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = height(x + 1, y) - height(x - 1, y)
+    const dy = height(x, y + 1) - height(x, y - 1)
+    let nx = -dx * 0.6, ny = -dy * 0.6, nz = 1
+    const l = Math.hypot(nx, ny, nz)
+    nx /= l; ny /= l; nz /= l
+    const i = (y * N + x) * 4
+    img.data[i] = (nx * 0.5 + 0.5) * 255
+    img.data[i + 1] = (ny * 0.5 + 0.5) * 255
+    img.data[i + 2] = (nz * 0.5 + 0.5) * 255
+    img.data[i + 3] = 255
+  }
+  g.putImageData(img, 0, 0)
+  return toTexture(c, { color: false })
+}
+
+/** Weathered wooden boards, for the boardwalk and the pier (one tile = 1 unit). */
+export function planksTexture() {
+  const [c, g] = canvas(256, 256)
+  const rand = seeded(23)
+  const boards = 10
+  for (let i = 0; i < boards; i++) {
+    const v = 0.86 + rand() * 0.22
+    g.fillStyle = shade('#a5825c', v)
+    g.fillRect(0, (i * 256) / boards, 256, 256 / boards)
+    g.fillStyle = 'rgba(40, 25, 10, 0.5)'
+    g.fillRect(0, (i * 256) / boards, 256, 2)
+    // a joint somewhere along each board
+    g.fillRect(Math.floor(rand() * 256), (i * 256) / boards, 2, 256 / boards)
+  }
+  for (let i = 0; i < 1200; i++) {
+    g.fillStyle = `rgba(60, 40, 20, ${0.04 + rand() * 0.06})`
+    g.fillRect(rand() * 256, rand() * 256, 6 + rand() * 20, 1)
+  }
+  return toTexture(c)
+}
+
+/** Fine speckled sand. */
+export function sandTexture() {
+  const [c, g] = canvas(256, 256)
+  g.fillStyle = '#e3cf9f'
+  g.fillRect(0, 0, 256, 256)
+  const rand = seeded(29)
+  for (let i = 0; i < 5000; i++) {
+    g.fillStyle = rand() < 0.5 ? `rgba(120, 90, 40, ${rand() * 0.12})` : `rgba(255, 250, 235, ${rand() * 0.25})`
+    g.fillRect(rand() * 256, rand() * 256, 1 + rand() * 2, 1 + rand() * 2)
+  }
+  return toTexture(c)
+}
+
+/** Fades from solid at one edge (v = 0) to clear at the other, for shallow water and foam. */
+export function fadeTexture(power = 1.6) {
+  const [c, g] = canvas(4, 64)
+  const img = g.createImageData(4, 64)
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 4; x++) {
+    const i = (y * 4 + x) * 4
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = 255 * Math.pow(1 - y / 63, power)
+    img.data[i + 3] = 255
+  }
+  g.putImageData(img, 0, 0)
+  const t = toTexture(c, { repeat: false, color: false })
+  t.wrapS = THREE.RepeatWrapping
+  t.flipY = false // row 0 of the picture = the solid edge (v = 0)
+  return t
+}
+
+/** The name board on the train station's canopy. */
+export function stationSignTexture(name) {
+  const [c, g] = canvas(1024, 128)
+  g.fillStyle = '#1f5c45'
+  g.fillRect(0, 0, 1024, 128)
+  g.fillStyle = '#ffffff'
+  g.fillRect(0, 0, 1024, 6)
+  g.fillRect(0, 122, 1024, 6)
+  g.font = `700 70px ${FONT}`
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  if ('letterSpacing' in g) g.letterSpacing = '8px'
+  g.fillText(name.toUpperCase(), 512, 68)
+  return toTexture(c, { repeat: false })
 }

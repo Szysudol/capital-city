@@ -125,10 +125,10 @@ function SelectedCard({ metric }) {
 
       <section className="explain">
         <h4>What is this?</h4>
-        <p>{info.about}</p>
-        <p className="like"><span>Think of it like</span> {info.like}</p>
+        <p><Rich text={info.about} /></p>
+        <p className="like"><span>Think of it like</span> <Rich text={info.like} /></p>
         <h4>What makes it go up or down?</h4>
-        <p>{info.why}</p>
+        <p><Rich text={info.why} /></p>
       </section>
 
       <section className="notes">
@@ -137,7 +137,7 @@ function SelectedCard({ metric }) {
           <ul>
             {context.map((w, i) => (
               <li key={i}>
-                {w.text}{' '}
+                <Rich text={w.text} />{' '}
                 {w.sources?.map((s, j) => <a key={j} href={s} target="_blank" rel="noreferrer">[annual report]</a>)}
               </li>
             ))}
@@ -217,4 +217,9 @@ function History({ list, metric, period }) {
       })}
     </svg>
   )
+}
+
+/** Text where **key phrases** are highlighted, so the main point jumps out. */
+function Rich({ text }) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))
 }

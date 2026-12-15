@@ -1,6 +1,6 @@
 # Data quality report
 
-Generated 2026-12-15 21:00 UTC by `pipeline/build.py`. Do not edit by hand.
+Generated 2026-12-15 21:27 UTC by `pipeline/build.py`. Do not edit by hand.
 
 - **Tag used**: the XBRL tag each number came from, and for which calendar years.
 - **Missing**: the company reports this item in other years, but no full-year value was found for these years. Left blank on the site.

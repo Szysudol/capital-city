@@ -1,6 +1,6 @@
 // Where everything stands in the city, plus a small shared notebook ("live")
 // where each building writes its current animated size every frame, so the
-// coins and the stacks can follow the buildings as they move.
+// camera can fly to it.
 
 import { STREETS } from '../theme'
 
@@ -20,24 +20,5 @@ export function lot(metric) {
   return [0, 0]
 }
 
-// "Stack it up": the pieces of revenue (and of operating cash) fly over and
-// stack up next to the tower they come out of, bottom to top in this order.
-// Revenue = cost of revenue + R&D + sales & admin + other costs + operating profit.
-export const STACKS = [
-  { anchor: 'revenue', parts: ['costOfRevenue', 'rnd', 'sga', 'otherOperating', 'operatingIncome'] },
-  { anchor: 'operatingCashFlow', parts: ['capex', 'buybacks', 'dividends', 'acquisitions'] },
-]
-
-export function stackOf(metric) {
-  return STACKS.find((s) => s.parts.includes(metric)) ?? null
-}
-
-/** Where a stacked piece stands: right next to its anchor tower. */
-export function stackSpot(metric) {
-  const s = stackOf(metric)
-  const [x, z] = lot(s.anchor)
-  return [x + SPACING * 0.72, z]
-}
-
-/** metric -> { h, x, y, z }: each building's current animated height and position. */
+/** metric -> { h, x, y, z }: each tower's current animated height and position. */
 export const live = {}

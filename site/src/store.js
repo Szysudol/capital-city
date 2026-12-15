@@ -22,10 +22,8 @@ export const useStore = create((set, get) => ({
   sheetOpen: false,     // phone only: is the details sheet pulled up?
   panelOpen: typeof window !== 'undefined' && window.innerWidth >= 1280, // desktop: numbers panel
   speed: 1,             // time machine speed: 1, 2 or 4
-  stacked: false,       // "Stack it up" view
 
   setSpeed: (speed) => set({ speed }),
-  setStacked: (stacked) => set({ stacked }),
   setPanelOpen: (panelOpen) => set({ panelOpen }),
 
   setTicker: (ticker) => { set({ ticker, selected: null }); get().loadCompany(ticker) },

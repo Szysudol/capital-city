@@ -1,6 +1,6 @@
-# Where Big Tech Spends
+# Dollar Skyline: Where Big Tech Spends
 
-A free, public website that shows how big tech companies make and spend their money, year by year, as a living 3D city.
+A free, public website that shows how big tech companies make and spend their money, year by year, as a living 3D city. Every tower is a pile of money: the taller it is, the more dollars.
 
 The site shows each company as a small city with two streets:
 
@@ -69,9 +69,15 @@ SEC EDGAR  ──►  pipeline/ (Python)  ──►  site/public/data/*.json  �
 
 ### The website, briefly
 
-- `src/three/`: the 3D city. `Scene.jsx` sets up the sky, the warm late-afternoon sun, reflections and the camera (which glides in on arrival and flies to whatever you tap). `Building.jsx` is one glass skyscraper (same design for every company, in the company's colours) with its floating label. `Surroundings.jsx` is everything around it: roads, sidewalks, street lamps, trees, cars, people, the stone street signs and the low-rise blocks fading into the haze. `Effects.jsx` adds soft shading and glow on stronger devices only (phones skip downloading it). `layout.js` says where each tower stands and how "Stack it up" piles the pieces of revenue and cash beside their tower. `textures.js` draws the glass walls, labels, signs and roads.
+- `src/three/`: the 3D city, a coastal city on a sunny afternoon.
+  - `Scene.jsx`: the sky, the warm late-afternoon sun, reflections and the camera (which glides in on arrival and flies to whatever you tap).
+  - `Building.jsx`: one glass skyscraper (same design for every company, in the company's colours, with a gold $ emblem over the entrance).
+  - `Labels.jsx`: the label above each tower (amount and plain name). They are web elements that follow the towers on screen and step aside so none covers another; tapping one opens its explanation.
+  - `cityPlan.js`: the map: where the roads, park belt, coast, train loop and outer blocks go, plus small helpers for paths.
+  - `Surroundings.jsx`: the money district (paving, lawns, ring road, lamps) and the two street signs, and brings in `Nature.jsx` (three kinds of tree, the park belt with fountain and pond), `Outskirts.jsx` (the street grid and ordinary buildings), `Transit.jsx` (the elevated train, Skyline Central station, subway entrances), `Coast.jsx` (beach, boardwalk, sea, pier with the big wheel, lighthouse, boats) and `Traffic.jsx` (cars, taxis, buses and people).
+  - `Effects.jsx`: soft shading and glow on stronger devices only (phones skip downloading it). `textures.js` draws the glass walls, coin, roads, water ripples, sand, boards and signs. `layout.js` says where each tower stands.
 - `src/components/`: the 2D parts (company picker, the big period readout, the dock with the headline and time machine, the numbers panel, and a 2D fallback city for devices without 3D). `src/lib/headline.js` writes the one-line headline for each period, only from the data.
-- Plain English: `src/theme.js` gives every item a plain name, a short explanation, an everyday comparison and what usually makes it go up or down (no numbers). Each company's one-line description lives in `pipeline/config/companies.json`. Company-specific reasons go in `content/written-insights.json`, each linked to that year's annual report.
+- Plain English: `src/theme.js` gives every item a plain name, a short explanation, an everyday comparison and what usually makes it go up or down (no numbers). Each company's one-line description lives in `pipeline/config/companies.json`. Company-specific reasons go in `content/written-insights.json`, each linked to that year's annual report. Wrapping a phrase in `**double asterisks**` (there or in `theme.js`) highlights it on the site.
 - Fonts (Inter and Space Grotesk) are bundled with the site, so no outside font service is contacted.
 - `src/theme.js` and `src/styles.css`: **all colors and styling**. Restyle the site by editing these two files.
 - The 3D code loads *after* the page, so numbers appear instantly. Phones and weaker devices render at a lower resolution with smaller shadow maps, and the scene lowers its resolution further if the frame rate drops. If the visitor's device is set to **reduce motion**, nothing animates. On tall phone screens the city turns so its streets run away from the viewer and fill the screen.

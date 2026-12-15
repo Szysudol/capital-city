@@ -9,8 +9,9 @@ export default function TopBar() {
   return (
     <header className="topbar">
       <div className="brand">
-        <h1>Where Big Tech <em>Spends</em></h1>
-        <p>Every building is a pile of money. Press play to watch it change, or tap one to see why.</p>
+        <h1>Dollar <em>Skyline</em></h1>
+        <p className="kicker">Where Big Tech Spends</p>
+        <p className="tagline"><span className="coin" aria-hidden="true">$</span> Every tower is a pile of money. The taller it is, the more dollars.</p>
       </div>
       <nav className="tiles" aria-label="Choose a company">
         {index?.companies.map((c, n) => (
