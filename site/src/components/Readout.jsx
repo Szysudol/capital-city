@@ -1,8 +1,10 @@
 // Top right: the company you are looking at, in its own colour, beside the
 // period in big type (each digit rolls when it changes, like an odometer);
 // which part of the company's own fiscal year it is; and three headline
-// numbers that count up and down as time moves.
+// numbers that count up and down as time moves. Its width is shared as
+// --readout-w, so the title and buttons on the left always keep clear of it.
 
+import { useLayoutEffect, useRef } from 'react'
 import { monthYear } from '../lib/format'
 import Rolling from '../lib/Rolling'
 import { periodLabel, useCompanyYear, useStore } from '../store'
@@ -12,12 +14,23 @@ export default function Readout() {
   const period = useStore((s) => s.period)
   const panelOpen = useStore((s) => s.panelOpen)
   const setPanelOpen = useStore((s) => s.setPanelOpen)
-  if (!company || !period) return null
+  const box = useRef()
+  const shown = !!(company && period)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const share = () => document.documentElement.style.setProperty('--readout-w', `${Math.ceil(el.offsetWidth)}px`)
+    const ro = new ResizeObserver(share)
+    ro.observe(el)
+    share()
+    return () => ro.disconnect()
+  }, [shown])
+  if (!shown) return null
   const label = periodLabel(period)
   const m = year?.metrics ?? {}
 
   return (
-    <div className="readout">
+    <div className="readout" ref={box}>
       <div className="readout-head">
         {meta && (
           // a new badge (and its pop-in) each time the company changes

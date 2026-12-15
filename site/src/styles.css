@@ -68,7 +68,8 @@ svg { fill: currentColor; }
 
 .topbar {
   position: absolute; top: 0; left: 0; right: 0;
-  padding: 20px 24px 0; pointer-events: none;
+  padding: 20px calc(24px + var(--right) + var(--readout-w, 300px) + 24px) 0 24px; pointer-events: none; /* kept clear of the year and company in the corner */
+  transition: padding-right 0.5s var(--smooth);
   display: flex; flex-direction: column; gap: 14px;
 }
 .topbar > * { pointer-events: auto; }
@@ -85,8 +86,7 @@ svg { fill: currentColor; }
 /* Company tiles */
 .tiles {
   display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
-  padding: 6px 6px 12px; margin: -6px; max-width: calc(100vw - 340px - var(--right));
-  transition: max-width 0.5s var(--smooth);
+  padding: 6px 6px 12px; margin: -6px;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
   mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
 }
@@ -369,7 +369,6 @@ svg { fill: currentColor; }
 /* Medium screens: the panel floats over the city instead of pushing it aside */
 @media (max-width: 1100px) {
   .app.panel-open { --right: 0px; }
-  .tiles { max-width: calc(100vw - 280px); }
   .readout { --p: 50px; }
   .panel { z-index: 40; }
 }
@@ -380,7 +379,7 @@ svg { fill: currentColor; }
   .app.panel-open { --right: 0px; }
   .hide-phone { display: none !important; }
   .topbar { padding: 12px 12px 0; gap: 10px; }
-  .brand { padding-right: 112px; }
+  .brand { padding-right: calc(var(--readout-w, 112px) + 10px); } /* clear of the year, company and takings in the corner */
   .brand h1 { font-size: 25px; }
   .brand .kicker { font-size: 10px; }
   .brand .tagline { font-size: 11.5px; padding: 6px 11px 6px 6px; max-width: 300px; border-radius: 12px; }
@@ -481,7 +480,7 @@ svg { fill: currentColor; }
 /* ---------- Phones turned sideways: very little height, so everything goes on as few lines as possible ---------- */
 @media (max-height: 520px) and (orientation: landscape) {
   :root { --sheet-peek: 44px; }
-  .topbar { padding: 8px 12px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding-right: 150px; }
+  .topbar { padding: 8px 12px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding-right: calc(var(--readout-w, 150px) + 24px); }
   .brand { padding-right: 0; align-self: center; }
   .brand h1 { font-size: 20px; }
   .brand .kicker, .brand .tagline { display: none; }
