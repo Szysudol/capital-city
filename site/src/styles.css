@@ -406,7 +406,7 @@ svg { fill: currentColor; }
   .hide-phone { display: none !important; }
   .topbar { padding: 12px 12px 0; gap: 10px; }
   .brand { padding-right: calc(var(--readout-w, 112px) + 10px); } /* clear of the year, company and takings in the corner */
-  .brand h1 { font-size: min(40px, calc((100vw - 34px - var(--readout-w, 112px)) / 6.2)); height: 40px; } /* as big as fits beside the year; the same height always, so the box below stays clear of the corner */
+  .brand h1 { font-size: min(44px, calc((100vw - 34px - var(--readout-w, 112px)) / 5.7)); height: auto; } /* as big as fits beside the year ("Capital City" is about 5.65 times as wide as its type size), with its box hugging the letters so there is no gap under it */
   .brand .kicker { font-size: 12.5px; letter-spacing: 0.12em; }
   .brand .tagline { font-size: 11.5px; padding: 6px 11px 6px 6px; max-width: 300px; border-radius: 12px; }
   .brand .tagline .coin { width: 18px; height: 18px; font-size: 11px; }
