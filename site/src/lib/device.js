@@ -15,9 +15,9 @@ export function useReducedMotion() {
 
 /**
  * 'high' for laptops/desktops and strong phones, 'low' for phones and weaker
- * devices. 'low' turns off shadows, window textures and the ground grid, and
- * renders at a lower resolution. The 3D scene also drops resolution on its own
- * if the frame rate falls.
+ * devices. 'low' turns off shadows, window textures and the ground grid (but keeps
+ * the screen's sharpness, so the flags can be read). The 3D scene drops resolution
+ * a little on its own if the frame rate falls.
  */
 export function qualityTier() {
   const smallScreen = Math.min(window.screen.width, window.screen.height) < 600

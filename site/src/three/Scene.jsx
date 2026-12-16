@@ -28,7 +28,9 @@ const haze = { lift: 0 }
 export default function Scene() {
   const [tier] = useState(qualityTier)
   const low = tier === 'low'
-  const [dpr, setDpr] = useState(low ? 1.25 : 1.6)
+  // Draw at the screen's own sharpness, up to 2x, so the writing on the flags stays crisp on phones
+  // (phones are 3x; 1.25x here made the flags blurry once stretched to fit)
+  const [dpr, setDpr] = useState(Math.min(window.devicePixelRatio || 1, 2))
   const [effects, setEffects] = useState(!low) // extra shading and glow, on stronger devices only
   const [autoRotate, setAutoRotate] = useState(true)
   const selected = useStore((s) => s.selected)
@@ -43,8 +45,8 @@ export default function Scene() {
       camera={{ position: [5, 9, 16], fov: 36, near: 0.5, far: 1200 }}
       onPointerMissed={() => useStore.getState().select(null)}
     >
-      {/* If the frame rate drops, switch off the extras, then lower the resolution */}
-      <PerformanceMonitor onDecline={() => (effects ? setEffects(false) : setDpr(1))} />
+      {/* If the frame rate drops, switch off the extras, then lower the resolution a step at a time (never below 1.5x, so the flags stay readable) */}
+      <PerformanceMonitor onDecline={() => (effects ? setEffects(false) : setDpr((d) => (d > 1.5 ? Math.max(1.5, d - 0.25) : d)))} />
 
       <SkyDome sun={SUN} />
       {/* Haze around the district you are in: the rest of the island fades away (see FocusFog) */}
@@ -115,7 +117,7 @@ function City({ low }) {
   let order = 0
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
-      <Surroundings low={low} portrait={portrait} districts={drawn} />
+      <Surroundings low={low} districts={drawn} />
       <group position={[origin.x, HILL, origin.z]}>{/* the towers stand on the hill */}
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = shown(year, metric, per100)

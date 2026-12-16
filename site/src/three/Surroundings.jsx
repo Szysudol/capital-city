@@ -12,8 +12,7 @@
 //               wind turbines and a rocket
 //   Traffic   - cars, taxis, buses and people on the move
 
-import { useMemo, useState } from 'react'
-import { Html } from '@react-three/drei'
+import { useMemo } from 'react'
 import * as THREE from 'three'
 import Many from './Many'
 import { DistrictGreen, IslandTrees } from './Nature'
@@ -34,11 +33,11 @@ import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
  * flies to another district, the one you are leaving stays drawn until it is
  * lost in the haze, so nothing vanishes in front of you.
  */
-export default function Surroundings({ low, portrait, districts }) {
+export default function Surroundings({ low, districts }) {
   const centers = useMemo(() => districts.map((d) => d.center), [districts])
   return (
     <group>
-      {districts.map((d, i) => <DistrictCore key={d.id} district={d} active={i === 0} low={low} portrait={portrait} />)}
+      {districts.map((d, i) => <DistrictCore key={d.id} district={d} active={i === 0} low={low} />)}
       <IslandTrees low={low} centers={centers} />
       <Outskirts low={low} centers={centers} />
       <Coast low={low} />
@@ -47,7 +46,7 @@ export default function Surroundings({ low, portrait, districts }) {
 }
 
 /** One district: its hill, roads, rows and plaques, landmarks, their grounds, and its traffic. */
-function DistrictCore({ district, active, low, portrait }) {
+function DistrictCore({ district, active, low }) {
   const center = district.center
   return (
     <group>
@@ -60,7 +59,7 @@ function DistrictCore({ district, active, low, portrait }) {
         <group position-y={HILL}>
           <RowPaving />
           <Lots />
-          <RowSigns portrait={portrait} />
+          <RowSigns />
         </group>
       </group>
       {district.id === 'downtown' && <Transit />}
@@ -185,14 +184,12 @@ function Roads() {
  * flat on the hill, face up, filling the right-hand end of each row (see
  * SIGN_X in layout.js). They look the same on every screen: the name always
  * runs along the plaque, as on a computer, in two lines.
- * Hover over one (or tap it on a phone) and a note beside it says what the row
- * means. Where a tower stands in front, the plaque shows faintly through it.
+ * Where a tower stands in front, the plaque shows faintly through it.
  */
 const SIGN_T = 0.07
 const plaqueGeo = new THREE.PlaneGeometry(SIGN_W, SIGN_D).rotateX(-Math.PI / 2)
 
-function RowSigns({ portrait }) {
-  const [open, setOpen] = useState(null)
+function RowSigns() {
   const mats = useMemo(() => STREETS.map((street, i) => {
     const t = signTexture(street.title, ROW_COLORS[i])
     return {
@@ -200,15 +197,11 @@ function RowSigns({ portrait }) {
       ghost: new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.45, depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, fog: false }),
     }
   }), [])
-  // the note sits just off the plaque's right-hand side as you see it (the city is turned on tall screens)
-  const notePos = portrait ? [0, 0.1, -(SIGN_D + SIGN_RIM) / 2 - 0.12] : [(SIGN_W + SIGN_RIM) / 2 + 0.12, 0.1, 0]
   return STREETS.map((street, i) => {
     const z = lot(street.metrics[0])[1]
-    const show = (on) => (e) => { e.stopPropagation(); setOpen(on ? street.id : null); document.body.style.cursor = on ? 'pointer' : '' }
     return (
       <group key={street.id} position={[SIGN_X, 0, z]}>
-        <group onPointerOver={show(true)} onPointerOut={show(false)}
-          onClick={(e) => { e.stopPropagation(); setOpen(open === street.id ? null : street.id) }}>
+        <group>
           {/* a low stone rim with the coloured plaque on top */}
           <mesh geometry={box} scale={[SIGN_W + SIGN_RIM, SIGN_T, SIGN_D + SIGN_RIM]} castShadow receiveShadow>
             <meshStandardMaterial color={STONE} roughness={0.85} />
@@ -216,14 +209,6 @@ function RowSigns({ portrait }) {
           <mesh geometry={plaqueGeo} material={mats[i].face} position-y={SIGN_T + 0.003} />
           <mesh geometry={plaqueGeo} material={mats[i].ghost} position-y={SIGN_T + 0.003} renderOrder={-1} />
         </group>
-        {open === street.id && (
-          <Html position={notePos} zIndexRange={[30, 0]} pointerEvents="none">
-            <div className="sign-tip" style={{ '--row': ROW_COLORS[i] }}>
-              <b>{street.title}</b>
-              <span>{street.subtitle}</span>
-            </div>
-          </Html>
-        )}
       </group>
     )
   })
