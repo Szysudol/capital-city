@@ -129,7 +129,8 @@ export default function TimeMachine() {
               style={{ '--glide': glide }}
             >
               <div className="rail">
-                {periods.map((p, n) => <i key={p} className={n <= i ? 'is-past' : ''} style={{ left: `${(n / Math.max(last, 1)) * 100}%` }} />)}
+                {/* a small notch for every year or quarter you can stop on (a taller one where each year starts) */}
+                {periods.map((p, n) => <i key={p} className={mode === 'annual' || p.endsWith('Q1') ? 'is-year' : ''} style={{ left: `${(n / Math.max(last, 1)) * 100}%` }} />)}
               </div>
               <div className="fill" style={{ transform: `scaleX(${frac})` }} />
               <div className="thumb" style={{ left: `${frac * 100}%` }}>

@@ -46,7 +46,7 @@ function Site() {
 }
 
 /** Load the data. Open on the company/year in the link if there is one;
- *  otherwise start at the first year and play through to today. */
+ *  otherwise start at the first quarter and play through to today. */
 function useStartup() {
   useEffect(() => {
     const s = useStore.getState()
@@ -54,8 +54,10 @@ function useStartup() {
       const params = new URLSearchParams(location.search)
       const linked = params.get('y') ?? ''
       const ticker = index.companies.some((c) => c.ticker === params.get('c')) ? params.get('c') : s.ticker
-      const quarterly = linked.includes('-Q') && periodsFor(index, ticker, 'quarterly').length > 0
-      const mode = quarterly ? 'quarterly' : 'annual'
+      // quarter by quarter unless the link names a year (or the company has no quarterly reports)
+      const hasQuarters = periodsFor(index, ticker, 'quarterly').length > 0
+      const linkedYear = periodsFor(index, ticker, 'annual').includes(linked)
+      const mode = hasQuarters && !linkedYear ? 'quarterly' : 'annual'
       const periods = periodsFor(index, ticker, mode)
       s.setTicker(ticker)
       useStore.setState({ mode, per100: params.get('v') === '100' })
