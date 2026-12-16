@@ -47,7 +47,6 @@ export default function Readout() {
           ))}
         </div>
       </div>
-      <Duel />
       <p className="period-sub">
         {year ? <>{company.name}’s {year.fiscalLabel} · {monthYear(year.start)} – {monthYear(year.end)}</> : <>No report yet</>}
       </p>
@@ -56,10 +55,14 @@ export default function Readout() {
         <div className="hide-phone"><dt>kept as profit</dt><dd className={m.netIncome?.value < 0 ? 'neg' : ''}><Rolling value={m.netIncome?.value ?? null} /></dd></div>
         <div className="hide-phone"><dt>built with (capex)</dt><dd><Rolling value={m.capex?.value ?? null} /></dd></div>
       </dl>
-      <button className="numbers-btn hide-phone" onClick={() => setPanelOpen(!panelOpen)} aria-expanded={panelOpen}>
-        {panelOpen ? 'Hide the numbers' : 'All the numbers'}
-        <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d={panelOpen ? 'm6 3 5 5-5 5' : 'M10 3 5 8l5 5'} /></svg>
-      </button>
+      {/* the two actions side by side: start a duel, open all the numbers */}
+      <div className="readout-actions">
+        <Duel />
+        <button className="numbers-btn hide-phone" onClick={() => setPanelOpen(!panelOpen)} aria-expanded={panelOpen}>
+          {panelOpen ? 'Hide the numbers' : 'All the numbers'}
+          <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d={panelOpen ? 'm6 3 5 5-5 5' : 'M10 3 5 8l5 5'} /></svg>
+        </button>
+      </div>
     </div>
   )
 }
