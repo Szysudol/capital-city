@@ -1,4 +1,4 @@
-# Capital City: Where Big Tech Spends
+# Capital City: Big Tech’s finances, floor by floor
 
 A free, public website that shows how big tech companies make and spend their money, year by year, as a living 3D city. Every tower is a pile of money: the taller it is, the more dollars.
 

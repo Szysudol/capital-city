@@ -69,7 +69,7 @@ export default function TopBar() {
     <header className="topbar">
       <div className="brand">
         <h1>Capital <em>City</em></h1>
-        <p className="kicker">Where Big Tech Spends</p>
+        <p className="kicker">Big Tech’s finances, floor by floor</p>
         <p className="credit-top">Made by Szymon Sudol</p>
         <p className="tagline"><span className="coin" aria-hidden="true">$</span> <span>Every tower is a pile of money: the taller, the more dollars. <b>Tap any tower</b> to see what it means and why it changed.</span></p>
       </div>

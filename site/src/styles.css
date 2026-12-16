@@ -583,7 +583,7 @@ svg { fill: currentColor; }
   .topbar { padding-top: 8px; gap: 5px; }
   .readout { top: 6px; }
   .readout-head { margin-bottom: 3px; }
-  .brand .tagline { margin-top: 9px; }
+  .brand .tagline { margin-top: 5px; } /* the subtitle takes two lines here, which already clears the year in the corner */
   .districts { margin: 0 -6px -2px; padding: 3px 6px 4px; }
   .district { height: 34px; }
   .company-row .row-title { margin-bottom: 0; }
