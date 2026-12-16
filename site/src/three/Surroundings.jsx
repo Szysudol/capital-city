@@ -12,7 +12,7 @@
 //               wind turbines and a rocket
 //   Traffic   - cars, taxis, buses and people on the move
 
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import * as THREE from 'three'
 import Many from './Many'
 import { DistrictGreen, IslandTrees } from './Nature'
@@ -33,7 +33,8 @@ import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
  * flies to another district, the one you are leaving stays drawn until it is
  * lost in the haze, so nothing vanishes in front of you.
  */
-export default function Surroundings({ low, districts }) {
+// memo: the surroundings never change with the quarter, so a new quarter skips them entirely
+export default memo(function Surroundings({ low, districts }) {
   const centers = useMemo(() => districts.map((d) => d.center), [districts])
   return (
     <group>
@@ -43,7 +44,7 @@ export default function Surroundings({ low, districts }) {
       <Coast low={low} />
     </group>
   )
-}
+})
 
 /** One district: its hill, roads, rows and plaques, landmarks, their grounds, and its traffic. */
 function DistrictCore({ district, active, low }) {

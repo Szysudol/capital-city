@@ -7,7 +7,7 @@
 // and has writing on both sides. Where a tower stands in front of a flag, the
 // flag shows faintly through it, so it can still be read.
 
-import { forwardRef, useEffect, useMemo } from 'react'
+import { forwardRef, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { easing } from 'maath'
 import * as THREE from 'three'
@@ -78,6 +78,11 @@ function wrap(ctx, text, width, height, max) {
   return { text: [text], size: 36 }
 }
 
+// how many flags may be repainted (and sent to the graphics chip) in one frame
+const PAINTS_PER_FRAME = 3
+const budget = { frame: -1, left: 0 }
+let fontReady = false // once the flag font has loaded, flags only repaint when their writing changes
+
 const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
   const row = STREETS.findIndex((s) => s.metrics.includes(metric))
   const selected = useStore((s) => s.selected === metric)
@@ -88,6 +93,9 @@ const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
     const canvas = document.createElement('canvas')
     canvas.width = LAYOUT_W * SHARP
     canvas.height = LAYOUT_H * SHARP
+    // a plain (CPU) canvas: handing it to the graphics chip is a quick copy, where a
+    // GPU-drawn one makes the browser stop and sync, a visible hitch every quarter
+    canvas.getContext('2d', { willReadFrequently: true })
     const tex = new THREE.CanvasTexture(canvas)
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 8
@@ -104,19 +112,36 @@ const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
     return { tex, cloth, ghost }
   }, [])
 
-  // Repaint when the amount changes, and once the font has loaded.
+  // Repaint when the writing changes, and once the font has loaded. Only a
+  // changed flag is repainted, and while playing through time the repaints are
+  // spread out (a few flags a frame), so a new quarter doesn't land all at once.
+  const pending = useRef(null)
+  const painted = useRef(null)
   useEffect(() => {
+    const amount = value == null ? 'n/a' : per100 ? perHundred(value) : money(value)
+    const key = `${metric}|${amount}|${value < 0}|${row}`
+    const draw = (force) => {
+      if (!force && painted.current === key) return
+      painted.current = key
+      paint(tex.image.getContext('2d', { willReadFrequently: true }), { metric, value, row, per100 })
+      tex.needsUpdate = true
+    }
+    if (painted.current === null) draw() // the first painting is right away, so no flag is ever blank
+    else pending.current = draw
     let live = true
-    const draw = () => { if (live) { paint(tex.image.getContext('2d'), { metric, value, row, per100 }); tex.needsUpdate = true } }
-    draw()
-    document.fonts?.load(`700 100px ${FONT}`).then(draw)
+    if (!fontReady) document.fonts?.load(`700 100px ${FONT}`).then(() => { fontReady = true; if (live) pending.current = () => draw(true) })
     return () => { live = false }
   }, [metric, value, row, per100, tex])
 
   useEffect(() => () => { tex.dispose(); cloth.dispose(); ghost.dispose() }, [tex, cloth, ghost])
 
   // Fade with its tower when another one is picked.
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
+    if (pending.current) {
+      const frame = state.clock.elapsedTime
+      if (budget.frame !== frame) { budget.frame = frame; budget.left = PAINTS_PER_FRAME }
+      if (budget.left > 0) { budget.left--; const draw = pending.current; pending.current = null; draw() }
+    }
     easing.damp(cloth, 'opacity', anySelected && !selected ? 0.15 : 1, 0.2, Math.min(dt, 1 / 30))
     ghost.opacity = cloth.opacity * 0.5
   })

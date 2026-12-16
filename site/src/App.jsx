@@ -70,15 +70,18 @@ function useStartup() {
   }, [])
 }
 
-/** Keep ?c=NVDA&y=2024 (plus &v=100 in the per-$100 view) in the address bar so any view can be shared as a link. */
+/** Keep ?c=NVDA&y=2024 (plus &v=100 in the per-$100 view) in the address bar so any view can be shared as a link.
+ *  It listens to the store directly, so a new quarter doesn't re-render the whole page (and the whole city with it). */
 function useShareableUrl() {
-  const ticker = useStore((s) => s.ticker)
-  const period = useStore((s) => s.period)
-  const per100 = useStore((s) => s.per100)
   useEffect(() => {
-    if (!period) return
-    history.replaceState(null, '', `?c=${ticker}&y=${period}${per100 ? '&v=100' : ''}`)
-  }, [ticker, period, per100])
+    let last = ''
+    const sync = ({ ticker, period, per100 }) => {
+      const url = period ? `?c=${ticker}&y=${period}${per100 ? '&v=100' : ''}` : ''
+      if (url && url !== last) { last = url; history.replaceState(null, '', url) }
+    }
+    sync(useStore.getState())
+    return useStore.subscribe(sync)
+  }, [])
 }
 
 /** If the 3D city crashes for any reason, say so instead of leaving a blank screen. */
