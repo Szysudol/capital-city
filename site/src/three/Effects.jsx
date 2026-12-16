@@ -4,8 +4,17 @@
 
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
+import { useEffect, useState } from 'react'
 
 export default function Effects() {
+  // Rebuild the effects twice in the first seconds, the way any click used to: on some first visits
+  // they were set up before the city was ready and did nothing, so the city kept its plainer look
+  // until the first click redrew them.
+  const [, rebuild] = useState(0)
+  useEffect(() => {
+    const t = [setTimeout(() => rebuild(1), 600), setTimeout(() => rebuild(2), 2500)]
+    return () => t.forEach(clearTimeout)
+  }, [])
   return (
     <EffectComposer multisampling={4}>
       {/* full resolution: at half resolution the shading shimmered along edges as the camera moved */}

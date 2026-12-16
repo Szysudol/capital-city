@@ -5,7 +5,7 @@
 // that sky, soft contact shading where things meet, and haze in the distance.
 // The camera glides in on arrival and flies to whatever you tap.
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { easing } from 'maath'
@@ -14,7 +14,6 @@ import Building from './Building'
 import SkyDome from './SkyDome'
 import Surroundings from './Surroundings'
 
-const Effects = lazy(() => import('./Effects'))
 import { facingFor, HILL, HOME_DIR, live, MAX_HEIGHT, motion, origin } from './layout'
 import { applyGlows, night } from './night'
 import { districtOf, SCENE, STREETS } from '../theme'
@@ -39,6 +38,16 @@ export default function Scene() {
   const selected = useStore((s) => s.selected)
   const traveling = useStore((s) => s.traveling)
   const hemi = useRef(), sunLight = useRef()
+  // The extra effects are downloaded separately (phones never need them). They are switched on only once
+  // the download is done, as a change to this whole scene: added from inside a <Suspense> they sometimes
+  // sat there unused, and the city kept its plainer look until the first click redrew everything.
+  const [Effects, setEffectsModule] = useState(null)
+  useEffect(() => {
+    if (!effects || Effects) return
+    let live = true
+    import('./Effects').then((m) => { if (live) setEffectsModule(() => m.default) })
+    return () => { live = false }
+  }, [effects, Effects])
 
   return (
     <>
@@ -103,7 +112,7 @@ export default function Scene() {
         onStart={() => setAutoRotate(false)} // stop spinning once the visitor takes over
       />
 
-      {effects && <Suspense fallback={null}><Effects /></Suspense>}
+      {effects && Effects && <Effects />}
     </Canvas>
     </>
   )
