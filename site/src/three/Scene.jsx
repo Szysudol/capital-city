@@ -18,7 +18,7 @@ import Surroundings from './Surroundings'
 const Effects = lazy(() => import('./Effects'))
 import { facingFor, HILL, HOME_DIR, live, MAX_HEIGHT, origin } from './layout'
 import { districtOf, SCENE, STREETS } from '../theme'
-import { qualityTier } from '../lib/device'
+import { isPhone, qualityTier } from '../lib/device'
 import { shown, useCompanyYear, useStore } from '../store'
 
 // Where the sun is: low in the west-ish sky, about 28 degrees up.
@@ -28,11 +28,13 @@ const haze = { lift: 0 }
 
 export default function Scene() {
   const [tier] = useState(qualityTier)
-  const low = tier === 'low'
-  // Draw at the screen's own sharpness, up to 2x, so the writing on the flags stays crisp on phones
-  // (phones are 3x; 1.25x here made the flags blurry once stretched to fit)
-  const [dpr, setDpr] = useState(Math.min(window.devicePixelRatio || 1, 2))
-  const [effects, setEffects] = useState(!low) // extra shading and glow, on stronger devices only
+  const low = tier !== 'high'
+  // Sharpness: phones draw at up to 2x, so the small writing on the flags stays crisp on their tiny,
+  // dense screens; computers at up to 1.5x (plenty on a big screen, and far lighter on a laptop's
+  // graphics); 1x with no graphics chip at all.
+  const [dpr, setDpr] = useState(() => tier === 'minimal' ? 1 : Math.min(window.devicePixelRatio || 1, isPhone() ? 2 : 1.5))
+  const [effects, setEffects] = useState(tier === 'high') // extra shading and glow, on stronger devices only
+  const [shadows, setShadows] = useState(tier !== 'minimal')
   const [autoRotate, setAutoRotate] = useState(true)
   const selected = useStore((s) => s.selected)
   const traveling = useStore((s) => s.traveling)
@@ -41,13 +43,19 @@ export default function Scene() {
     <>
     <Canvas
       dpr={dpr}
-      shadows="percentage"
+      shadows={shadows ? 'percentage' : false}
       gl={{ antialias: !effects, toneMappingExposure: 0.95 }}
       camera={{ position: [5, 9, 16], fov: 36, near: 0.5, far: 1200 }}
       onPointerMissed={() => useStore.getState().select(null)}
     >
-      {/* If the frame rate drops, switch off the extras, then lower the resolution a step at a time (never below 1.5x, so the flags stay readable) */}
-      <PerformanceMonitor onDecline={() => (effects ? setEffects(false) : setDpr((d) => (d > 1.5 ? Math.max(1.5, d - 0.25) : d)))} />
+      {/* If the frame rate drops, back off one step at a time until it runs smoothly: the extra effects,
+          then the sharpness down to 1x, then the shadows, then a last drop in sharpness */}
+      <PerformanceMonitor onDecline={() => {
+        if (effects) setEffects(false)
+        else if (dpr > 1) setDpr(Math.max(1, dpr - 0.25))
+        else if (shadows) setShadows(false)
+        else if (dpr > 0.75) setDpr(0.75)
+      }} />
 
       <SkyDome sun={SUN} />
       {/* Haze around the district you are in: the rest of the island fades away (see FocusFog) */}
