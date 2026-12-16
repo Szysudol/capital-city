@@ -33,7 +33,7 @@ function paint(ctx, { metric, value, row, per100 }) {
   const ink = ROW_COLORS[row] ?? ROW_COLORS[0]
   ctx.setTransform(SHARP, 0, 0, SHARP, 0, 0)
   ctx.clearRect(0, 0, W, H)
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = value < 0 ? '#ffd9de' : '#ffffff' // a below-zero amount gets a faint pink cloth
   ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = ink
   ctx.fillRect(0, 0, W, 22)            // the row's colour along the top

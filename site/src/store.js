@@ -23,7 +23,7 @@ export const useStore = create((set, get) => ({
   selected: null,       // metric id of the selected building
   hovered: null,
   sheetOpen: false,     // phone only: is the details sheet pulled up?
-  panelOpen: typeof window !== 'undefined' && window.innerWidth >= 1280, // desktop: numbers panel
+  panelOpen: false,     // desktop: numbers panel (closed until the visitor opens it or taps a tower)
   speed: 1,             // time machine speed: 1, 2 or 4
   traveling: false,     // true while the camera flies to another district
   per100: false,        // show every tower per $100 of sales (so companies can be compared) instead of in dollars

@@ -155,7 +155,7 @@ svg { fill: currentColor; }
 }
 @keyframes now-in { from { transform: translateX(14px) scale(0.92); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.period { font-family: var(--display); font-weight: 700; font-size: var(--p); line-height: 0.95; letter-spacing: -0.01em; display: inline-flex; overflow: hidden; padding: 0 2px 4px; font-variant-numeric: tabular-nums; }
+.period { font-family: var(--display); font-weight: 700; font-size: var(--p); line-height: 0.95; letter-spacing: -0.01em; display: inline-flex; overflow: hidden; padding: 0.12em 2px 4px; margin-top: -0.12em; font-variant-numeric: tabular-nums; } /* room above for the Q of a quarter, which stands taller than the digits (the clip is for the rolling digits) */
 .digit { display: inline-block; animation: roll 0.55s var(--spring) both; }
 .period-sub { margin: 2px 0 10px; font-size: 12px; color: var(--muted); }
 .headline-stats { margin: 0; display: grid; gap: 2px; justify-items: end; }
