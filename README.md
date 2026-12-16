@@ -18,7 +18,7 @@ Every building's height is a real dollar figure from the company's SEC filings, 
 - **Cloud Heights (software & AI):** Oracle, Salesforce, Adobe, Palantir, Anthropic. They sell software, cloud and AI to businesses and governments.
 - **Launch Point (consumer & space):** Netflix, Uber, Airbnb, Tesla, SpaceX. Brands people pay directly (SpaceX mostly through Starlink internet), plus the rockets.
 
-Each district has five companies, so the comparisons between neighbours are fair: a company is grouped with the ones whose money works the same way. Each neighborhood button has its own little icon (`site/public/icons/`) and a coloured tag naming the kind of company, under a "Neighborhoods" heading, and a card names the neighborhood while the camera flies there.
+Each district has five companies, so the comparisons between neighbours are fair: a company is grouped with the ones whose money works the same way. Each neighborhood button has its own plain black icon (`site/public/icons/`) and a coloured tag naming the kind of company, under a "Neighborhoods" heading (the companies row has a "Companies" heading too), and a card names the neighborhood while the camera flies there.
 
 Some histories are shorter: Broadcom from 2018 (when today's Broadcom Inc. started filing), Uber from 2019, Palantir from 2020, Airbnb from 2021, and Anthropic and SpaceX from 2023 (see below). The time machine only plays through the years the chosen company has numbers for. Still to come: a compare view, the rising/falling board, category and big-picture insights, and weekly auto-updates. See [the build plan](#roadmap).
 

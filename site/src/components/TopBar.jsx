@@ -29,7 +29,7 @@ export default function TopBar() {
         <p className="tagline"><span className="coin" aria-hidden="true">$</span> <span>Every tower is a pile of money: the taller, the more dollars. <b>Tap any tower</b> to see what it means and why it changed.</span></p>
       </div>
       <div className="hoods">
-      <p className="hoods-title" id="hoods-title">Neighborhoods <span>· each one is a different kind of company</span></p>
+      <p className="row-title" id="hoods-title">Neighborhoods <span>· one for each category of company</span></p>
       <nav className="districts" aria-labelledby="hoods-title">
         {DISTRICTS.map((d) => {
           const list = inDistrict(d)
@@ -66,7 +66,9 @@ export default function TopBar() {
           </span>
         </div>
       )}
-      <nav className="tiles" aria-label="Choose a company">
+      <div className="company-row">
+      <p className="row-title" id="companies-title">Companies <span>· the ones you can choose here</span></p>
+      <nav className="tiles" aria-labelledby="companies-title">
         {inDistrict(here).map((c, n) => (
           <button
             key={c.ticker}
@@ -87,6 +89,7 @@ export default function TopBar() {
           </button>
         ))}
       </nav>
+      </div>
     </header>
   )
 }
