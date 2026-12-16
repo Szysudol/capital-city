@@ -166,7 +166,7 @@ svg { fill: currentColor; }
 /* the duel: a button under the company's name, then "vs <rival>" with an x */
 /* the row just above the time machine: the credit on the left (phones), Duel on the right */
 .dock-bar { position: relative; }
-.dock-top { position: absolute; left: 4px; right: 4px; bottom: calc(100% + 8px); display: flex; align-items: center; justify-content: flex-end; gap: 8px; pointer-events: none; }
+.dock-top { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); display: flex; align-items: center; justify-content: flex-end; gap: 8px; pointer-events: none; }
 .dock-top > * { pointer-events: auto; }
 .made-by-top { display: none; margin-right: auto; padding: 5px 11px; border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--shadow); font-size: 12px; }
 .readout-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
@@ -206,14 +206,14 @@ svg { fill: currentColor; }
 .dock > * { pointer-events: auto; }
 .dock-bar {
   width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 3px;
-  padding: 8px 16px 5px; border-radius: 20px;
+  padding: 5px 16px 2px; border-radius: 18px;
   background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   border: 1px solid rgba(255,255,255,0.85); box-shadow: var(--shadow);
   animation: rise 0.8s 0.35s var(--smooth) both;
 }
 .caption {
   margin: 0; text-align: center;
-  font-family: var(--display); font-weight: 600; font-size: 15px; line-height: 1.3; letter-spacing: -0.01em;
+  font-family: var(--display); font-weight: 600; font-size: 14px; line-height: 1.25; letter-spacing: -0.01em;
   animation: caption-in 0.7s var(--smooth) both;
 }
 .dock-controls { display: flex; align-items: center; gap: 14px; }
@@ -227,7 +227,7 @@ svg { fill: currentColor; }
 .transport .ghost:hover { background: rgba(0,0,0,0.05); color: var(--text); }
 .transport .ghost:active { transform: scale(0.88); }
 .play {
-  position: relative; width: 34px; height: 34px; margin: 0 2px; border-radius: 50%; display: grid; place-items: center;
+  position: relative; width: 30px; height: 30px; margin: 0 2px; border-radius: 50%; display: grid; place-items: center;
   background: var(--text); color: #fff;
   box-shadow: 0 4px 10px rgba(0,0,0,0.18);
   transition: transform 0.35s var(--spring), box-shadow 0.3s;
@@ -468,12 +468,12 @@ svg { fill: currentColor; }
   .headline-stats dd { font-size: 13px; min-width: 0; }
 
   .dock { left: 8px; right: 8px; bottom: calc(var(--sheet-peek) + 6px + env(safe-area-inset-bottom)); gap: 6px; }
-  .dock-bar { padding: 6px 12px 3px; border-radius: 18px; gap: 1px; }
-  .caption { font-size: 14px; min-height: 2.6em; display: flex; align-items: center; justify-content: center; } /* room for two lines, so the city doesn't jump when a headline wraps */
+  .dock-bar { padding: 4px 12px 1px; border-radius: 16px; gap: 0; }
+  .caption { font-size: 13px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; } /* room for two lines, so the city doesn't jump when a headline wraps */
   .dock-controls { gap: 10px; }
   .transport { margin-left: -4px; }
   .transport .ghost { width: 26px; height: 26px; }
-  .play { width: 32px; height: 32px; }
+  .play { width: 28px; height: 28px; }
   .mode button { padding: 5px 8px; font-size: 11.5px; }
   .made-by { margin-left: auto; padding: 5px 10px; font-size: 11px; }
   
@@ -702,3 +702,6 @@ svg { fill: currentColor; }
   .duel-menu { width: min(300px, calc(100vw - 24px)); }
 }
 .app.is-night .selected mark { background: linear-gradient(transparent 55%, rgba(255, 214, 90, 0.38) 55%); color: #fff; }
+
+/* the credit above the time machine sits at the box's left edge (the phone rule above centres the bottom credit) */
+.dock-top .made-by-top { margin-left: 0; margin-right: auto; }
