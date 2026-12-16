@@ -6,7 +6,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { monthYear } from '../lib/format'
-import Rolling from '../lib/Rolling'
 import { periodLabel, useCompanyYear, useStore } from '../store'
 import { DISTRICTS } from '../theme'
 
@@ -30,7 +29,6 @@ export default function Readout() {
   }, [shown])
   if (!shown) return null
   const label = periodLabel(period)
-  const m = year?.metrics ?? {}
 
   return (
     <div className="readout" ref={box}>
@@ -50,11 +48,6 @@ export default function Readout() {
       <p className="period-sub">
         {year ? <>{company.name}’s {year.fiscalLabel} · {monthYear(year.start)} – {monthYear(year.end)}</> : <>No report yet</>}
       </p>
-      <dl className="headline-stats">
-        <div><dt>brought in</dt><dd><Rolling value={m.revenue?.value ?? null} /></dd></div>
-        <div className="hide-phone"><dt>kept as profit</dt><dd className={m.netIncome?.value < 0 ? 'neg' : ''}><Rolling value={m.netIncome?.value ?? null} /></dd></div>
-        <div className="hide-phone"><dt>built with (capex)</dt><dd><Rolling value={m.capex?.value ?? null} /></dd></div>
-      </dl>
       <div className="readout-actions">
         <button className="numbers-btn hide-phone" onClick={() => setPanelOpen(!panelOpen)} aria-expanded={panelOpen}>
           {panelOpen ? 'Hide the numbers' : 'All the numbers'}
