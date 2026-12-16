@@ -215,7 +215,7 @@ function CameraRig() {
     const vertical = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fh / size.height))
     const horizontal = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fw / size.height))
     // Fit the towers snugly: half their width across, and half their height up and down.
-    const across = portrait ? 3.6 : 6.0, up = portrait ? 5.3 : 4.3
+    const across = portrait ? 3.6 : 6.0, up = portrait ? 7.0 : 4.3 // up includes room for the label on the tallest tower
     const dist = Math.max(across / Math.sin(horizontal / 2), up / Math.sin(vertical / 2))
     const dir = new THREE.Vector3(...(portrait ? HOME_DIR.portrait : HOME_DIR.wide)).normalize()
     const [cx, cz] = district?.center ?? [0, 0]

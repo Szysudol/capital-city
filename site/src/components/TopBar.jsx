@@ -1,8 +1,35 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { districtFor, useStore } from '../store'
 import { DISTRICTS } from '../theme'
 
 const icon = (d) => `${import.meta.env.BASE_URL}icons/${d.id}.svg`
+
+/** For a row that scrolls sideways: fade only the edge that has more buttons past it (data-more="left", "right",
+ *  "both" or nothing), and let a mouse wheel scroll it sideways too. */
+function useSideScroll(deps) {
+  const ref = useRef()
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const update = () => {
+      const left = el.scrollLeft > 2, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2
+      el.dataset.more = left && right ? 'both' : left ? 'left' : right ? 'right' : ''
+    }
+    const wheel = (e) => {
+      if (el.scrollWidth <= el.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+      e.preventDefault()
+      el.scrollLeft += e.deltaY
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    el.addEventListener('wheel', wheel, { passive: false })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    for (const c of el.children) ro.observe(c)
+    return () => { el.removeEventListener('scroll', update); el.removeEventListener('wheel', wheel); ro.disconnect() }
+  }, deps) // eslint-disable-line react-hooks/exhaustive-deps
+  return ref
+}
 
 /** Title, the four districts (each one a kind of company), and the companies in the one you are in (rows scroll sideways on phones). */
 export default function TopBar() {
@@ -15,6 +42,12 @@ export default function TopBar() {
   const inDistrict = (d) => index?.companies.filter((c) => c.category === d.category) ?? []
   // a card naming the neighborhood you're flying to, shown for the length of the flight
   const [arriving, setArriving] = useState(null)
+  const hoodRow = useSideScroll([index])
+  const companyRow = useSideScroll([index, here?.id])
+  // bring the chosen company's button into view if it's scrolled off the edge
+  useEffect(() => {
+    companyRow.current?.querySelector('.tile.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+  }, [ticker, companyRow])
   useEffect(() => {
     if (!arriving) return
     const id = setTimeout(() => setArriving(null), 2600)
@@ -30,7 +63,7 @@ export default function TopBar() {
       </div>
       <div className="hoods">
       <p className="row-title" id="hoods-title">Neighborhoods <span>· one for each category of company</span></p>
-      <nav className="districts" aria-labelledby="hoods-title">
+      <nav className="districts" ref={hoodRow} aria-labelledby="hoods-title">
         {DISTRICTS.map((d) => {
           const list = inDistrict(d)
           return (
@@ -68,7 +101,7 @@ export default function TopBar() {
       )}
       <div className="company-row">
       <p className="row-title" id="companies-title">Companies <span>· the ones you can choose here</span></p>
-      <nav className="tiles" aria-labelledby="companies-title">
+      <nav className="tiles" ref={companyRow} aria-labelledby="companies-title">
         {inDistrict(here).map((c, n) => (
           <button
             key={c.ticker}

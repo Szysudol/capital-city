@@ -87,9 +87,12 @@ svg { fill: currentColor; }
 .tiles {
   display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
   padding: 6px 6px 12px; margin: -6px;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
 }
+/* Rows that scroll sideways fade only at an edge with more buttons past it, so the last one is never left faded */
+:is(.tiles, .districts)[data-more="right"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+:is(.tiles, .districts)[data-more="left"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px); mask-image: linear-gradient(90deg, transparent, #000 30px); }
+:is(.tiles, .districts)[data-more="both"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent); }
+:is(.tiles, .districts) { overscroll-behavior-x: contain; }
 .tiles::-webkit-scrollbar { display: none; }
 /* Wide screens: a district with many companies wraps onto a second line instead of hiding them off the edge */
 @media (min-width: 901px) {
@@ -505,7 +508,7 @@ svg { fill: currentColor; }
 [data-d="heights"] .district-name { translate: -0.007em 0; } /* its round C needs almost none of the nudge the other names get */
 @media (max-width: 900px) {
   .row-title, .row-title span { font-size: 10px; }
-  .districts { gap: 5px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+  .districts { gap: 5px; }
   .district { height: 38px; padding: 0 9px 0 9px; border-radius: 10px; gap: 6px; }
   .district-icon { width: 20px; height: 20px; }
   .district-name { font-size: 11.5px; }
