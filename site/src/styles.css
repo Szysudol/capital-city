@@ -273,6 +273,11 @@ svg { fill: currentColor; }
   background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   border: 1px solid rgba(255,255,255,0.85); box-shadow: var(--shadow); } /* a pill like the switches, so it reads over the city */
 .made-by b { color: var(--text); font-weight: 650; }
+/* the credit links to the maker's LinkedIn */
+.made-by { text-decoration: none; cursor: pointer; transition: color 0.15s; }
+.made-by:hover b, .made-by:focus-visible b { text-decoration: underline; text-underline-offset: 2px; }
+.brand .credit-top a { color: inherit; text-decoration: none; pointer-events: auto; }
+.brand .credit-top a:hover { text-decoration: underline; }
 
 /* ---------- Details panel (floating card on the right on desktop) ---------- */
 .panel {
