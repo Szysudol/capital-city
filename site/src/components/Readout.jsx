@@ -55,9 +55,7 @@ export default function Readout() {
         <div className="hide-phone"><dt>kept as profit</dt><dd className={m.netIncome?.value < 0 ? 'neg' : ''}><Rolling value={m.netIncome?.value ?? null} /></dd></div>
         <div className="hide-phone"><dt>built with (capex)</dt><dd><Rolling value={m.capex?.value ?? null} /></dd></div>
       </dl>
-      {/* the two actions side by side: start a duel, open all the numbers */}
       <div className="readout-actions">
-        <Duel />
         <button className="numbers-btn hide-phone" onClick={() => setPanelOpen(!panelOpen)} aria-expanded={panelOpen}>
           {panelOpen ? 'Hide the numbers' : 'All the numbers'}
           <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d={panelOpen ? 'm6 3 5 5-5 5' : 'M10 3 5 8l5 5'} /></svg>
@@ -72,7 +70,7 @@ export default function Readout() {
  * lot, on one shared scale. Shows "Duel" to start one, or "vs <company>" with an
  * x to end it. The list has every company, by neighborhood.
  */
-function Duel() {
+export function Duel() {
   const index = useStore((s) => s.index)
   const ticker = useStore((s) => s.ticker)
   const rival = useStore((s) => s.rival)
@@ -107,7 +105,7 @@ function Duel() {
         </button>
       )}
       {open && (
-        <div className="duel-menu" role="menu">
+        <div className="duel-menu" role="menu">{/* opens upwards: the button sits just above the time machine */}
           <p className="duel-title">Duel against…</p>
           {DISTRICTS.map((d) => {
             const list = index.companies.filter((c) => c.category === d.category && c.ticker !== ticker).sort((a, b) => a.name.localeCompare(b.name))

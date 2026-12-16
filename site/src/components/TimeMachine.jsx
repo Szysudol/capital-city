@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { periodLabel, periodsFor, useCompanyYear, useStore } from '../store'
 import { headline } from '../lib/headline'
 import { moments } from '../lib/moments'
+import { Duel } from './Readout'
 
 const STEP_MS = { annual: 1500, quarterly: 800 }
 const SPEEDS = [1, 2, 4]
@@ -94,6 +95,11 @@ export default function TimeMachine() {
   return (
     <section className="dock" aria-label="Time machine">
       <div className="dock-bar">
+        {/* just above the box: the credit (phones only; on a computer it stays down by the switches) and Duel */}
+        <div className="dock-top">
+          <a className="made-by made-by-top" href="https://www.linkedin.com/in/szymonpsudol/" target="_blank" rel="noopener noreferrer" title="Szymon Sudol on LinkedIn">Made by <b>Szymon Sudol</b></a>
+          <Duel />
+        </div>
         <p className="caption" key={line} aria-live="polite">
           {here && <span className={`moment-tag is-${here.kinds[0]}`}>★ {here.labels.join(' · ')}</span>}
           {line}

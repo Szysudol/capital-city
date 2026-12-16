@@ -194,7 +194,8 @@ function useDistricts(district, traveling) {
 function measureFreeSpace(panelOpen, sheetOpen) {
   const H = innerHeight, W = innerWidth
   const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0
-  const dock = document.querySelector('.dock')?.getBoundingClientRect().top ?? H
+  // the time machine, and the Duel row that floats just above it
+  const dock = Math.min(document.querySelector('.dock')?.getBoundingClientRect().top ?? H, document.querySelector('.dock-top')?.getBoundingClientRect().top ?? H)
   const panel = document.querySelector('.panel')
   const desktop = W > 900
   const right = W > 1100 && panelOpen && panel ? panel.offsetWidth + 24 : 0
