@@ -100,8 +100,13 @@ function SelectedCard({ metric }) {
   const c = change(v, value(prev, metric))
   const accent = meta?.style.accent
   const card = useRef()
-  // bring the card into view whenever a different item is picked
-  useEffect(() => { card.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [metric])
+  // whenever a different item is picked, scroll the panel back to its very top: the company name, then this card right under it
+  useEffect(() => {
+    for (let el = card.current?.parentElement; el; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) el.scrollTo({ top: 0, behavior: 'smooth' })
+      if (el.classList.contains('panel')) break
+    }
+  }, [metric])
 
   // Written notes for this period (in quarter view, the notes for that whole year show too)
   const context = (written?.entries ?? []).filter((w) =>
