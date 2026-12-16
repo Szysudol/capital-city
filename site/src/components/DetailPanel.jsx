@@ -94,7 +94,7 @@ export default function DetailPanel() {
 
         {selected && <SelectedCard key={selected} metric={selected} />}
 
-        {!selected && <p className="tip">Tap any tower (or a row below) to see what it means in plain English and why it changed.</p>}
+        {!selected && <p className="tip">Tap any tower to see what it means in plain English and why it changed.</p>}
 
         {STREETS.map((street) => (
           <section key={street.id} className="metric-list">
