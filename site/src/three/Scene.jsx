@@ -64,7 +64,7 @@ export default function Scene() {
       <FocusFog />
       {/* Reflections and soft light come from the same sky, so the glass mirrors it */}
       <Environment resolution={128} frames={1} environmentIntensity={0.85}>
-        <SkyDome sun={SUN} />
+        <SkyDome sun={SUN} still />
       </Environment>
       <hemisphereLight ref={hemi} args={[SCENE.sky, SCENE.bounce, 0.45]} />
       <NightRig hemi={hemi} sun={sunLight} />

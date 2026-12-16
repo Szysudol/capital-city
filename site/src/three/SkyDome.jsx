@@ -13,7 +13,9 @@ import * as THREE from 'three'
 import { SCENE } from '../theme'
 import { night } from './night'
 
-export default function SkyDome({ sun }) {
+/** still: the copy used for the glass's reflections. It always shows the day sky (at night the
+ *  reflections are simply dimmed), so whenever that snapshot is retaken it looks the same. */
+export default function SkyDome({ sun, still = false }) {
   const material = useMemo(() => new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -62,7 +64,7 @@ export default function SkyDome({ sun }) {
       }`,
   }), [sun])
   return (
-    <mesh material={material} renderOrder={-1} frustumCulled={false} onBeforeRender={(renderer, scene) => matchHaze(renderer, scene, material)}>
+    <mesh material={material} renderOrder={-1} frustumCulled={false} onBeforeRender={(renderer, scene) => matchHaze(renderer, scene, material, still)}>
       <sphereGeometry args={[900, 48, 24]} />
     </mesh>
   )
@@ -74,12 +76,12 @@ const DAY = { top: new THREE.Color(SCENE.skyTop), mid: new THREE.Color(SCENE.sky
 const NIGHT = { top: new THREE.Color(SCENE.nightTop), mid: new THREE.Color(SCENE.nightMid), horizon: new THREE.Color(SCENE.nightFog), glow: new THREE.Color(SCENE.moonGlow) }
 
 /** Same colour space three.js uses for the fog (see getUnlitUniformColorSpace in three.js). */
-function matchHaze(renderer, scene, material) {
+function matchHaze(renderer, scene, material, still) {
   const u = material.uniforms
-  if (u.night.value !== night.t) {
+  if (!still && u.night.value !== night.t) {
     u.night.value = night.t
     for (const k of ['top', 'mid', 'horizon', 'glow']) u[k].value.copy(DAY[k]).lerp(NIGHT[k], night.t)
   }
   const space = renderer.getRenderTarget() ? THREE.ColorManagement.workingColorSpace : renderer.outputColorSpace
-  ;(scene.fog?.color ?? fogColor).getRGB(material.uniforms.haze.value, space)
+  ;(still ? fogColor : scene.fog?.color ?? fogColor).getRGB(material.uniforms.haze.value, space)
 }

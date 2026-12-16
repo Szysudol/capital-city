@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react'
+import { Component, lazy, memo, Suspense, useEffect, useState } from 'react'
 import { periodsFor, useStore } from './store'
 import { hasWebGL, useReducedMotion } from './lib/device'
 import TopBar from './components/TopBar'
@@ -7,7 +7,9 @@ import DetailPanel from './components/DetailPanel'
 import Readout from './components/Readout'
 
 // The 3D city is downloaded separately, after the page is already usable.
-const Scene = lazy(() => import('./three/Scene'))
+// memo: the 3D city reads what it needs from the store itself, so the page around it redrawing
+// (night, the panel opening, the background tint) never redraws the whole city
+const Scene = memo(lazy(() => import('./three/Scene')))
 
 /** The site is a moving 3D city, so it only opens with motion allowed and 3D graphics available. */
 export default function App() {
