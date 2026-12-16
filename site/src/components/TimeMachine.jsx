@@ -157,7 +157,7 @@ export default function TimeMachine() {
           <button aria-pressed={mode === 'quarterly'} onClick={() => setMode('quarterly')} disabled={!hasQuarters}
             title={hasQuarters ? undefined : 'No quarterly reports filed yet'}>Quarter</button>
         </div>
-        <span className="made-by">Made by <b>Szymon</b></span>
+        <span className="made-by">Made by <b>Szymon Sudol</b></span>
       </div>
     </section>
   )

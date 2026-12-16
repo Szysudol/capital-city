@@ -402,8 +402,8 @@ svg { fill: currentColor; }
   .hide-phone { display: none !important; }
   .topbar { padding: 12px 12px 0; gap: 10px; }
   .brand { padding-right: calc(var(--readout-w, 112px) + 10px); } /* clear of the year, company and takings in the corner */
-  .brand h1 { font-size: 31px; }
-  .brand .kicker { font-size: 10px; }
+  .brand h1 { font-size: min(40px, calc((100vw - 34px - var(--readout-w, 112px)) / 6.2)); height: 40px; } /* as big as fits beside the year; the same height always, so the box below stays clear of the corner */
+  .brand .kicker { font-size: 12.5px; letter-spacing: 0.12em; }
   .brand .tagline { font-size: 11.5px; padding: 6px 11px 6px 6px; max-width: 300px; border-radius: 12px; }
   .brand .tagline .coin { width: 18px; height: 18px; font-size: 11px; }
   .tiles { max-width: none; }
@@ -550,7 +550,7 @@ svg { fill: currentColor; }
   :root { --sheet-peek: 44px; }
   .topbar { padding: 8px 12px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding-right: calc(var(--readout-w, 150px) + 24px); }
   .brand { padding-right: 0; align-self: center; }
-  .brand h1 { font-size: 24px; }
+  .brand h1 { font-size: 24px; height: auto; }
   .brand .kicker, .brand .tagline { display: none; }
   .hoods { align-self: center; }
   .row-title { display: none; }
@@ -578,14 +578,13 @@ svg { fill: currentColor; }
 }
 
 /* The "Made by" credit sits beside the switches at the bottom; on a phone there's no room there, so it moves under the title */
-.brand .credit-top { display: none; margin: 3px 0 0; font-size: 11px; color: var(--muted); }
-.brand .credit-top b { color: var(--text); font-weight: 650; }
+.brand .credit-top { display: none; margin: 3px 0 0; font-size: 12px; color: var(--muted); } /* all in the same light grey */
 @media (max-width: 600px), (max-height: 520px) and (orientation: landscape) {
   .brand .credit-top { display: block; }
   .dock-foot .made-by { display: none; }
 }
 /* Phones: the explainer runs the full width, under the year and company in the corner, so it takes two lines, not four */
 @media (max-width: 600px) {
-  .brand .tagline { width: auto; max-width: none; margin: 22px calc(-1 * (var(--readout-w, 112px) + 10px)) 0 0; padding: 6px 10px; font-size: 11px; line-height: 1.35; }
+  .brand .tagline { width: auto; max-width: none; margin: 12px calc(-1 * (var(--readout-w, 112px) + 10px)) 0 0; padding: 6px 10px; font-size: 11px; line-height: 1.35; }
   .brand .tagline .coin { display: none; } /* room for the words, so they fit on two lines */
 }
