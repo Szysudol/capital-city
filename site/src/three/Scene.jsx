@@ -11,7 +11,6 @@ import { Environment, OrbitControls, PerformanceMonitor } from '@react-three/dre
 import { easing } from 'maath'
 import * as THREE from 'three'
 import Building from './Building'
-import { POLE } from './Flag'
 import SkyDome from './SkyDome'
 import Surroundings from './Surroundings'
 
@@ -202,7 +201,7 @@ function CameraRig() {
   const flight = useRef(null)
   const home = useRef(null)
   const offset = useRef({ x: 0, y: 0, goalX: 0, goalY: 0 })
-  const freeMid = useRef(null) // the middle of the free space, top to bottom, in pixels
+  const freeBottom = useRef(null) // the bottom of the free space (the top of the bar at the bottom), in pixels
   const first = useRef(true)
   const introDone = useRef(false)
   const travel = useRef(null)
@@ -231,13 +230,15 @@ function CameraRig() {
     const dist = Math.max(across / Math.sin(horizontal / 2), up / Math.sin(vertical / 2))
     const dir = new THREE.Vector3(...(portrait ? HOME_DIR.portrait : HOME_DIR.wide)).normalize()
     const [cx, cz] = district?.center ?? [0, 0]
-    const target = portrait ? new THREE.Vector3(-cz, 3.9 + HILL, cx) : new THREE.Vector3(cx, 3.6 + HILL, cz) // the city is turned on tall screens
+    // Aim low, near the foot of the towers: the city sits a little higher in the picture, so the front row and
+    // its flags stay clear of the bar at the bottom (the very tallest towers may run off the top; zoom out for them)
+    const target = portrait ? new THREE.Vector3(-cz, 3.0 + HILL, cx) : new THREE.Vector3(cx, 2.8 + HILL, cz) // the city is turned on tall screens
     home.current = { target, dist, dir }
     const moved = district && lastDistrict.current && lastDistrict.current !== district.id
     if (district) lastDistrict.current = district.id
     offset.current.goalX = size.width / 2 - (free.left + fw / 2)
     offset.current.goalY = size.height / 2 - (free.top + fh / 2)
-    freeMid.current = free.top + fh / 2
+    freeBottom.current = free.bottom
 
     if (first.current) {
       first.current = false
@@ -295,12 +296,12 @@ function CameraRig() {
     const dt = Math.min(rawDt, 1 / 30)
     // Keep the city centred in the free space (smoothly, as the panel slides).
     const o = offset.current
-    // Up and down, follow the towers themselves: however the visitor turns or tilts the city, the picture
-    // slides so all the towers and their flags sit in the middle of the free space, clear of the buttons
-    // at the top and the bar at the bottom (not while flying, or while looking at one building).
+    // The picture holds still. It only slides up, and only as far as needed, if the foot of a tower would
+    // otherwise drop behind the bar at the bottom (when tilted or zoomed right in). How tall the towers are
+    // never moves it (not while flying, or while looking at one building).
     let goalY = o.goalY
-    const span = !travel.current && !useStore.getState().selected && freeMid.current != null && towersOnScreen(camera, size)
-    if (span) goalY = THREE.MathUtils.clamp((span[0] + span[1]) / 2 - freeMid.current, o.goalY - size.height * 0.3, o.goalY + size.height * 0.3)
+    const foot = !travel.current && !useStore.getState().selected && freeBottom.current != null && lowestFoot(camera, size)
+    if (foot) goalY = Math.min(Math.max(o.goalY, foot + 14 - freeBottom.current), o.goalY + size.height * 0.3)
     easing.damp(o, 'x', o.goalX, 0.35, dt); easing.damp(o, 'y', goalY, 0.35, dt)
     if (!camera.view || Math.abs(camera.view.offsetX - o.x) > 0.1 || Math.abs(camera.view.offsetY - o.y) > 0.1) {
       camera.setViewOffset(size.width, size.height, o.x, o.y, size.width, size.height)
@@ -348,25 +349,21 @@ function CameraRig() {
   return null
 }
 
-/** How high and low the current district's towers (with their flags) reach on screen, in pixels from the top
- *  of the whole picture (before it is slid into the free space), or null if there is nothing to measure. */
+/** How far down the screen the lowest tower foot in the current district sits, in pixels from the top of the
+ *  whole picture (before it is slid into the free space), or null if there is nothing to measure. */
 const point = new THREE.Vector3()
-function towersOnScreen(camera, size) {
+function lowestFoot(camera, size) {
   const portrait = size.width < size.height
-  const flag = POLE * (portrait ? 1.45 : 1.15) // the flag pole above the roof (see flagSize)
   const k = 1 / Math.tan((camera.fov * Math.PI) / 360)
-  let lo = Infinity, hi = -Infinity
+  let low = -Infinity
   for (const b of Object.values(live)) {
-    for (const y of [b.y, (b.top ?? b.y + b.h) + flag]) {
-      if (portrait) point.set(-b.z, y, b.x) // the city is turned on tall screens
-      else point.set(b.x, y, b.z)
-      point.applyMatrix4(camera.matrixWorldInverse)
-      if (point.z > -0.5) continue // behind the camera
-      const py = ((1 - (point.y / -point.z) * k) / 2) * size.height
-      lo = Math.min(lo, py); hi = Math.max(hi, py)
-    }
+    if (portrait) point.set(-b.z, b.y, b.x) // the city is turned on tall screens
+    else point.set(b.x, b.y, b.z)
+    point.applyMatrix4(camera.matrixWorldInverse)
+    if (point.z > -0.5) continue // behind the camera
+    low = Math.max(low, ((1 - (point.y / -point.z) * k) / 2) * size.height)
   }
-  return lo < hi ? [lo, hi] : null
+  return low > -Infinity ? low : null
 }
 
 /** The sun: follows the point the camera looks at (gliding along with it on a flight), so its shadows are always sharp where you look. */
