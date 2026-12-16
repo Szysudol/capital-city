@@ -139,7 +139,6 @@ function SelectedCard({ metric }) {
   const period = useStore((s) => s.period)
   const notes = useStore((s) => s.insights[`${ticker}-${mode}`]?.[period]?.[metric])
   const loaded = useStore((s) => !!s.insights[`${ticker}-${mode}`])
-  const written = useStore((s) => s.written)
   const index = useStore((s) => s.index)
   const info = METRIC_INFO[metric]
   const entry = year?.metrics[metric] ?? {}
@@ -154,12 +153,6 @@ function SelectedCard({ metric }) {
       if (el.classList.contains('panel')) break
     }
   }, [metric])
-
-  // Written notes for this period (in quarter view, the notes for that whole year show too)
-  const context = (written?.entries ?? []).filter((w) =>
-    (w.mode === mode && w.period === period || mode === 'quarterly' && w.mode === 'annual' && period?.startsWith(w.period)) &&
-    (w.metric ?? metric) === metric &&
-    (w.ticker === ticker || w.ticker === meta?.category || w.ticker === 'all'))
 
   return (
     <article ref={card} className="selected" style={{ '--accent': accent }}>
@@ -193,22 +186,6 @@ function SelectedCard({ metric }) {
         <p className="like"><span>Think of it like</span> <Rich text={info.like} /></p>
         <h4>What makes it go up or down?</h4>
         <p><Rich text={info.why} /></p>
-      </section>
-
-      <section className="notes">
-        <h4><span className="badge written">Written</span> Why {company.name}’s changed</h4>
-        {context.length ? (
-          <ul>
-            {context.map((w, i) => (
-              <li key={i}>
-                <Rich text={w.text} />{' '}
-                {w.sources?.map((s, j) => <a key={j} href={s} target="_blank" rel="noreferrer">[annual report]</a>)}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted small">No written explanation for {periodLabel(period)} yet. The numbers below show what changed. Reasons that can’t be read from the numbers are added here by hand, with a link to the source.</p>
-        )}
       </section>
 
       <section className="notes">

@@ -15,7 +15,6 @@ export const useStore = create((set, get) => ({
   index: null,          // data/index.json: companies, periods, metric labels
   companies: {},        // ticker -> company file
   insights: {},         // "NVDA-annual" -> automatic explanations
-  written: null,        // hand-written context
   ticker: 'GOOGL',         // first visit: Alphabet, in Downtown Bay
   mode: 'annual',       // 'annual' or 'quarterly'
   period: null,         // "2024" or "2024-Q3"
@@ -80,9 +79,8 @@ export const useStore = create((set, get) => ({
   },
   /** Explanations are only downloaded once someone opens a building's details. */
   loadInsights: async () => {
-    const { ticker, mode, insights, written } = get()
+    const { ticker, mode, insights } = get()
     const key = `${ticker}-${mode}`
-    if (!written) getJSON('written.json').then((w) => set({ written: w }))
     if (insights[key]) return
     const data = await getJSON(`insights/${key}.json`)
     set((s) => ({ insights: { ...s.insights, [key]: data } }))
