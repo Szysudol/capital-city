@@ -73,11 +73,11 @@ svg { fill: currentColor; }
   display: flex; flex-direction: column; gap: 14px;
 }
 .topbar > * { pointer-events: auto; }
-.brand { max-width: 420px; animation: rise 0.8s var(--smooth) both; }
+.brand { max-width: 490px; animation: rise 0.8s var(--smooth) both; }
 .brand h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -0.01em;
   -webkit-text-stroke: 0.04em currentColor; paint-order: stroke fill; } /* the font stops at 700, so a thin outline makes it heavier */
 .brand .kicker { margin: 4px 0 0; font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); opacity: 0.7; }
-.brand .tagline { display: flex; align-items: center; gap: 9px; margin: 10px 0 0; padding: 8px 14px 8px 8px; width: fit-content; max-width: 380px; border-radius: 14px;
+.brand .tagline { display: flex; align-items: center; gap: 9px; margin: 10px 0 0; padding: 8px 14px 8px 8px; width: fit-content; max-width: 480px; border-radius: 14px;
   background: rgba(20, 20, 22, 0.86); color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.3; backdrop-filter: blur(8px); }
 .brand .tagline b { color: #ffe27a; font-weight: 700; }
 .coin { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 700 13px var(--display); color: #6b4300;
@@ -385,7 +385,7 @@ svg { fill: currentColor; }
 @media (min-width: 1101px) {
   .app.panel-open .readout :is(.period-sub, .headline-stats, .numbers-btn) { display: none; }
   .app.panel-open .topbar { padding-right: calc(24px + var(--right)); }
-  .app.panel-open .brand { max-width: min(420px, calc(100vw - 48px - var(--right) - var(--readout-w, 300px) - 24px)); }
+  .app.panel-open .brand { max-width: min(490px, calc(100vw - 48px - var(--right) - var(--readout-w, 300px) - 24px)); }
 }
 
 /* Medium screens: the panel floats over the city instead of pushing it aside */
@@ -583,4 +583,9 @@ svg { fill: currentColor; }
 @media (max-width: 600px), (max-height: 520px) and (orientation: landscape) {
   .brand .credit-top { display: block; }
   .dock-foot .made-by { display: none; }
+}
+/* Phones: the explainer runs the full width, under the year and company in the corner, so it takes two lines, not four */
+@media (max-width: 600px) {
+  .brand .tagline { width: auto; max-width: none; margin: 22px calc(-1 * (var(--readout-w, 112px) + 10px)) 0 0; padding: 6px 10px; font-size: 11px; line-height: 1.35; }
+  .brand .tagline .coin { display: none; } /* room for the words, so they fit on two lines */
 }
