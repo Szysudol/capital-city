@@ -85,7 +85,8 @@ export default function TimeMachine() {
   const ticks = periods.map((p, n) => ({ p, n })).filter(({ p, n }) =>
     mode === 'annual'
       ? n === 0 || n === last || (Number(p) % 5 === 0 && n > 1 && last - n > 1)
-      : n === 0 || (p.endsWith('Q1') && Number(p.slice(0, 4)) % 2 === 1 && n > 2))
+      // (a year label too close to the first one is skipped, so on a phone they never run into each other)
+      : n === 0 || (p.endsWith('Q1') && Number(p.slice(0, 4)) % 2 === 1 && n > Math.max(2, last * 0.16)))
   const line = company ? headline(company, year, prev, periodLabel(period), per100) : ''
   const marks = moments(company?.[mode]).filter((m) => periods.includes(m.key))
   const here = marks.find((m) => m.key === period)
