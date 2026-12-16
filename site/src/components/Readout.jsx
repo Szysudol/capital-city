@@ -4,10 +4,11 @@
 // numbers that count up and down as time moves. Its width is shared as
 // --readout-w, so the title and buttons on the left always keep clear of it.
 
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { monthYear } from '../lib/format'
 import Rolling from '../lib/Rolling'
 import { periodLabel, useCompanyYear, useStore } from '../store'
+import { DISTRICTS } from '../theme'
 
 export default function Readout() {
   const { company, year, meta } = useCompanyYear()
@@ -46,6 +47,7 @@ export default function Readout() {
           ))}
         </div>
       </div>
+      <Duel />
       <p className="period-sub">
         {year ? <>{company.name}’s {year.fiscalLabel} · {monthYear(year.start)} – {monthYear(year.end)}</> : <>No report yet</>}
       </p>
@@ -58,6 +60,71 @@ export default function Readout() {
         {panelOpen ? 'Hide the numbers' : 'All the numbers'}
         <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d={panelOpen ? 'm6 3 5 5-5 5' : 'M10 3 5 8l5 5'} /></svg>
       </button>
+    </div>
+  )
+}
+
+/**
+ * The duel: pick a second company and its towers stand beside this one's, lot by
+ * lot, on one shared scale. Shows "Duel" to start one, or "vs <company>" with an
+ * x to end it. The list has every company, by neighborhood.
+ */
+function Duel() {
+  const index = useStore((s) => s.index)
+  const ticker = useStore((s) => s.ticker)
+  const rival = useStore((s) => s.rival)
+  const setRival = useStore((s) => s.setRival)
+  const [open, setOpen] = useState(false)
+  const box = useRef()
+  useEffect(() => {
+    if (!open) return
+    const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false) }
+    const esc = (e) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc) }
+  }, [open])
+  if (!index) return null
+  const other = rival && index.companies.find((c) => c.ticker === rival)
+  const pick = (t) => { setRival(t); setOpen(false) }
+  return (
+    <div className="duel" ref={box}>
+      {other ? (
+        <p className="duel-on">
+          <span>vs</span>
+          <button className="duel-rival" style={{ '--brand': other.color, '--on-brand': inkOn(other.color) }} onClick={() => setOpen(!open)} aria-expanded={open} title="Pick another company to duel">{other.name}</button>
+          <button className="duel-end" onClick={() => setRival(null)} aria-label="End the duel" title="End the duel">
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg>
+          </button>
+        </p>
+      ) : (
+        <button className="duel-btn" onClick={() => setOpen(!open)} aria-expanded={open} title="Put a second company's towers beside these, on the same scale">
+          <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5 9 9M2.5 2.5h3M2.5 2.5v3M13.5 2.5 7 9M13.5 2.5h-3M13.5 2.5v3M4 12l2-2M12 12l-2-2M3 13.5l1.5-1.5M13 13.5 11.5 12" /></svg>
+          Duel
+        </button>
+      )}
+      {open && (
+        <div className="duel-menu" role="menu">
+          <p className="duel-title">Duel against…</p>
+          {DISTRICTS.map((d) => {
+            const list = index.companies.filter((c) => c.category === d.category && c.ticker !== ticker).sort((a, b) => a.name.localeCompare(b.name))
+            if (!list.length) return null
+            return (
+              <div key={d.id} className="duel-group">
+                <p>{d.name}</p>
+                <div>
+                  {list.map((c) => (
+                    <button key={c.ticker} role="menuitem" className={c.ticker === rival ? 'is-on' : ''} style={{ '--brand': c.color }}
+                      onPointerEnter={() => useStore.getState().loadCompany(c.ticker, true)} onClick={() => pick(c.ticker)}>
+                      <i aria-hidden="true" />{c.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

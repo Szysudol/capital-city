@@ -82,9 +82,30 @@ export function curtainWall(style) {
     g.fillStyle = shade(style.frame, 0.82)
     g.fillRect(0, f * fh + fh - band, S, band - mull / 2)
   }
-  const result = { map: toTexture(c), orm: toTexture(o, { color: false }) }
+  const result = { map: toTexture(c), orm: toTexture(o, { color: false }), lit: litWindows(S, fh, pw, band, mull) }
   wallCache.set(key, result)
   return result
+}
+
+/** Night: which office windows have their lights on (black where they are dark), on the same grid as the curtain wall. */
+let litCache = null
+function litWindows(S, fh, pw, band, mull) {
+  if (litCache) return litCache
+  const [c, g] = canvas(S, S)
+  g.fillStyle = '#000000'
+  g.fillRect(0, 0, S, S)
+  const rand = seeded(29)
+  for (let f = 0; f < FLOORS_PER_TILE; f++) {
+    for (let p = 0; p < PANELS_PER_TILE; p++) {
+      if (rand() > 0.55) continue // about half the offices are still working late
+      const x = p * pw + mull / 2, y = f * fh + mull / 2
+      const v = 0.55 + rand() * 0.45
+      g.fillStyle = rand() < 0.25 ? `rgb(${Math.round(200 * v)}, ${Math.round(225 * v)}, ${Math.round(255 * v)})` : `rgb(${Math.round(255 * v)}, ${Math.round(214 * v)}, ${Math.round(150 * v)})`
+      g.fillRect(x, y, pw - mull, fh - band - mull)
+    }
+  }
+  litCache = toTexture(c)
+  return litCache
 }
 
 /** The tower's base: a stone podium with a tall glass lobby. */
@@ -147,8 +168,17 @@ export function roadTexture() {
 }
 
 /** Plain office facade for the buildings in the distance. */
-export function backgroundFacade() {
+export function backgroundFacade(lit = false) {
   const [c, g] = canvas(128, 256)
+  if (lit) { // night: the same windows, black where dark and warm where the lights are on
+    g.fillStyle = '#000000'
+    g.fillRect(0, 0, 128, 256)
+    const rand = seeded(5)
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 4; x++) {
+      if (rand() < 0.4) { g.fillStyle = shade('#ffd28a', 0.6 + rand() * 0.4); g.fillRect(x * 32 + 6, y * 16 + 3, 20, 10) }
+    }
+    return toTexture(c)
+  }
   g.fillStyle = '#ffffff'
   g.fillRect(0, 0, 128, 256)
   const rand = seeded(3)

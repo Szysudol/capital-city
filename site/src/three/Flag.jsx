@@ -60,6 +60,55 @@ function paint(ctx, { metric, value, row, per100 }) {
   lines.text.forEach((line, i) => ctx.fillText(line, left, y + lines.size * 0.92 + i * lines.size * 1.0))
 }
 
+/** Writing that reads on white: very light brand colours are darkened. */
+function readable(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  if (lum < 0.62) return hex
+  const k = 0.55 / lum
+  return `rgb(${Math.round(r * k)}, ${Math.round(g * k)}, ${Math.round(b * k)})`
+}
+
+/** The duel's shared flag: a bar in each company's colour, each company's amount on its own line, then the plain name. */
+function paintPair(ctx, { metric, pair, per100 }) {
+  const W = LAYOUT_W, H = LAYOUT_H
+  ctx.setTransform(SHARP, 0, 0, SHARP, 0, 0)
+  ctx.clearRect(0, 0, W, H)
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, W, H)
+  pair.forEach((p, i) => { ctx.fillStyle = p.color; ctx.fillRect((i * W) / 2, 0, W / 2, 22) })
+  ctx.fillStyle = 'rgba(0,0,0,0.08)'
+  ctx.fillRect(0, H - 5, W, 5)
+  const left = 34, right = W - 30
+  let y = 22
+  ctx.textBaseline = 'alphabetic'
+  for (const p of pair) {
+    const amount = p.value == null ? 'n/a' : per100 ? perHundred(p.value) : money(p.value)
+    const row = 104
+    let size = 92
+    ctx.font = `700 ${size}px ${FONT}`
+    while (size > 44 && ctx.measureText(amount).width > (right - left) * 0.6) { size -= 4; ctx.font = `700 ${size}px ${FONT}` }
+    ctx.textAlign = 'right'
+    ctx.fillStyle = p.value == null ? '#9a9da2' : p.value < 0 ? '#b3362c' : readable(p.color)
+    ctx.fillText(amount, right, y + row * 0.78)
+    const amountW = ctx.measureText(amount).width
+    let ns = 66 // the company's name, as big as fits beside its amount
+    ctx.font = `700 ${ns}px ${FONT}`
+    while (ns > 34 && ctx.measureText(p.name).width > right - left - amountW - 20) { ns -= 3; ctx.font = `700 ${ns}px ${FONT}` }
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#121417'
+    ctx.fillText(p.name, left, y + row * 0.76)
+    y += row
+  }
+  y += 12
+  ctx.fillStyle = 'rgba(0,0,0,0.14)'
+  ctx.fillRect(left, y - 2, right - left, 3)
+  const lines = wrap(ctx, METRIC_INFO[metric]?.plain ?? metric, right - left, H - 12 - y, 76)
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#121417'
+  lines.text.forEach((line, i) => ctx.fillText(line, left, y + lines.size * 0.92 + i * lines.size * 1.0))
+}
+
 /** Break a name into lines (at most three), using the biggest size (up to max) whose lines fit the width and height. */
 function wrap(ctx, text, width, height, max) {
   const words = text.split(' ')
@@ -83,7 +132,7 @@ const PAINTS_PER_FRAME = 3
 const budget = { frame: -1, left: 0 }
 let fontReady = false // once the flag font has loaded, flags only repaint when their writing changes
 
-const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
+const Flag = forwardRef(function Flag({ metric, value, facing, pair }, ref) {
   const row = STREETS.findIndex((s) => s.metrics.includes(metric))
   const selected = useStore((s) => s.selected === metric)
   const anySelected = useStore((s) => s.selected !== null)
@@ -118,12 +167,16 @@ const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
   const pending = useRef(null)
   const painted = useRef(null)
   useEffect(() => {
-    const amount = value == null ? 'n/a' : per100 ? perHundred(value) : money(value)
-    const key = `${metric}|${amount}|${value < 0}|${row}`
+    const say = (v) => (v == null ? 'n/a' : per100 ? perHundred(v) : money(v))
+    const key = pair
+      ? `${metric}|${pair.map((p) => `${p.name}:${say(p.value)}:${p.value < 0}:${p.color}`).join('|')}`
+      : `${metric}|${say(value)}|${value < 0}|${row}`
     const draw = (force) => {
       if (!force && painted.current === key) return
       painted.current = key
-      paint(tex.image.getContext('2d', { willReadFrequently: true }), { metric, value, row, per100 })
+      const ctx = tex.image.getContext('2d', { willReadFrequently: true })
+      if (pair) paintPair(ctx, { metric, pair, per100 })
+      else paint(ctx, { metric, value, row, per100 })
       tex.needsUpdate = true
     }
     if (painted.current === null) draw() // the first painting is right away, so no flag is ever blank
@@ -131,7 +184,7 @@ const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
     let live = true
     if (!fontReady) document.fonts?.load(`700 100px ${FONT}`).then(() => { fontReady = true; if (live) pending.current = () => draw(true) })
     return () => { live = false }
-  }, [metric, value, row, per100, tex])
+  }, [metric, value, row, per100, tex, pair])
 
   useEffect(() => () => { tex.dispose(); cloth.dispose(); ghost.dispose() }, [tex, cloth, ghost])
 

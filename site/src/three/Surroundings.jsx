@@ -25,6 +25,7 @@ import { People, Vehicles } from './Traffic'
 import { AVE, box, BX, BZ, OUTER, OUTERZ, RW, WALK } from './cityPlan'
 import { HILL_TOP, HILL_FOOT } from './hill'
 import { roadTexture } from './textures'
+import { glowAtNight } from './night'
 import { HILL, lot, LOT, SIGN_D, SIGN_RIM, SIGN_W, SIGN_X } from './layout'
 import { ROW_COLORS, ROW_TINTS, SCENE, STREETS } from '../theme'
 
@@ -314,7 +315,7 @@ function Lamps() {
         <meshStandardMaterial color="#3c3d3f" roughness={0.5} metalness={0.6} />
       </Many>
       <Many geometry={box} items={parts.heads} castShadow>
-        <meshStandardMaterial color="#2f3032" emissive="#ffd9a0" emissiveIntensity={0.25} roughness={0.4} />
+        <meshStandardMaterial color="#2f3032" emissive="#ffd9a0" emissiveIntensity={0.25} roughness={0.4} ref={(m) => glowAtNight(m, 3, 0.25)} />
       </Many>
     </group>
   )

@@ -11,6 +11,7 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { SCENE } from '../theme'
+import { night } from './night'
 
 export default function SkyDome({ sun }) {
   const material = useMemo(() => new THREE.ShaderMaterial({
@@ -24,6 +25,7 @@ export default function SkyDome({ sun }) {
       haze: { value: new THREE.Color(SCENE.fog) },
       glow: { value: new THREE.Color(SCENE.sunGlow) },
       sunDir: { value: sun.clone().normalize() },
+      night: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -34,7 +36,9 @@ export default function SkyDome({ sun }) {
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 top, mid, horizon, haze, glow, sunDir;
+      uniform float night;
       varying vec3 vDir;
+      float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       void main() {
         vec3 d = normalize(vDir);
         float h = d.y;
@@ -44,7 +48,11 @@ export default function SkyDome({ sun }) {
         float low = 1.0 - smoothstep(0.0, 0.45, h);
         col = mix(col, glow, pow(s, 4.0) * 0.45 * low); // warm light around the sun, strongest near the horizon
         col += glow * pow(s, 64.0) * 0.6;               // the sun's halo
-        col += vec3(1.0, 0.96, 0.88) * smoothstep(0.9993, 0.9997, s) * 3.0; // the sun itself
+        col += mix(vec3(1.0, 0.96, 0.88) * 3.0, vec3(0.92, 0.95, 1.0) * 1.6, night) * smoothstep(0.9993, 0.9997, s); // the sun (the moon at night)
+        // stars, only at night and well above the horizon
+        vec3 cell = floor(d * 260.0);
+        float star = step(0.9965, hash(cell)) * smoothstep(0.08, 0.35, h) * night;
+        col += vec3(0.85, 0.9, 1.0) * star * (0.5 + 0.5 * hash(cell + 7.0));
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -61,9 +69,17 @@ export default function SkyDome({ sun }) {
 }
 
 const fogColor = new THREE.Color(SCENE.fog)
+// the sky's colours by day and at night
+const DAY = { top: new THREE.Color(SCENE.skyTop), mid: new THREE.Color(SCENE.skyMid), horizon: new THREE.Color(SCENE.fog), glow: new THREE.Color(SCENE.sunGlow) }
+const NIGHT = { top: new THREE.Color(SCENE.nightTop), mid: new THREE.Color(SCENE.nightMid), horizon: new THREE.Color(SCENE.nightFog), glow: new THREE.Color(SCENE.moonGlow) }
 
 /** Same colour space three.js uses for the fog (see getUnlitUniformColorSpace in three.js). */
 function matchHaze(renderer, scene, material) {
+  const u = material.uniforms
+  if (u.night.value !== night.t) {
+    u.night.value = night.t
+    for (const k of ['top', 'mid', 'horizon', 'glow']) u[k].value.copy(DAY[k]).lerp(NIGHT[k], night.t)
+  }
   const space = renderer.getRenderTarget() ? THREE.ColorManagement.workingColorSpace : renderer.outputColorSpace
   ;(scene.fog?.color ?? fogColor).getRGB(material.uniforms.haze.value, space)
 }

@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import Many from './Many'
 import { box, farLayout, STREET, streetSegments } from './cityPlan'
 import { backgroundFacade, roadTexture } from './textures'
+import { glowAtNight } from './night'
 import { SCENE } from '../theme'
 
 const tankGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.13, 10).translate(0, 0.065, 0)
@@ -35,6 +36,7 @@ export default function Outskirts({ low, centers }) {
   }, [low, centers])
 
   const facade = useMemo(() => { const t = backgroundFacade(); t.repeat.set(1, 2); return t }, [])
+  const facadeLit = useMemo(() => { const t = backgroundFacade(true); t.repeat.set(1, 2); return t }, [])
 
   return (
     <group>
@@ -49,7 +51,7 @@ export default function Outskirts({ low, centers }) {
         <meshStandardMaterial color="#d9cdb4" roughness={1} />
       </Many>
       <Many geometry={box} items={parts.walls} receiveShadow>
-        <meshStandardMaterial map={facade} roughness={0.85} />
+        <meshStandardMaterial map={facade} emissiveMap={facadeLit} emissive="#ffffff" emissiveIntensity={0} roughness={0.85} ref={(m) => glowAtNight(m, 1.1)} />
       </Many>
       <Many geometry={box} items={parts.caps}>
         <meshStandardMaterial color="#77716a" roughness={0.95} />

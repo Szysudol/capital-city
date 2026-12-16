@@ -162,6 +162,23 @@ svg { fill: currentColor; }
 .headline-stats div { display: flex; gap: 8px; align-items: baseline; }
 .headline-stats dt { font-size: 12px; color: var(--muted); }
 .headline-stats dd { margin: 0; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 72px; }
+/* the duel: a button under the company's name, then "vs <rival>" with an x */
+.duel { position: relative; display: flex; justify-content: flex-end; margin: 6px 0 4px; }
+.duel-btn, .duel-rival, .duel-end { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 12.5px; font-weight: 650; }
+.duel-btn { padding: 5px 12px; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 1px 4px rgba(0,0,0,0.12); color: var(--text); transition: transform 0.2s var(--spring); }
+.duel-btn:hover { transform: translateY(-1px); }
+.duel svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.duel-on { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--muted); font-weight: 650; }
+.duel-rival { padding: 4px 11px; background: var(--brand); color: var(--on-brand); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+.duel-end { width: 22px; height: 22px; justify-content: center; background: var(--glass); box-shadow: 0 1px 3px rgba(0,0,0,0.12); color: var(--text); }
+.duel-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: 270px; max-height: min(60vh, 440px); overflow-y: auto; padding: 10px;
+  border-radius: 14px; background: rgba(255,255,255,0.96); box-shadow: 0 8px 30px rgba(0,0,0,0.18); text-align: left; }
+.duel-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--text); }
+.duel-group > p { margin: 8px 0 4px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 650; }
+.duel-group > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.duel-group button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,0.05); font-size: 12.5px; color: var(--text); }
+.duel-group button:hover, .duel-group button.is-on { background: rgba(0,0,0,0.11); }
+.duel-group button i { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); }
 .numbers-btn {
   margin-top: 12px; display: inline-flex; align-items: center; gap: 6px;
   font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 999px;
@@ -238,6 +255,20 @@ svg { fill: currentColor; }
 }
 .track:hover .thumb, .track.is-dragging .thumb { transform: scale(1.18); }
 .track.is-dragging .fill, .track.is-dragging .thumb { transition: transform 0.3s var(--spring); }
+/* the company's biggest moments: small diamonds just above the timeline */
+.track .moment { position: absolute; top: -7px; width: 12px; height: 12px; margin-left: -6px; padding: 0; z-index: 2; cursor: pointer; }
+.track .moment::before { content: ''; position: absolute; inset: 2px; transform: rotate(45deg); border-radius: 2px; background: var(--m); box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgba(0,0,0,0.3); transition: transform 0.2s var(--spring); }
+.track .moment:hover::before, .track .moment.is-here::before { transform: rotate(45deg) scale(1.35); }
+.moment.is-jump, .moment-tag.is-jump { --m: #2f9e5b; }
+.moment.is-record, .moment-tag.is-record { --m: #d49a12; }
+.moment.is-loss, .moment-tag.is-loss { --m: #d8342c; }
+.moment-tip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 8px; border-radius: 8px;
+  background: #16181b; color: #fff; font-size: 11.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.track .moment:hover .moment-tip, .track .moment:focus-visible .moment-tip { opacity: 1; }
+.moment-tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: var(--m); color: #fff; font-size: 0.85em; font-weight: 650; vertical-align: 1px; }
+/* the Day / Night switch: a little sun and moon */
+.mode.sky button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.mode.sky svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .track:focus-visible .thumb { box-shadow: 0 0 0 4px rgba(0,0,0,0.15); }
 /* the period under the handle, shown while you point at or drag it (the big year in the corner shows it the rest of the time) */
 .bubble {
@@ -577,6 +608,7 @@ svg { fill: currentColor; }
 @media (max-width: 600px), (max-height: 520px) and (orientation: landscape) {
   .brand .credit-top { display: block; }
   .dock-foot .made-by { display: none; }
+  .mode.sky span { display: none; } /* just the sun and moon on a phone */
 }
 /* Phones: the explainer runs the full width, under the year and company in the corner, so it takes two lines, not four */
 @media (max-width: 600px) {
@@ -594,4 +626,24 @@ svg { fill: currentColor; }
   .tiles { padding: 4px 6px 6px; margin: -1px -6px -6px; }
   .tile { padding: 5px 10px 5px 8px; }
   .tile-mark { width: 16px; height: 16px; }
+}
+
+/* Night: writing that sits straight on the sky turns light, so it still reads */
+.app.is-night :is(.brand h1, .brand .kicker, .row-title, .period, .period-sub, .duel-on, .brand .credit-top, .brand .credit-top a) { color: #eef2fb; transition: color 0.6s; }
+.app.is-night .row-title span { color: rgba(238, 242, 251, 0.7); }
+.app.is-night .headline-stats dt { color: rgba(238, 242, 251, 0.75); }
+.app.is-night .headline-stats dd:not(.neg) { color: #ffffff; }
+.app.is-night .headline-stats dd.neg { color: #ff8a80; }
+/* phones: the moment's diamond is enough (the headline line has no room for a label too) */
+@media (max-width: 600px) {
+  .moment-tag { display: none; }
+  .dock-foot { gap: 6px; }
+  .mode.sky button { padding: 3px 7px; }
+  /* the corner stays short: the Duel button stands where "brought in" was (the sales flag shows that number) */
+  .readout .headline-stats { display: none; }
+  .duel { margin: 4px 0 0; }
+  .duel-btn { padding: 4px 10px; font-size: 11.5px; }
+  .duel-on { font-size: 11.5px; }
+  .duel-rival { padding: 3px 9px; }
+  .duel-menu { width: min(300px, calc(100vw - 24px)); }
 }

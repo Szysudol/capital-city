@@ -16,9 +16,10 @@ import Surroundings from './Surroundings'
 
 const Effects = lazy(() => import('./Effects'))
 import { facingFor, HILL, HOME_DIR, live, MAX_HEIGHT, origin } from './layout'
+import { applyGlows, night } from './night'
 import { districtOf, SCENE, STREETS } from '../theme'
 import { isPhone, qualityTier } from '../lib/device'
-import { shown, useCompanyYear, useStore } from '../store'
+import { shown, useCompanyYear, useRival, useStore } from '../store'
 
 // Where the sun is: low in the west-ish sky, about 28 degrees up.
 const SUN = new THREE.Vector3(8, 4.6, 4.4).normalize()
@@ -37,6 +38,7 @@ export default function Scene() {
   const [autoRotate, setAutoRotate] = useState(true)
   const selected = useStore((s) => s.selected)
   const traveling = useStore((s) => s.traveling)
+  const hemi = useRef(), sunLight = useRef()
 
   return (
     <>
@@ -64,8 +66,10 @@ export default function Scene() {
       <Environment resolution={128} frames={1} environmentIntensity={0.85}>
         <SkyDome sun={SUN} />
       </Environment>
-      <hemisphereLight args={[SCENE.sky, SCENE.bounce, 0.45]} />
+      <hemisphereLight ref={hemi} args={[SCENE.sky, SCENE.bounce, 0.45]} />
+      <NightRig hemi={hemi} sun={sunLight} />
       <SunLight
+        lightRef={sunLight}
         color={SCENE.sun}
         intensity={3.8}
         castShadow
@@ -106,9 +110,11 @@ export default function Scene() {
 
 function City({ low }) {
   const { company, year, max, meta, per100 } = useCompanyYear()
+  const rival = useRival() // the duel: a second company beside this one, on one shared scale
   const ticker = useStore((s) => s.ticker)
   const traveling = useStore((s) => s.traveling)
-  const scale = max ? MAX_HEIGHT / max : 0
+  const top = per100 ? max : Math.max(max, rival?.max ?? 0)
+  const scale = top ? MAX_HEIGHT / top : 0
   // On tall screens (phones), turn the city so the streets run away from the
   // viewer: it then fills the screen's height instead of being squeezed sideways.
   const portrait = useThree((s) => s.size.width < s.size.height)
@@ -129,20 +135,32 @@ function City({ low }) {
       <group position={[origin.x, HILL, origin.z]}>{/* the towers stand on the hill */}
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = shown(year, metric, per100)
+        const h = (x) => (x == null ? 0 : Math.min(Math.abs(x) * scale, MAX_HEIGHT * 1.2))
+        const rv = rival ? shown(rival.year, metric, per100) : null
+        // in a duel: the shared flag shows both amounts (it is only repainted when the writing changes)
+        const pair = rival ? [{ name: meta.name, value: v, color: meta.color }, { name: rival.meta.name, value: rv, color: rival.meta.color }] : null
+        const n = order++
         return (
-          <Building
-            key={metric}
-            metric={metric}
-            value={v}
-            height={v == null ? 0 : Math.min(Math.abs(v) * scale, MAX_HEIGHT * 1.2)}
-            style={meta.style}
-            ready={!!company && !!year}
-           
-            order={order++}
-            ticker={ticker}
-            facing={facing}
-            flagSize={portrait ? 1.45 : 1.15} // larger on phones, so the names can be read
-          />
+          <group key={metric}>
+            <Building
+              metric={metric}
+              value={v}
+              height={h(v)}
+              style={meta.style}
+              ready={!!company && !!year}
+              order={n}
+              ticker={ticker}
+              facing={facing}
+              flagSize={portrait ? 1.45 : 1.15} // larger on phones, so the names can be read
+              slim={rival ? 0.6 : 1}
+              dx={rival ? -0.34 : 0}
+              pair={pair}
+            />
+            {rival && (
+              <Building metric={metric} value={rv} height={h(rv)} style={rival.meta.style} ready order={n} ticker={rival.ticker}
+                facing={facing} slim={0.6} dx={0.34} second />
+            )}
+          </group>
         )
       })}
       </group>
@@ -367,8 +385,9 @@ function lowestFoot(camera, size) {
 }
 
 /** The sun: follows the point the camera looks at (gliding along with it on a flight), so its shadows are always sharp where you look. */
-function SunLight(props) {
-  const light = useRef()
+function SunLight({ lightRef, ...props }) {
+  const own = useRef()
+  const light = lightRef ?? own
   const target = useMemo(() => new THREE.Object3D(), [])
   useFrame(({ controls }) => {
     if (!light.current || !controls) return
@@ -399,6 +418,38 @@ function FocusFog() {
     const d = camera.position.distanceTo(controls.target)
     scene.fog.near = d + 7 + haze.lift * 25
     scene.fog.far = d + 36 + haze.lift * 60
+  })
+  return null
+}
+
+/**
+ * Day and night: eases night.t towards the button's choice (about two seconds),
+ * and with it the sunlight (warm by day, a dim blue moonlight at night), the
+ * light from the sky, the haze and how much the glass reflects the sky. Lights
+ * in windows and lamps follow the same number (see night.js).
+ */
+const LIGHT = {
+  day: { sun: new THREE.Color(SCENE.sun), sky: new THREE.Color(SCENE.sky), bounce: new THREE.Color(SCENE.bounce), fog: new THREE.Color(SCENE.fog), sunI: 3.8, skyI: 0.45, env: 0.85 },
+  night: { sun: new THREE.Color(SCENE.moon), sky: new THREE.Color(SCENE.nightSky), bounce: new THREE.Color(SCENE.nightBounce), fog: new THREE.Color(SCENE.nightFog), sunI: 0.9, skyI: 0.5, env: 0.2 },
+}
+function NightRig({ hemi, sun }) {
+  const wanted = useStore((s) => (s.night ? 1 : 0))
+  const done = useRef(-1)
+  useFrame(({ scene }, dt) => {
+    easing.damp(night, 't', wanted, 0.45, Math.min(dt, 1 / 30))
+    if (Math.abs(night.t - wanted) < 0.001) night.t = wanted
+    applyGlows(night.t) // (every frame: lamps and windows that just appeared pick it up too)
+    if (done.current === night.t) return // settled: nothing else to change
+    done.current = night.t
+    const t = night.t, d = LIGHT.day, n = LIGHT.night
+    if (sun.current) { sun.current.color.copy(d.sun).lerp(n.sun, t); sun.current.intensity = d.sunI + (n.sunI - d.sunI) * t }
+    if (hemi.current) {
+      hemi.current.color.copy(d.sky).lerp(n.sky, t)
+      hemi.current.groundColor.copy(d.bounce).lerp(n.bounce, t)
+      hemi.current.intensity = d.skyI + (n.skyI - d.skyI) * t
+    }
+    scene.fog?.color.copy(d.fog).lerp(n.fog, t)
+    scene.environmentIntensity = d.env + (n.env - d.env) * t
   })
   return null
 }

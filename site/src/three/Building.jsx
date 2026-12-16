@@ -15,6 +15,7 @@ import { SCENE } from '../theme'
 import { useStore } from '../store'
 import { HILL, live, lot, origin } from './layout'
 import Flag from './Flag'
+import { night } from './night'
 
 // ---------- Shared shapes (built once). All have their base at y = 0. ----------
 const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
@@ -32,7 +33,13 @@ function spring(s, key, target, dt, stiffness = 140, damping = 17) {
   s[key] += nv * dt
 }
 
-export default function Building({ metric, value: newValue, height, style: newStyle, ready, order, ticker, facing, flagSize = 1 }) {
+// The duel: where each pair's second tower has got to (its roof height), so the shared flag can stand on the taller one.
+export const pairTops = {}
+
+/** slim and dx: in a duel each lot holds two slimmer towers side by side (this one's width share, and how far it
+ *  stands off the lot's middle). second: the rival's tower, which has no flag of its own. pair: the two amounts
+ *  for the shared flag. */
+export default function Building({ metric, value: newValue, height, style: newStyle, ready, order, ticker, facing, flagSize = 1, slim = 1, dx = 0, second = false, pair = null }) {
   const flag = useRef()
   const root = useRef(), podium = useRef(), lower = useRef(), upper = useRef(), fins = useRef(), ledge = useRef()
   const crown = useRef(), roof = useRef()
@@ -54,7 +61,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
   next.current = { ticker, style: newStyle, value: newValue, ready }
 
   // Animation state lives here (not in React state) so it can change every frame cheaply.
-  const anim = useMemo(() => ({ h: 0, lift: 0, flag: 0, startAt: Infinity, switchedAt: 0, landing: 0 }), [])
+  const anim = useMemo(() => ({ h: 0, lift: 0, flag: 0, startAt: Infinity, switchedAt: 0, landing: 0, s: slim, dx }), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // When the company changes, note when (and whether the camera is flying to another district first).
   useEffect(() => {
@@ -68,19 +75,22 @@ export default function Building({ metric, value: newValue, height, style: newSt
     const wall = curtainWall(style)
     // Each tier gets its own copy of the wall textures, so the floors can tile to its height.
     const glass = () => {
-      const map = wall.map.clone(), orm = wall.orm.clone()
-      return new THREE.MeshStandardMaterial({ map, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, envMapIntensity: 1.7 })
+      const map = wall.map.clone(), orm = wall.orm.clone(), lit = wall.lit.clone()
+      // the lit windows are always there, just switched off by day (so nothing is rebuilt at dusk)
+      return new THREE.MeshStandardMaterial({ map, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, envMapIntensity: 1.7,
+        emissiveMap: lit, emissive: '#ffffff', emissiveIntensity: 0 })
     }
     return {
       lower: glass(),
       upper: glass(),
-      lobby: new THREE.MeshStandardMaterial({ map: lobbyTexture(style), roughness: 0.75 }),
+      lobby: new THREE.MeshStandardMaterial({ map: lobbyTexture(style), roughness: 0.75, emissiveMap: lobbyTexture(style), emissive: '#ffd9a8', emissiveIntensity: 0 }),
       frame: new THREE.MeshStandardMaterial({ color: style.frame, roughness: 0.4, metalness: 0.55 }),
       accent: new THREE.MeshStandardMaterial({ color: style.accent, emissive: style.accent, emissiveIntensity: 0.6, roughness: 0.3 }),
       plant: new THREE.MeshStandardMaterial({ color: '#b9b4aa', roughness: 0.9 }),
     }
   }, [style])
   useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats])
+  useEffect(() => () => { if (second) { delete pairTops[metric]; delete live[`${metric}~b`] } }, [second, metric])
   useEffect(() => {
     const c = value < 0 ? SCENE.loss : style.accent
     mats.accent.color.set(c)
@@ -110,8 +120,12 @@ export default function Building({ metric, value: newValue, height, style: newSt
 
     const lift = selected ? 0.3 : hovered ? 0.12 : 0
     easing.damp(anim, 'lift', lift, 0.15, dt)
-    root.current.position.set(homeX, anim.lift, homeZ)
-    live[metric] = { h: H, x: homeX + origin.x, y: HILL + anim.lift, z: homeZ + origin.z }
+    // slimming down (or back) when a duel starts or ends
+    easing.damp(anim, 's', slim, 0.25, dt)
+    easing.damp(anim, 'dx', dx, 0.25, dt)
+    const w = anim.s
+    root.current.position.set(homeX + anim.dx, anim.lift, homeZ)
+    live[second ? `${metric}~b` : metric] = { h: H, x: homeX + anim.dx + origin.x, y: HILL + anim.lift, z: homeZ + origin.z }
 
     // 2. The tower's parts: lobby, lower tier, set-back upper tier, crown, roof
     const pH = Math.min(0.16, H * 0.6)
@@ -120,26 +134,28 @@ export default function Building({ metric, value: newValue, height, style: newSt
     const s1 = setback ? shaft * 0.8 : shaft, s2 = setback ? shaft - s1 : 0
 
     podium.current.visible = pH > 0.001
-    podium.current.scale.set(PODIUM_W, Math.max(pH, 0.0001), PODIUM_W)
+    podium.current.scale.set(PODIUM_W * w, Math.max(pH, 0.0001), PODIUM_W * w)
     lower.current.visible = s1 > 0.001
     lower.current.position.y = pH
-    lower.current.scale.set(LOWER_W, Math.max(s1, 0.0001), LOWER_W)
+    lower.current.scale.set(LOWER_W * w, Math.max(s1, 0.0001), LOWER_W * w)
     fins.current.visible = s1 > 0.05
     fins.current.position.y = pH
-    fins.current.scale.y = Math.max(s1, 0.0001)
+    fins.current.scale.set(w, Math.max(s1, 0.0001), w)
     upper.current.visible = setback
     upper.current.position.y = pH + s1
-    upper.current.scale.set(UPPER_W, Math.max(s2, 0.0001), UPPER_W)
+    upper.current.scale.set(UPPER_W * w, Math.max(s2, 0.0001), UPPER_W * w)
     ledge.current.visible = setback
     ledge.current.position.y = pH + s1
+    ledge.current.scale.set((LOWER_W + 0.04) * w, 0.03, (LOWER_W + 0.04) * w)
     const top = pH + s1 + s2
     const topW = setback ? UPPER_W : LOWER_W
     crown.current.visible = s1 > 0.08
     crown.current.position.y = top - 0.05
-    crown.current.scale.set(topW + 0.012, 0.035, topW + 0.012)
+    crown.current.scale.set((topW + 0.012) * w, 0.035, (topW + 0.012) * w)
     roof.current.visible = H > 0.35
     roof.current.position.y = top
-    roof.current.scale.setScalar(Math.min(Math.max(H / 1.5, 0.45), 1))
+    const r = Math.min(Math.max(H / 1.5, 0.45), 1)
+    roof.current.scale.set(r * w, r, r * w)
 
     // floors tile up the walls; the upper tier carries on where the lower one stops
     mats.lower.map.repeat.set(1, s1 / (FLOOR_H * FLOORS_PER_TILE))
@@ -148,13 +164,26 @@ export default function Building({ metric, value: newValue, height, style: newSt
     mats.lower.roughnessMap.repeat.copy(mats.lower.map.repeat)
     mats.upper.roughnessMap.repeat.copy(mats.upper.map.repeat)
     mats.upper.roughnessMap.offset.copy(mats.upper.map.offset)
+    mats.lower.emissiveMap.repeat.copy(mats.lower.map.repeat)
+    mats.upper.emissiveMap.repeat.copy(mats.upper.map.repeat)
+    mats.upper.emissiveMap.offset.copy(mats.upper.map.offset)
+    // night: office lights on, and the lobby glows
+    mats.lower.emissiveIntensity = mats.upper.emissiveIntensity = night.t * 1.25
+    mats.lobby.emissiveIntensity = night.t * 0.45
+    mats.accent.emissiveIntensity = 0.6 + night.t * 0.9
 
     // 3. The flag stands on the roof (or on the ground, if there is no tower);
     //    it folds away while the towers change company and unfolds as they rise
     easing.damp(anim, 'flag', waiting ? 0 : 1, waiting ? 0.06 : 0.18, dt)
+    const myTop = missing ? 0 : top + (H > 0.35 ? 0.03 : 0)
+    if (second) pairTops[metric] = { top: myTop, x: anim.dx }
     if (flag.current) {
       flag.current.visible = anim.flag > 0.01
-      flag.current.position.y = missing ? 0 : top + (H > 0.35 ? 0.03 : 0)
+      // in a duel the shared flag stands on whichever of the two towers is taller
+      const other = pair ? pairTops[metric] : null
+      const onOther = other && other.top > myTop
+      flag.current.position.y = onOther ? other.top : myTop
+      flag.current.position.x = onOther ? other.x - anim.dx : 0
       flag.current.scale.setScalar((missing ? 0.65 : 1) * flagSize * anim.flag)
     }
     live[metric].top = HILL + 0.05 + anim.lift + top
@@ -177,7 +206,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
     <group>
       {/* (the coloured block it stands on belongs to the district: Lots in Surroundings.jsx) */}
       {missing && (
-        <lineSegments geometry={outline} position={[homeX, 0.07, homeZ]}>
+        <lineSegments geometry={outline} position={[homeX + dx, 0.07, homeZ]} scale={[slim, 1, slim]}>
           <lineBasicMaterial color="#9a9890" />
         </lineSegments>
       )}
@@ -199,7 +228,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
             <mesh geometry={box} material={mats.plant} position={[0.12, 0.03, 0.08]} scale={[0.3, 0.09, 0.24]} castShadow />
             <mesh geometry={box} material={mats.plant} position={[0.2, 0.03, -0.18]} scale={[0.1, 0.05, 0.1]} castShadow />
           </group>
-          <Flag ref={flag} metric={metric} value={value} facing={facing} />
+          {!second && <Flag ref={flag} metric={metric} value={value} facing={facing} pair={pair} />}
         </group>
       </group>
     </group>

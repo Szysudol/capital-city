@@ -159,6 +159,14 @@ export const SCENE = {
   lot: '#e2d6c1',      // the stone plaza each tower stands on
   grass: '#6c8a43',
   water: '#2b6c86',
+  // night
+  nightTop: '#070d22',   // the sky overhead
+  nightMid: '#16234a',
+  nightFog: '#1a2440',   // night haze, and the sky at the horizon
+  moonGlow: '#8c9cc8',   // a pale glow around the moon
+  moon: '#9fb4e6',       // moonlight
+  nightSky: '#3d5288',   // the faint light from the night sky
+  nightBounce: '#2b2530',
 }
 
 /**

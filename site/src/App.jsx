@@ -25,11 +25,12 @@ function Site() {
   useStartup()
   useShareableUrl()
   const panelOpen = useStore((s) => s.panelOpen)
+  const night = useStore((s) => s.night)
   const tint = useStore((s) => s.index?.companies.find((c) => c.ticker === s.ticker)?.style.accent ?? '#888888')
 
   return (
     // The background takes on a faint wash of the company's colour.
-    <div className={`app ${panelOpen ? 'panel-open' : ''}`} style={{ '--tint': tint }}>
+    <div className={`app ${panelOpen ? 'panel-open' : ''} ${night ? 'is-night' : ''}`} style={{ '--tint': tint }}>
       <main className="stage">
         <ErrorBoundary fallback={<p className="stage-loading">Something went wrong drawing the city. Please reload the page.</p>}>
           <Suspense fallback={<p className="stage-loading">Building the city…</p>}>
@@ -60,7 +61,9 @@ function useStartup() {
       const mode = hasQuarters && !linkedYear ? 'quarterly' : 'annual'
       const periods = periodsFor(index, ticker, mode)
       s.setTicker(ticker)
-      useStore.setState({ mode, per100: params.get('v') === '100' })
+      useStore.setState({ mode, per100: params.get('v') === '100', night: params.get('t') === 'night' })
+      const vs = params.get('vs')
+      if (vs && vs !== ticker && index.companies.some((c) => c.ticker === vs)) s.setRival(vs) // a shared duel
       if (periods.includes(linked)) {
         s.setPeriod(linked)
       } else {
@@ -70,13 +73,13 @@ function useStartup() {
   }, [])
 }
 
-/** Keep ?c=NVDA&y=2024 (plus &v=100 in the per-$100 view) in the address bar so any view can be shared as a link.
+/** Keep ?c=NVDA&y=2024 (plus &v=100 in the per-$100 view, &vs=INTC in a duel, &t=night at night) in the address bar so any view can be shared as a link.
  *  It listens to the store directly, so a new quarter doesn't re-render the whole page (and the whole city with it). */
 function useShareableUrl() {
   useEffect(() => {
     let last = ''
-    const sync = ({ ticker, period, per100 }) => {
-      const url = period ? `?c=${ticker}&y=${period}${per100 ? '&v=100' : ''}` : ''
+    const sync = ({ ticker, period, per100, rival, night }) => {
+      const url = period ? `?c=${ticker}&y=${period}${per100 ? '&v=100' : ''}${rival ? `&vs=${rival}` : ''}${night ? '&t=night' : ''}` : ''
       if (url && url !== last) { last = url; history.replaceState(null, '', url) }
     }
     sync(useStore.getState())

@@ -26,10 +26,17 @@ export const useStore = create((set, get) => ({
   speed: 1,             // time machine speed: 1, 2 or 4
   traveling: false,     // true while the camera flies to another district
   per100: false,        // show every tower per $100 of sales (so companies can be compared) instead of in dollars
+  night: false,         // day or night in the city (a button in the dock)
+  rival: null,          // the duel: a second company whose towers stand beside this one's, on the same scale
 
   setSpeed: (speed) => set({ speed }),
   setPer100: (per100) => set({ per100 }),
   setPanelOpen: (panelOpen) => set({ panelOpen }),
+  setNight: (night) => set({ night }),
+  setRival: (rival) => {
+    set({ rival: rival && rival !== get().ticker ? rival : null })
+    if (rival) get().loadCompany(rival, true)
+  },
 
   setTicker: (ticker) => {
     const { index, ticker: old, period } = get()
@@ -38,7 +45,7 @@ export const useStore = create((set, get) => ({
     // Stay on the same year if this company reported it; otherwise the closest one it did.
     if (index && !periodsFor(index, ticker, mode).length) mode = 'annual' // e.g. no quarterly reports yet
     const next = index ? closestPeriod(periodsFor(index, ticker, mode), mode === get().mode ? period : period?.slice(0, 4)) : period
-    set({ ticker, mode, period: next, selected: null, traveling: !!away })
+    set({ ticker, mode, period: next, selected: null, traveling: !!away, rival: get().rival === ticker ? null : get().rival })
     get().loadCompany(ticker)
   },
   setTraveling: (traveling) => set({ traveling }),
@@ -127,6 +134,22 @@ export function useCompanyYear() {
     else for (const y of list) for (const m of Object.values(y.metrics)) if (m.value != null) max = Math.max(max, Math.abs(m.value))
     return { company, year, prev, max, list, meta: style, mode, per100 }
   }, [company, period, mode, style, per100])
+}
+
+/** The duel's second company: its numbers for the same period (by the same name: each company's own fiscal year or quarter). */
+export function useRival() {
+  const rival = useStore((s) => s.rival)
+  const period = useStore((s) => s.period)
+  const mode = useStore((s) => s.mode)
+  const company = useStore((s) => (rival ? s.companies[rival] : null))
+  const meta = useStore((s) => (rival ? s.index?.companies.find((c) => c.ticker === rival) : null))
+  return useMemo(() => {
+    if (!rival || !company || !meta) return null
+    const list = company[mode] ?? []
+    let max = 0
+    for (const y of list) for (const m of Object.values(y.metrics)) if (m.value != null) max = Math.max(max, Math.abs(m.value))
+    return { ticker: rival, company, meta, year: list.find((y) => y.key === period) ?? null, max }
+  }, [rival, company, meta, period, mode])
 }
 
 export const value = (year, metric) => year?.metrics?.[metric]?.value ?? null

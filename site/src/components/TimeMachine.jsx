@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { periodLabel, periodsFor, useCompanyYear, useStore } from '../store'
 import { headline } from '../lib/headline'
+import { moments } from '../lib/moments'
 
 const STEP_MS = { annual: 1500, quarterly: 800 }
 const SPEEDS = [1, 2, 4]
@@ -20,7 +21,8 @@ export default function TimeMachine() {
   const playing = useStore((s) => s.playing)
   const speed = useStore((s) => s.speed)
   const per100 = useStore((s) => s.per100)
-  const { setPeriod, setPlaying, setMode, setSpeed, setPer100 } = useStore.getState()
+  const night = useStore((s) => s.night)
+  const { setPeriod, setPlaying, setMode, setSpeed, setPer100, setNight } = useStore.getState()
   const { company, year, prev } = useCompanyYear()
   const [dragging, setDragging] = useState(false)
   const track = useRef()
@@ -85,11 +87,16 @@ export default function TimeMachine() {
       ? n === 0 || n === last || (Number(p) % 5 === 0 && n > 1 && last - n > 1)
       : n === 0 || (p.endsWith('Q1') && Number(p.slice(0, 4)) % 2 === 1 && n > 2))
   const line = company ? headline(company, year, prev, periodLabel(period), per100) : ''
+  const marks = moments(company?.[mode]).filter((m) => periods.includes(m.key))
+  const here = marks.find((m) => m.key === period)
 
   return (
     <section className="dock" aria-label="Time machine">
       <div className="dock-bar">
-        <p className="caption" key={line} aria-live="polite">{line}</p>
+        <p className="caption" key={line} aria-live="polite">
+          {here && <span className={`moment-tag is-${here.kinds[0]}`}>★ {here.labels.join(' · ')}</span>}
+          {line}
+        </p>
         <div className="dock-controls">
           <div className="transport">
             <button className="ghost hide-phone" onClick={() => { setPlaying(false); go(0) }} aria-label="Back to the start">
@@ -133,6 +140,19 @@ export default function TimeMachine() {
                 {periods.map((p, n) => <i key={p} className={mode === 'annual' || p.endsWith('Q1') ? 'is-year' : ''} style={{ left: `${(n / Math.max(last, 1)) * 100}%` }} />)}
               </div>
               <div className="fill" style={{ transform: `scaleX(${frac})` }} />
+              {/* the company's biggest moments: tap one to jump there */}
+              {marks.map((m) => (
+                <button
+                  key={m.key}
+                  className={`moment is-${m.kinds[0]} ${m.key === period ? 'is-here' : ''}`}
+                  style={{ left: `${(periods.indexOf(m.key) / Math.max(last, 1)) * 100}%` }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => { e.stopPropagation(); setPlaying(false); setPeriod(m.key) }}
+                  aria-label={`${m.labels.join(', ')} (${periodLabel(m.key)})`}
+                >
+                  <span className="moment-tip">{periodLabel(m.key)}: {m.labels.join(' · ')}</span>
+                </button>
+              ))}
               <div className="thumb" style={{ left: `${frac * 100}%` }}>
                 <span className="bubble">{periodLabel(period)}</span>
               </div>
@@ -151,12 +171,23 @@ export default function TimeMachine() {
         {/* Dollars, or every tower as a share of sales: the view for comparing companies */}
         <div className={`mode unit ${per100 ? 'is-q' : ''}`} role="group" aria-label="Show the towers as">
           <button aria-pressed={!per100} onClick={() => setPer100(false)}>Dollars</button>
-          <button aria-pressed={per100} onClick={() => setPer100(true)}>Per $100 of sales</button>
+          <button aria-pressed={per100} onClick={() => setPer100(true)}>Per $100<span className="hide-phone"> of sales</span></button>
         </div>
         <div className={`mode unit ${mode === 'quarterly' ? 'is-q' : ''}`} role="group" aria-label="View by">
           <button aria-pressed={mode === 'annual'} onClick={() => setMode('annual')}>Year</button>
           <button aria-pressed={mode === 'quarterly'} onClick={() => setMode('quarterly')} disabled={!hasQuarters}
             title={hasQuarters ? undefined : 'No quarterly reports filed yet'}>Quarter</button>
+        </div>
+        {/* day or night in the city */}
+        <div className={`mode unit sky ${night ? 'is-q' : ''}`} role="group" aria-label="Time of day">
+          <button aria-pressed={!night} onClick={() => setNight(false)} title="Daytime">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" /></svg>
+            <span>Day</span>
+          </button>
+          <button aria-pressed={night} onClick={() => setNight(true)} title="Nighttime">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.2A5.6 5.6 0 0 1 5.8 2.8a5.6 5.6 0 1 0 7.4 7.4z" /></svg>
+            <span>Night</span>
+          </button>
         </div>
         <a className="made-by" href="https://www.linkedin.com/in/szymonpsudol/" target="_blank" rel="noopener noreferrer" title="Szymon Sudol on LinkedIn">Made by <b>Szymon Sudol</b></a>
       </div>
