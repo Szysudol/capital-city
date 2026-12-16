@@ -74,7 +74,8 @@ svg { fill: currentColor; }
 }
 .topbar > * { pointer-events: auto; }
 .brand { max-width: 420px; animation: rise 0.8s var(--smooth) both; }
-.brand h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: -0.01em; }
+.brand h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -0.01em;
+  -webkit-text-stroke: 0.04em currentColor; paint-order: stroke fill; } /* the font stops at 700, so a thin outline makes it heavier */
 .brand .kicker { margin: 4px 0 0; font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); opacity: 0.7; }
 .brand .tagline { display: flex; align-items: center; gap: 9px; margin: 10px 0 0; padding: 8px 14px 8px 8px; width: fit-content; max-width: 380px; border-radius: 14px;
   background: rgba(20, 20, 22, 0.86); color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.3; backdrop-filter: blur(8px); }
@@ -170,7 +171,7 @@ svg { fill: currentColor; }
 .numbers-btn:hover { transform: translateY(-1px); }
 .numbers-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Dock (bottom): one slim box with the headline over the time machine; the view switches and a hint below ---------- */
+/* ---------- Dock (bottom): one slim box with the headline over the time machine; the view switches and the credit below ---------- */
 .dock {
   position: absolute; left: 24px; right: calc(24px + var(--right)); bottom: calc(16px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
@@ -268,8 +269,10 @@ svg { fill: currentColor; }
 .mode.unit button[aria-pressed='true'] { color: var(--text); }
 .per100-line { margin: 2px 0 10px; font-size: 13.5px; color: var(--muted); }
 .per100-line b { color: var(--text); font-weight: 700; }
-.hint { font-size: 12px; color: var(--muted); margin-left: 4px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app.panel-open .hint { display: none; } /* they've found the towers already, and the space is tight beside the panel */
+.made-by { margin-left: 4px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; color: var(--muted); white-space: nowrap;
+  background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.85); box-shadow: var(--shadow); } /* a pill like the switches, so it reads over the city */
+.made-by b { color: var(--text); font-weight: 650; }
 
 /* ---------- Details panel (floating card on the right on desktop) ---------- */
 .panel {
@@ -399,7 +402,7 @@ svg { fill: currentColor; }
   .hide-phone { display: none !important; }
   .topbar { padding: 12px 12px 0; gap: 10px; }
   .brand { padding-right: calc(var(--readout-w, 112px) + 10px); } /* clear of the year, company and takings in the corner */
-  .brand h1 { font-size: 25px; }
+  .brand h1 { font-size: 31px; }
   .brand .kicker { font-size: 10px; }
   .brand .tagline { font-size: 11.5px; padding: 6px 11px 6px 6px; max-width: 300px; border-radius: 12px; }
   .brand .tagline .coin { width: 18px; height: 18px; font-size: 11px; }
@@ -428,7 +431,7 @@ svg { fill: currentColor; }
   .transport .ghost { width: 26px; height: 26px; }
   .play { width: 32px; height: 32px; }
   .mode button { padding: 5px 8px; font-size: 11.5px; }
-  .hint { display: none; }
+  .made-by { margin-left: auto; padding: 5px 10px; font-size: 11px; }
   
   /* The panel becomes a sheet you pull up from the bottom */
   .panel, .panel.is-shown {
@@ -547,7 +550,7 @@ svg { fill: currentColor; }
   :root { --sheet-peek: 44px; }
   .topbar { padding: 8px 12px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding-right: calc(var(--readout-w, 150px) + 24px); }
   .brand { padding-right: 0; align-self: center; }
-  .brand h1 { font-size: 20px; }
+  .brand h1 { font-size: 24px; }
   .brand .kicker, .brand .tagline { display: none; }
   .hoods { align-self: center; }
   .row-title { display: none; }
@@ -572,4 +575,12 @@ svg { fill: currentColor; }
   .play { width: 30px; height: 30px; }
   .mode button { padding: 3px 8px; font-size: 11px; }
   .panel, .panel.is-shown { height: 86vh; }
+}
+
+/* The "Made by" credit sits beside the switches at the bottom; on a phone there's no room there, so it moves under the title */
+.brand .credit-top { display: none; margin: 3px 0 0; font-size: 11px; color: var(--muted); }
+.brand .credit-top b { color: var(--text); font-weight: 650; }
+@media (max-width: 600px), (max-height: 520px) and (orientation: landscape) {
+  .brand .credit-top { display: block; }
+  .dock-foot .made-by { display: none; }
 }

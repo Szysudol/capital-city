@@ -172,8 +172,8 @@ function measureFreeSpace(panelOpen, sheetOpen) {
   const right = W > 1100 && panelOpen && panel ? panel.offsetWidth + 24 : 0
   // Phones: when the details sheet is pulled up, only the strip above it is free.
   if (!desktop && sheetOpen && panel) return { left: 0, right: W, top: Math.min(top, H * 0.3), bottom: Math.max(H - panel.offsetHeight, top + 120) }
-  // wide screens: the city always fits below the buttons, so the tallest tower's label is never hidden
-  return { left: 0, right: W - right, top: desktop ? Math.min(top, H * 0.5) : Math.min(top, H * 0.3), bottom: Math.max(dock, H * 0.6) }
+  // the city sits below the buttons (on phones, unless they reach past 36% of the height), so the tallest tower's label stays clear
+  return { left: 0, right: W - right, top: desktop ? Math.min(top, H * 0.5) : Math.min(top, H * 0.36), bottom: Math.max(dock, H * 0.6) }
 }
 
 /** The camera director.

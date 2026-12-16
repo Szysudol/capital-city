@@ -1,6 +1,6 @@
 // The dock at the bottom: one slim box with the headline for the period over
 // the time machine (back to start, step, play, step, speed, scrubber), and under
-// it the view switches (Dollars / Per $100 of sales, Year / Quarter) and a usage hint. The list of periods comes from
+// it the view switches (Dollars / Per $100 of sales, Year / Quarter) and a "Made by" credit. The list of periods comes from
 // data/index.json (the selected company's own years), so it grows by itself when the
 // pipeline adds new filings and never plays into a year a company hasn't reported.
 
@@ -157,7 +157,7 @@ export default function TimeMachine() {
           <button aria-pressed={mode === 'quarterly'} onClick={() => setMode('quarterly')} disabled={!hasQuarters}
             title={hasQuarters ? undefined : 'No quarterly reports filed yet'}>Quarter</button>
         </div>
-        <span className="hint">Drag to turn · Pinch or scroll to zoom · Tap a tower to see what it means</span>
+        <span className="made-by">Made by <b>Szymon</b></span>
       </div>
     </section>
   )

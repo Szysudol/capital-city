@@ -32,6 +32,16 @@ function useSideScroll(deps) {
 }
 
 /** Title, the four districts (each one a kind of company), and the companies in the one you are in (rows scroll sideways on phones). */
+/** Every company's mark is two bars: its two logo colours (Microsoft's and Google's first two), or its building and
+ *  accent colour. A near-white bar would vanish on the white button, so it becomes a mid grey. */
+function twoBars({ windows, facade, accent }) {
+  const pair = windows.length > 1 ? windows.slice(0, 2) : [facade, accent]
+  return pair.map((hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 205 ? '#a3a8b0' : hex
+  })
+}
+
 export default function TopBar() {
   const index = useStore((s) => s.index)
   const ticker = useStore((s) => s.ticker)
@@ -59,6 +69,7 @@ export default function TopBar() {
       <div className="brand">
         <h1>Capital <em>City</em></h1>
         <p className="kicker">Where Big Tech Spends</p>
+        <p className="credit-top">Made by <b>Szymon</b></p>
         <p className="tagline"><span className="coin" aria-hidden="true">$</span> <span>Every tower is a pile of money: the taller, the more dollars. <b>Tap any tower</b> to see what it means and why it changed.</span></p>
       </div>
       <div className="hoods">
@@ -113,7 +124,7 @@ export default function TopBar() {
             aria-pressed={c.ticker === ticker}
           >
             <span className="tile-mark" aria-hidden="true">
-              {(c.style.windows.length > 1 ? c.style.windows : [c.style.facade, c.style.accent]).map((col, i) => (
+              {twoBars(c.style).map((col, i) => (
                 <i key={i} style={{ background: col }} />
               ))}
             </span>
