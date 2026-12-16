@@ -618,7 +618,8 @@ svg { fill: currentColor; }
 /* Phones: the explainer runs the full width, under the year and company in the corner, so it takes two lines, not four */
 @media (max-width: 600px) {
   .brand .tagline { width: auto; max-width: none; margin: 12px calc(-1 * (var(--readout-w, 112px) + 10px)) 0 0; padding: 6px 10px; font-size: 11px; line-height: 1.35; }
-  .brand .tagline .bills { display: none; } /* room for the words, so they fit on two lines */
+  .brand .tagline { gap: 6px; padding: 6px 8px 6px 6px; }
+  .brand .tagline .bills { width: 19px; height: 15px; } /* smaller, so the words still fit on two lines */
 
   /* everything at the top packed closer, to leave as much of the screen as possible for the city */
   .topbar { padding-top: 8px; gap: 5px; }
