@@ -444,7 +444,7 @@ svg { fill: currentColor; }
   .panel.is-open { transform: none; }
   .handle {
     display: flex; width: 100%; height: var(--sheet-peek); align-items: center; gap: 10px;
-    padding: 0 16px; position: relative;
+    padding: 0 16px; position: relative; touch-action: none; cursor: grab; /* the finger drags the sheet, not the page */
   }
   .grip { position: absolute; top: 7px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--line-strong); }
   .handle-title { font-weight: 650; flex: 1; text-align: left; }

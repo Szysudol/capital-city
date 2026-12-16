@@ -49,7 +49,8 @@ export default function TopBar() {
   // start downloading a company's numbers as soon as a finger or pointer lands on its button, so the switch doesn't wait
   const preload = (t) => () => useStore.getState().loadCompany(t, true)
   const here = index ? districtFor(index, ticker) : DISTRICTS[0]
-  const inDistrict = (d) => index?.companies.filter((c) => c.category === d.category) ?? []
+  // each neighborhood's companies, A to Z by name (not ticker)
+  const inDistrict = (d) => index?.companies.filter((c) => c.category === d.category).sort((a, b) => a.name.localeCompare(b.name)) ?? []
   // a card naming the neighborhood you're flying to, shown for the length of the flight
   const [arriving, setArriving] = useState(null)
   const hoodRow = useSideScroll([index])

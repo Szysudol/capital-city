@@ -24,10 +24,14 @@ const clothGeo = new THREE.PlaneGeometry(FLAG_W, FLAG_H).translate(FLAG_W / 2 + 
 const poleMat = new THREE.MeshStandardMaterial({ color: '#d9dcdf', roughness: 0.3, metalness: 0.8 })
 const knobMat = new THREE.MeshStandardMaterial({ color: '#d9dcdf', roughness: 0.3, metalness: 0.8 })
 
-/** Paint the flag: a thin bar in the row's colour, the amount in that colour, and the plain name. */
+// The flag is drawn on a 600 x 456 layout, painted at 1.5x that so the writing stays sharp up close.
+const LAYOUT_W = 600, LAYOUT_H = 456, SHARP = 1.5
+
+/** Paint the flag: a thin bar in the row's colour, the amount in that colour, and the plain name in large bold type. */
 function paint(ctx, { metric, value, row, per100 }) {
-  const W = ctx.canvas.width, H = ctx.canvas.height
+  const W = LAYOUT_W, H = LAYOUT_H
   const ink = ROW_COLORS[row] ?? ROW_COLORS[0]
+  ctx.setTransform(SHARP, 0, 0, SHARP, 0, 0)
   ctx.clearRect(0, 0, W, H)
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, W, H)
@@ -36,38 +40,42 @@ function paint(ctx, { metric, value, row, per100 }) {
   ctx.fillStyle = 'rgba(0,0,0,0.08)'
   ctx.fillRect(0, H - 5, W, 5)
 
-  const left = 40, right = W - 36
+  const left = 34, right = W - 30
   const amount = value == null ? 'n/a' : per100 ? perHundred(value) : money(value)
-  // the amount, as large as fits
-  let size = 196
+  // the amount, as large as fits (it leaves most of the flag to the name below)
+  let size = 124
   ctx.font = `700 ${size}px ${FONT}`
   while (size > 60 && ctx.measureText(amount).width > right - left) { size -= 6; ctx.font = `700 ${size}px ${FONT}` }
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = value == null ? '#9a9da2' : value < 0 ? '#b3362c' : ink
   ctx.fillText(amount, left, 22 + size * 0.86)
 
-  // a hairline, then the plain name, on up to two lines
-  const y = 22 + size * 0.86 + 34
-  ctx.fillStyle = 'rgba(0,0,0,0.12)'
-  ctx.fillRect(left, y - 4, right - left, 3)
+  // a hairline, then the plain name: dark, bold and as big as fits in what is left
+  const y = 22 + size * 0.86 + 22
+  ctx.fillStyle = 'rgba(0,0,0,0.14)'
+  ctx.fillRect(left, y - 2, right - left, 3)
   const name = METRIC_INFO[metric]?.plain ?? metric
-  const lines = wrap(ctx, name, right - left, 100)
-  ctx.fillStyle = '#2b2f34'
-  lines.text.forEach((line, i) => ctx.fillText(line, left, y + lines.size * 0.95 + i * lines.size * 1.06))
+  const lines = wrap(ctx, name, right - left, H - 12 - y, 100)
+  ctx.fillStyle = '#121417'
+  lines.text.forEach((line, i) => ctx.fillText(line, left, y + lines.size * 0.92 + i * lines.size * 1.0))
 }
 
-/** Split a name into at most two lines, using the biggest size (up to max) that fits. */
-function wrap(ctx, text, width, max) {
+/** Break a name into lines (at most three), using the biggest size (up to max) whose lines fit the width and height. */
+function wrap(ctx, text, width, height, max) {
   const words = text.split(' ')
-  for (let size = max; size >= 40; size -= 4) {
-    ctx.font = `600 ${size}px ${FONT}`
-    if (ctx.measureText(text).width <= width) return { text: [text], size }
-    for (let k = words.length - 1; k > 0; k--) {
-      const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ')
-      if (ctx.measureText(a).width <= width && ctx.measureText(b).width <= width) return { text: [a, b], size }
+  for (let size = max; size >= 36; size -= 4) {
+    ctx.font = `700 ${size}px ${FONT}`
+    const lines = []
+    for (const w of words) {
+      const last = lines.length - 1
+      if (last >= 0 && ctx.measureText(`${lines[last]} ${w}`).width <= width) lines[last] += ` ${w}`
+      else lines.push(w)
     }
+    const tall = size * 0.92 + (lines.length - 1) * size + size * 0.24 // first line, the rest, and the tails of g, p, y
+    if (lines.length <= 3 && tall <= height && lines.every((l) => ctx.measureText(l).width <= width)) return { text: lines, size }
   }
-  return { text: [text], size: 40 }
+  ctx.font = `700 36px ${FONT}`
+  return { text: [text], size: 36 }
 }
 
 const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
@@ -78,8 +86,8 @@ const Flag = forwardRef(function Flag({ metric, value, facing }, ref) {
 
   const { tex, cloth, ghost } = useMemo(() => {
     const canvas = document.createElement('canvas')
-    canvas.width = 600
-    canvas.height = 456
+    canvas.width = LAYOUT_W * SHARP
+    canvas.height = LAYOUT_H * SHARP
     const tex = new THREE.CanvasTexture(canvas)
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 8

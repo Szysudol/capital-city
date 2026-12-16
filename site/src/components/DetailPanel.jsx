@@ -8,6 +8,52 @@ import { periodLabel, shown, useCompanyYear, useStore, value, yearEarlier } from
 import Icon from './Icon'
 import Rolling from '../lib/Rolling'
 
+/** Phones: drag the sheet's handle up or down to open or close it (a quick flick is enough); a plain tap still toggles it. */
+function useSheetSwipe(open, setOpen) {
+  const drag = useRef(null)
+  const panelOf = (el) => el.closest('.panel')
+  return {
+    onPointerDown(e) {
+      const panel = panelOf(e.currentTarget)
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+      drag.current = { y: e.clientY, t: performance.now(), dy: 0, moved: false, travel: panel.offsetHeight - e.currentTarget.offsetHeight }
+    },
+    onPointerMove(e) {
+      const d = drag.current
+      if (!d) return
+      d.dy = e.clientY - d.y
+      if (Math.abs(d.dy) > 6) d.moved = true
+      if (!d.moved) return
+      const at = Math.min(Math.max((open ? 0 : d.travel) + d.dy, 0), d.travel)
+      const panel = panelOf(e.currentTarget)
+      panel.style.transition = 'none'
+      panel.style.transform = `translateY(${at}px)`
+    },
+    onPointerUp(e) {
+      const d = drag.current
+      if (!d?.moved) return // a tap: the click below handles it
+      const speed = d.dy / Math.max(performance.now() - d.t, 1) // px per ms; negative is upward
+      const panel = panelOf(e.currentTarget)
+      panel.style.transition = ''
+      panel.style.transform = '' // glide from here to wherever the class puts it
+      const next = open ? !(d.dy > d.travel * 0.25 || speed > 0.5) : d.dy < -d.travel * 0.25 || speed < -0.5
+      setOpen(next)
+      d.swiped = true
+    },
+    onPointerCancel(e) {
+      const panel = panelOf(e.currentTarget)
+      panel.style.transition = ''
+      panel.style.transform = ''
+      drag.current = null
+    },
+    onClick() {
+      if (drag.current?.swiped) { drag.current = null; return } // the swipe already decided
+      drag.current = null
+      setOpen(!open)
+    },
+  }
+}
+
 export default function DetailPanel() {
   const { company, year, prev, mode, per100 } = useCompanyYear()
   const period = useStore((s) => s.period)
@@ -17,13 +63,14 @@ export default function DetailPanel() {
   const setOpen = useStore((s) => s.setSheetOpen)
   const panelShown = useStore((s) => s.panelOpen)
   const setShown = useStore((s) => s.setPanelOpen)
+  const swipe = useSheetSwipe(open, setOpen)
 
   if (!company) return <aside className="panel"><p className="muted pad">Loading…</p></aside>
   const vsLabel = mode === 'annual' ? 'vs year before' : `vs ${periodLabel(yearEarlier(period))}`
 
   return (
     <aside className={`panel ${open ? 'is-open' : ''} ${panelShown ? 'is-shown' : ''}`}>
-      <button className="handle" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button className="handle" {...swipe} aria-expanded={open}>
         <span className="grip" />
         <span className="handle-title">{company.name} · {periodLabel(period)}</span>
         <span className="handle-hint">{open ? 'Hide' : 'Details'}</span>

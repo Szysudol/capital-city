@@ -131,7 +131,7 @@ function City({ low }) {
             order={order++}
             ticker={ticker}
             facing={facing}
-            flagSize={portrait ? 1.25 : 1} // phones: a little larger, so the names can be read
+            flagSize={portrait ? 1.45 : 1.15} // larger on phones, so the names can be read
           />
         )
       })}
@@ -215,11 +215,11 @@ function CameraRig() {
     const vertical = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fh / size.height))
     const horizontal = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (fw / size.height))
     // Fit the towers snugly: half their width across, and half their height up and down.
-    const across = portrait ? 3.6 : 6.0, up = portrait ? 7.0 : 4.3 // up includes room for the label on the tallest tower
+    const across = portrait ? 3.6 : 6.0, up = portrait ? 7.6 : 5.5 // up includes room for the label on the tallest tower
     const dist = Math.max(across / Math.sin(horizontal / 2), up / Math.sin(vertical / 2))
     const dir = new THREE.Vector3(...(portrait ? HOME_DIR.portrait : HOME_DIR.wide)).normalize()
     const [cx, cz] = district?.center ?? [0, 0]
-    const target = portrait ? new THREE.Vector3(-cz, 2.4 + HILL, cx) : new THREE.Vector3(cx, 2.8 + HILL, cz) // the city is turned on tall screens
+    const target = portrait ? new THREE.Vector3(-cz, 3.9 + HILL, cx) : new THREE.Vector3(cx, 3.6 + HILL, cz) // the city is turned on tall screens
     home.current = { target, dist, dir }
     const moved = district && lastDistrict.current && lastDistrict.current !== district.id
     if (district) lastDistrict.current = district.id

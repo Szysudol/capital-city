@@ -16,7 +16,7 @@ export const useStore = create((set, get) => ({
   companies: {},        // ticker -> company file
   insights: {},         // "NVDA-annual" -> automatic explanations
   written: null,        // hand-written context
-  ticker: 'NVDA',
+  ticker: 'AAPL',          // first visit: Apple, in Downtown Bay
   mode: 'annual',       // 'annual' or 'quarterly'
   period: null,         // "2024" or "2024-Q3"
   playing: false,
