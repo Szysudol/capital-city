@@ -78,8 +78,9 @@ svg { fill: currentColor; }
   -webkit-text-stroke: 0.04em currentColor; paint-order: stroke fill; } /* the font stops at 700, so a thin outline makes it heavier */
 .brand .kicker { margin: 4px 0 0; font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); opacity: 0.7; }
 .brand .tagline { display: flex; align-items: center; gap: 9px; margin: 10px 0 0; padding: 8px 14px 8px 8px; width: fit-content; max-width: 480px; border-radius: 14px;
-  background: rgba(20, 20, 22, 0.86); color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.3; backdrop-filter: blur(8px); }
+  background: rgba(58, 62, 70, 0.8); color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.3; backdrop-filter: blur(8px); }
 .brand .tagline b { color: #ffe27a; font-weight: 700; }
+.bills { flex: none; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25)); }
 .coin { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 700 13px var(--display); color: #6b4300;
   background: linear-gradient(135deg, #ffe08a, #f2b632 55%, #c98a12); box-shadow: inset 0 0 0 2px rgba(120, 70, 0, 0.25); }
 .brand h1 em { font-style: normal; color: var(--tint); filter: saturate(1.2) brightness(0.85); transition: color 1.2s; }
@@ -165,7 +166,8 @@ svg { fill: currentColor; }
 /* the duel: a button under the company's name, then "vs <rival>" with an x */
 .duel { position: relative; display: flex; justify-content: flex-end; margin: 6px 0 4px; }
 .duel-btn, .duel-rival, .duel-end { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 12.5px; font-weight: 650; }
-.duel-btn { padding: 5px 12px; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 1px 4px rgba(0,0,0,0.12); color: var(--text); transition: transform 0.2s var(--spring); }
+.duel-btn { padding: 5px 12px; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12), 0 0 0 1px rgba(226, 54, 54, 0.22), 0 0 12px rgba(226, 54, 54, 0.32); /* a faint red glow, so it gets noticed */ color: var(--text); transition: transform 0.2s var(--spring); }
 .duel-btn:hover { transform: translateY(-1px); }
 .duel svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .duel-on { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--muted); font-weight: 650; }
@@ -613,7 +615,7 @@ svg { fill: currentColor; }
 /* Phones: the explainer runs the full width, under the year and company in the corner, so it takes two lines, not four */
 @media (max-width: 600px) {
   .brand .tagline { width: auto; max-width: none; margin: 12px calc(-1 * (var(--readout-w, 112px) + 10px)) 0 0; padding: 6px 10px; font-size: 11px; line-height: 1.35; }
-  .brand .tagline .coin { display: none; } /* room for the words, so they fit on two lines */
+  .brand .tagline .bills { display: none; } /* room for the words, so they fit on two lines */
 
   /* everything at the top packed closer, to leave as much of the screen as possible for the city */
   .topbar { padding-top: 8px; gap: 5px; }
@@ -628,12 +630,55 @@ svg { fill: currentColor; }
   .tile-mark { width: 16px; height: 16px; }
 }
 
-/* Night: writing that sits straight on the sky turns light, so it still reads */
-.app.is-night :is(.brand h1, .brand .kicker, .row-title, .period, .period-sub, .duel-on, .brand .credit-top, .brand .credit-top a) { color: #eef2fb; transition: color 0.6s; }
-.app.is-night .row-title span { color: rgba(238, 242, 251, 0.7); }
-.app.is-night .headline-stats dt { color: rgba(238, 242, 251, 0.75); }
-.app.is-night .headline-stats dd:not(.neg) { color: #ffffff; }
-.app.is-night .headline-stats dd.neg { color: #ff8a80; }
+/* ---------- Night: the black-and-white UI flips, so it reads on the dark city ----------
+   The colour variables turn over (dark glass, light writing), then the few spots with a fixed
+   white or black: the chosen buttons, the switches' sliding pill, the play button, the timeline. */
+.app.is-night {
+  --bg: #10131a; --surface: #1b1f28; --glass: rgba(22, 26, 36, 0.74); --soft: #262b36;
+  --line: #323846; --line-strong: #4a5263; --text: #f2f4f8; --muted: #a7aebb;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 34px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+}
+.app.is-night :is(.glass, .tile, .numbers-btn, .dock-bar, .mode.unit, .panel) { border-color: rgba(255, 255, 255, 0.08); }
+.app.is-night .stage::after { background: radial-gradient(ellipse 72% 70% at 50% 55%, transparent 62%, rgba(26, 36, 64, 0.35) 88%, rgba(26, 36, 64, 0.6) 100%); }
+.app.is-night .row-title span { color: var(--muted); }
+/* the explainer: a light card with dark writing */
+.app.is-night .brand .tagline { background: rgba(240, 242, 246, 0.9); color: #15171b; }
+.app.is-night .brand .tagline b { color: #1a7f44; }
+/* buttons: dark by night, the chosen one light */
+.app.is-night .district { background: rgba(22, 26, 36, 0.78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.app.is-night .district-icon { filter: invert(1); }
+.app.is-night .district.is-on { background: #f2f4f8; color: #15171b; }
+.app.is-night .district.is-on .district-icon { filter: none; }
+.app.is-night .district-label { background: color-mix(in srgb, var(--d) 22%, #15171b); color: color-mix(in srgb, var(--d) 70%, white); }
+.app.is-night .district.is-on .district-label { color: #fff; background: var(--d); }
+.app.is-night .tile.is-on { background: #05070b; box-shadow: 0 0 0 1.5px var(--text), 0 12px 24px rgba(0, 0, 0, 0.4); }
+.app.is-night .mode { background: rgba(255, 255, 255, 0.06); }
+.app.is-night .mode::before { background: #3b4252; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.app.is-night .play { color: #15171b; }
+.app.is-night :is(.transport .ghost, .speed):hover { background: rgba(255, 255, 255, 0.08); }
+.app.is-night .track .rail { background: rgba(255, 255, 255, 0.14); }
+.app.is-night .track .rail i { background: rgba(255, 255, 255, 0.28); }
+.app.is-night .track .rail i.is-year { background: rgba(255, 255, 255, 0.45); }
+.app.is-night .track .fill { background: linear-gradient(90deg, color-mix(in srgb, var(--tint) 55%, #f2f4f8), #f2f4f8); }
+.app.is-night .track .thumb { background: #15171b; }
+.app.is-night .bubble { color: #15171b; }
+.app.is-night .track .moment::before { box-shadow: 0 0 0 1.5px #15171b, 0 1px 3px rgba(0, 0, 0, 0.5); }
+.app.is-night .moment-tip { background: #f2f4f8; color: #15171b; }
+/* the duel's list and the numbers panel */
+.app.is-night .duel-menu { background: rgba(24, 28, 38, 0.97); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+.app.is-night .duel-group button { background: rgba(255, 255, 255, 0.07); }
+.app.is-night .duel-group button:hover, .app.is-night .duel-group button.is-on { background: rgba(255, 255, 255, 0.15); }
+.app.is-night .panel { background: rgba(22, 26, 36, 0.9); }
+.app.is-night .selected { background: var(--surface); }
+.app.is-night .explain { background: color-mix(in srgb, var(--accent, #888) 14%, #1b1f28); }
+.app.is-night :is(.explain .like, .tip) { color: var(--muted); }
+.app.is-night .history rect { fill: #3a404d; }
+.app.is-night .history rect.is-now { fill: var(--accent, var(--text)); }
+.app.is-night .badge.data { background: #f2f4f8; color: #15171b; }
+.app.is-night .arrive { background: rgba(240, 242, 246, 0.92); color: #15171b; }
+.app.is-night .arrive img { filter: none; }
+.app.is-night .arrive small { color: #6b6b66; }
 /* phones: the moment's diamond is enough (the headline line has no room for a label too) */
 @media (max-width: 600px) {
   .moment-tag { display: none; }
@@ -647,3 +692,4 @@ svg { fill: currentColor; }
   .duel-rival { padding: 3px 9px; }
   .duel-menu { width: min(300px, calc(100vw - 24px)); }
 }
+.app.is-night .selected mark { background: linear-gradient(transparent 55%, rgba(255, 214, 90, 0.38) 55%); color: #fff; }
