@@ -46,7 +46,7 @@ function Site() {
 }
 
 /** Load the data. Open on the company/year in the link if there is one;
- *  otherwise start at the first quarter and play through to today. */
+ *  otherwise open on the latest quarter, paused (Play runs it from the first one). */
 function useStartup() {
   useEffect(() => {
     const s = useStore.getState()
@@ -64,8 +64,7 @@ function useStartup() {
       if (periods.includes(linked)) {
         s.setPeriod(linked)
       } else {
-        s.setPeriod(periods[0])
-        setTimeout(() => useStore.getState().setPlaying(true), 900)
+        s.setPeriod(periods.at(-1)) // the latest quarter, standing still; Play goes back to the start
       }
     })
   }, [])
