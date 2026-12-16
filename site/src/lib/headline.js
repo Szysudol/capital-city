@@ -30,6 +30,7 @@ export function headline(company, year, prev, periodName, per100) {
   if (!best) return rev != null ? `${company.name} brought in ${money(rev)} in ${periodName}.` : ''
   const name = METRIC_INFO[best.k].name
   if (Math.abs(best.ch) < 0.005) return `${name} held steady at ${money(best.cur)}.`
+  if (best.ch >= 9) return `${name} jumped ${Math.round(1 + best.ch).toLocaleString('en-US')}-fold to ${money(best.cur)}.`
   const verb = best.ch > 0 ? (best.ch > 0.75 ? 'surged' : 'rose') : best.ch < -0.4 ? 'plunged' : 'fell'
   return `${name} ${verb} ${pct(Math.abs(best.ch))} to ${money(best.cur)}.`
 }

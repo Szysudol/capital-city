@@ -119,7 +119,7 @@ function SelectedCard({ metric }) {
       <div className={`big ${v < 0 ? 'neg' : ''}`}><Rolling value={v} /></div>
       {c != null && (
         <p className="stats">
-          <span className={c > 0 ? 'up' : 'down'}>{pct(c, true)}</span> vs {mode === 'annual' ? prev.key : periodLabel(prev.key)}
+          <span className={c > 0 ? 'up' : 'down'}>{pct(c, true)}</span> {c >= 9 ? 'the amount in' : 'vs'} {mode === 'annual' ? prev.key : periodLabel(prev.key)}
         </p>
       )}
 
@@ -135,6 +135,9 @@ function SelectedCard({ metric }) {
       <section className="explain">
         <h4>What is this?</h4>
         <p><Rich text={info.about} /></p>
+        {metric === 'acquisitions' && v < 0 && (
+          <p>It’s below zero here because the companies bought came with more cash than was paid for them.</p>
+        )}
         <p className="like"><span>Think of it like</span> <Rich text={info.like} /></p>
         <h4>What makes it go up or down?</h4>
         <p><Rich text={info.why} /></p>

@@ -19,16 +19,19 @@ export function perHundred(v) {
   return `${v < 0 ? '−' : ''}$${a.toFixed(a < 0.1 ? 2 : a < 10 ? 1 : 0)}`
 }
 
-/** Change from prev to cur as a fraction (0.25 = +25%), or null if not comparable. */
+/** Change from prev to cur as a fraction (0.25 = +25%), or null if not comparable
+ *  (missing, zero, or flipped between plus and minus, where a percent means nothing). */
 export function change(cur, prev) {
-  if (cur == null || prev == null || prev === 0) return null
+  if (cur == null || prev == null || prev === 0 || cur * prev < 0) return null
   return (cur - prev) / Math.abs(prev)
 }
 
+/** A change as a percent ("+25%", "−8.3%"); a rise to 10 times or more reads as a multiple ("120×") instead of "+11900%". */
 export function pct(f, signed = false) {
   if (f == null) return '—'
+  if (f >= 9) return `${Math.round(1 + f).toLocaleString('en-US')}×`
   const s = (f * 100).toFixed(Math.abs(f) < 0.1 ? 1 : 0)
-  return `${signed && f > 0 ? '+' : ''}${s}%`
+  return `${signed && f > 0 ? '+' : ''}${s.replace('-', '−')}%`
 }
 
 export function monthYear(iso) {

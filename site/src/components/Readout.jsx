@@ -20,10 +20,12 @@ export default function Readout() {
     const el = box.current
     if (!el) return
     const share = () => document.documentElement.style.setProperty('--readout-w', `${Math.ceil(el.offsetWidth)}px`)
-    const ro = new ResizeObserver(share)
+    let frame = 0
+    // pass the width on in the next frame, so the top bar resizing doesn't land inside this same observer round
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(share) })
     ro.observe(el)
     share()
-    return () => ro.disconnect()
+    return () => { ro.disconnect(); cancelAnimationFrame(frame) }
   }, [shown])
   if (!shown) return null
   const label = periodLabel(period)

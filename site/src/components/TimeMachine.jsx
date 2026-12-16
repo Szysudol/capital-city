@@ -73,6 +73,7 @@ export default function TimeMachine() {
   const onSliderKey = (e) => {
     const n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]
     if (n) { e.preventDefault(); stepBy(n) }
+    if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setPlaying(false); setPeriod(periods[e.key === 'Home' ? 0 : periods.length - 1]) }
   }
 
   if (!periods.length) return <section className="dock" aria-label="Time machine" />
