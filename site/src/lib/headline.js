@@ -95,3 +95,36 @@ export function headline(company, year, prev, periodName, per100) {
   }
   return `${name} ${moved(best.ch)} to ${money(best.cur)}${since}.`
 }
+
+/** "5.1×" or "12×": how many times bigger one amount is than another. */
+const times = (r) => `${r >= 10 ? Math.round(r) : r.toFixed(1)}×`
+
+/**
+ * The duel's headline: one line comparing the two companies in the same period.
+ * A profit against a loss is the story first; otherwise who brought in more, and by how much.
+ * In the per-$100 view, how much of every $100 in sales each one kept as profit.
+ */
+export function duelHeadline(a, ya, b, yb, periodName, per100) {
+  if (!ya) return `${a.name} has no report for ${periodName}.`
+  if (!yb) return `${b.name} has no report for ${periodName}.`
+  const val = (r, k) => r?.metrics[k]?.value ?? null
+  const ra = val(ya, 'revenue'), rb = val(yb, 'revenue')
+  const na = val(ya, 'netIncome'), nb = val(yb, 'netIncome')
+
+  if (per100 && ra && rb && na != null && nb != null) {
+    const kept = (co, n, r) => (n < 0 ? `${co.name} lost ${perHundred((-n / r) * 100)}` : `${co.name} kept ${perHundred((n / r) * 100)}`)
+    return `Of every $100 in sales: ${kept(a, na, ra)}, ${kept(b, nb, rb)}.`
+  }
+  if (na != null && nb != null && (na < 0) !== (nb < 0)) {
+    const [win, w, lose, l] = na >= 0 ? [a, na, b, nb] : [b, nb, a, na]
+    return `${win.name} made a ${money(w)} profit, while ${lose.name} lost ${money(-l)}.`
+  }
+  if (ra && rb && ra > 0 && rb > 0) {
+    const [big, x, small, y] = ra >= rb ? [a, ra, b, rb] : [b, rb, a, ra]
+    const r = x / y
+    if (r < 1.1) return `Neck and neck: ${a.name} brought in ${money(ra)}, ${b.name} ${money(rb)}.`
+    if (r < 2) return `${big.name} brought in ${money(x)}, ${pct(r - 1)} more than ${small.name}’s ${money(y)}.`
+    return `${big.name} brought in ${money(x)}, ${times(r)} ${small.name}’s ${money(y)}.`
+  }
+  return `${a.name} vs ${b.name}, ${periodName}.`
+}

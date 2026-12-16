@@ -5,8 +5,8 @@
 // pipeline adds new filings and never plays into a year a company hasn't reported.
 
 import { useEffect, useRef, useState } from 'react'
-import { periodLabel, periodsFor, useCompanyYear, useStore } from '../store'
-import { headline } from '../lib/headline'
+import { periodLabel, periodsFor, useCompanyYear, useRival, useStore } from '../store'
+import { duelHeadline, headline } from '../lib/headline'
 import { moments } from '../lib/moments'
 import { Duel } from './Readout'
 
@@ -25,6 +25,7 @@ export default function TimeMachine() {
   const night = useStore((s) => s.night)
   const { setPeriod, setPlaying, setMode, setSpeed, setPer100, setNight } = useStore.getState()
   const { company, year, prev } = useCompanyYear()
+  const rival = useRival()
   const [dragging, setDragging] = useState(false)
   const track = useRef()
   const i = Math.max(periods.indexOf(period), 0)
@@ -88,7 +89,8 @@ export default function TimeMachine() {
       ? n === 0 || n === last || (Number(p) % 5 === 0 && n > 1 && last - n > 1)
       // (a year label too close to the first one is skipped, so on a phone they never run into each other)
       : n === 0 || (p.endsWith('Q1') && Number(p.slice(0, 4)) % 2 === 1 && n > Math.max(2, last * 0.16)))
-  const line = company ? headline(company, year, prev, periodLabel(period), per100) : ''
+  // in a duel the line compares the two companies; otherwise it tells this company's story for the period
+  const line = !company ? '' : rival ? duelHeadline(company, year, rival.company, rival.year, periodLabel(period), per100) : headline(company, year, prev, periodLabel(period), per100)
   const marks = moments(company?.[mode]).filter((m) => periods.includes(m.key))
   const here = marks.find((m) => m.key === period)
 
@@ -101,7 +103,7 @@ export default function TimeMachine() {
           <Duel />
         </div>
         <p className="caption" key={line} aria-live="polite">
-          {here && <span className={`moment-tag is-${here.kinds[0]}`}>★ {here.labels.join(' · ')}</span>}
+          {here && !rival && <span className={`moment-tag is-${here.kinds[0]}`}>★ {here.labels.join(' · ')}</span>}
           {line}
         </p>
         <div className="dock-controls">

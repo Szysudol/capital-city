@@ -15,7 +15,7 @@ import SkyDome from './SkyDome'
 import Surroundings from './Surroundings'
 
 const Effects = lazy(() => import('./Effects'))
-import { facingFor, HILL, HOME_DIR, live, MAX_HEIGHT, origin } from './layout'
+import { facingFor, HILL, HOME_DIR, live, MAX_HEIGHT, motion, origin } from './layout'
 import { applyGlows, night } from './night'
 import { districtOf, SCENE, STREETS } from '../theme'
 import { isPhone, qualityTier } from '../lib/device'
@@ -85,6 +85,7 @@ export default function Scene() {
         shadow-camera-far={60}
       />
 
+      {shadows && <ShadowPacer />}
       <City low={low} />
       <CameraRig />
       <OrbitControls
@@ -395,7 +396,9 @@ function SunLight({ lightRef, ...props }) {
     if (light.current.target !== target) light.current.target = target
     // step in whole shadow-map pixels (22 units / 2048), so shadow edges don't shimmer as it moves
     const px = 22 / 2048
-    target.position.set(Math.round(controls.target.x / px) * px, 0, Math.round(controls.target.z / px) * px)
+    const x = Math.round(controls.target.x / px) * px, z = Math.round(controls.target.z / px) * px
+    if (x !== target.position.x || z !== target.position.z) motion.last = performance.now() // the shadows move with it
+    target.position.set(x, 0, z)
     light.current.position.copy(target.position).addScaledVector(SUN, 24)
   })
   return (
@@ -431,7 +434,7 @@ function FocusFog() {
  */
 const LIGHT = {
   day: { sun: new THREE.Color(SCENE.sun), sky: new THREE.Color(SCENE.sky), bounce: new THREE.Color(SCENE.bounce), fog: new THREE.Color(SCENE.fog), sunI: 3.8, skyI: 0.45, env: 0.85 },
-  night: { sun: new THREE.Color(SCENE.moon), sky: new THREE.Color(SCENE.nightSky), bounce: new THREE.Color(SCENE.nightBounce), fog: new THREE.Color(SCENE.nightFog), sunI: 0.9, skyI: 0.5, env: 0.2 },
+  night: { sun: new THREE.Color(SCENE.moon), sky: new THREE.Color(SCENE.nightSky), bounce: new THREE.Color(SCENE.nightBounce), fog: new THREE.Color(SCENE.nightFog), sunI: 1.15, skyI: 0.62, env: 0.22 }, // bright enough that streets and roofs still read
 }
 function NightRig({ hemi, sun }) {
   const wanted = useStore((s) => (s.night ? 1 : 0))
@@ -452,5 +455,23 @@ function NightRig({ hemi, sun }) {
     scene.fog?.color.copy(d.fog).lerp(n.fog, t)
     scene.environmentIntensity = d.env + (n.env - d.env) * t
   })
+  return null
+}
+
+/**
+ * Shadows are redrawn every frame only while something that casts one is moving
+ * (towers growing or sinking, the sun following the view). When everything stands
+ * still they are redrawn every third frame (enough for the slow big wheel), which
+ * leaves the graphics chip much more room for everything else.
+ */
+function ShadowPacer() {
+  const frame = useRef(0)
+  useFrame(({ gl }) => {
+    gl.shadowMap.autoUpdate = false
+    const moving = performance.now() - motion.last < 250
+    if (moving || ++frame.current % 3 === 0) gl.shadowMap.needsUpdate = true
+  }, -1) // before the frame is drawn
+  const gl = useThree((st) => st.gl)
+  useEffect(() => () => { gl.shadowMap.autoUpdate = true }, [gl]) // back to every frame if this is switched off
   return null
 }

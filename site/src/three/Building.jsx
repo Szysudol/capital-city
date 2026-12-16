@@ -13,13 +13,32 @@ import * as THREE from 'three'
 import { curtainWall, FLOORS_PER_TILE, lobbyTexture } from './textures'
 import { SCENE } from '../theme'
 import { useStore } from '../store'
-import { HILL, live, lot, origin } from './layout'
+import { HILL, live, lot, motion, origin } from './layout'
 import Flag from './Flag'
 import { night } from './night'
 
 // ---------- Shared shapes (built once). All have their base at y = 0. ----------
 const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
 const outline = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.9, 0.02, 0.9))
+
+// The puff of dust when a tower lands at a new height: a soft ring, drawn once and shared.
+const puffGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
+const puffTex = (() => {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const grad = g.createRadialGradient(64, 64, 10, 64, 64, 64)
+  grad.addColorStop(0, 'rgba(255,255,255,0)')
+  grad.addColorStop(0.55, 'rgba(255,255,255,0.95)')
+  grad.addColorStop(0.75, 'rgba(255,255,255,0.6)')
+  grad.addColorStop(1, 'rgba(255,255,255,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+})()
+const PUFF_TIME = 0.9 // seconds
 
 const PODIUM_W = 1.06, LOWER_W = 0.92, UPPER_W = 0.74
 const FLOOR_H = 0.1           // one storey
@@ -61,7 +80,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
   next.current = { ticker, style: newStyle, value: newValue, ready }
 
   // Animation state lives here (not in React state) so it can change every frame cheaply.
-  const anim = useMemo(() => ({ h: 0, lift: 0, flag: 0, startAt: Infinity, switchedAt: 0, landing: 0, s: slim, dx }), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const anim = useMemo(() => ({ h: 0, lift: 0, flag: 0, startAt: Infinity, switchedAt: 0, landing: 0, s: slim, dx, puff: Infinity, rising: null }), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // When the company changes, note when (and whether the camera is flying to another district first).
   useEffect(() => {
@@ -71,6 +90,9 @@ export default function Building({ metric, value: newValue, height, style: newSt
   // A little bounce when tapped.
   useEffect(() => { if (selected) anim.v_h = (anim.v_h ?? 0) + 2.5 }, [selected, anim])
 
+  const puff = useRef()
+  const puffMat = useMemo(() => new THREE.MeshBasicMaterial({ map: puffTex, color: '#c9b894', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), [])
+  useEffect(() => () => puffMat.dispose(), [puffMat])
   const mats = useMemo(() => {
     const wall = curtainWall(style)
     // Each tier gets its own copy of the wall textures, so the floors can tile to its height.
@@ -115,11 +137,18 @@ export default function Building({ metric, value: newValue, height, style: newSt
 
     // 1. Height (springy), and a little lift when hovered or tapped
     const goal = waiting ? 0 : target
+    // a clear rise to a new height: remember it, so the landing can puff
+    if (goal > anim.h + 0.12 && anim.rising !== goal) anim.rising = goal
     spring(anim, 'h', goal, dt)
+    if (anim.rising != null && anim.h >= anim.rising - 0.005) { anim.rising = null; anim.puff = now } // touched down at the top of its rise
+    if (anim.rising != null && anim.rising !== goal && goal <= anim.h) anim.rising = null // it was sent back down before landing
     const H = Math.max(anim.h, 0)
+    // still moving? then the shadows need redrawing every frame (see ShadowPacer in Scene.jsx)
+    if (Math.abs(anim.v_h ?? 0) > 0.003 || Math.abs(anim.h - goal) > 0.003 || Math.abs(anim.s - slim) > 0.002 || Math.abs(anim.dx - dx) > 0.002) motion.last = now * 1000
 
     const lift = selected ? 0.3 : hovered ? 0.12 : 0
     easing.damp(anim, 'lift', lift, 0.15, dt)
+    if (Math.abs(anim.lift - lift) > 0.002) motion.last = now * 1000
     // slimming down (or back) when a duel starts or ends
     easing.damp(anim, 's', slim, 0.25, dt)
     easing.damp(anim, 'dx', dx, 0.25, dt)
@@ -188,6 +217,17 @@ export default function Building({ metric, value: newValue, height, style: newSt
     }
     live[metric].top = HILL + 0.05 + anim.lift + top
 
+    // 3b. The landing: a ring of dust spreads from the foot and fades
+    const pt = (now - anim.puff) / PUFF_TIME
+    if (puff.current) {
+      puff.current.visible = pt >= 0 && pt < 1
+      if (puff.current.visible) {
+        const k = 1 - (1 - pt) ** 3
+        puff.current.scale.setScalar(PODIUM_W * w * (1.0 + k * 1.2))
+        puffMat.opacity = 0.95 * (1 - pt) * (anySelected && !selected ? 0.2 : 1)
+      }
+    }
+
     // 4. Fade the others when one tower is selected
     const opacity = anySelected && !selected ? 0.18 : 1
     for (const mat of fading) {
@@ -211,6 +251,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
         </lineSegments>
       )}
       <group ref={root} onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
+        <mesh ref={puff} geometry={puffGeo} material={puffMat} position-y={0.11} visible={false} renderOrder={1} raycast={() => null} />
         <group position-y={0.05}>
           <mesh ref={podium} geometry={box} material={mats.lobby} castShadow receiveShadow />
           <mesh ref={lower} geometry={box} material={mats.lower} castShadow receiveShadow />
