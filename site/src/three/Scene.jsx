@@ -2,7 +2,7 @@
 // the page appears instantly while the 3D library downloads.
 //
 // A warm, late-afternoon city: a real sky with a low sun, glass that reflects
-// that sky, soft contact shading where things meet, and haze in the distance.
+// that sky, and haze in the distance.
 // The camera glides in on arrival and flies to whatever you tap.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -25,47 +25,62 @@ const SUN = new THREE.Vector3(8, 4.6, 4.4).normalize()
 // How much the haze is pushed back (0 to 1); raised during flights between districts.
 const haze = { lift: 0 }
 
+/** The picture settings to use, best first; each step is lighter than the one before: less sharp (down to 1x), then
+ *  without shadows. Only weaker devices go below 1x, as that looks blurry. The colours are the same at every step. */
+function qualitySteps(tier) {
+  const sharp = tier === 'minimal' ? 1 : Math.min(window.devicePixelRatio || 1, isPhone() ? 2 : 1.5)
+  const shadows = tier !== 'minimal'
+  const steps = [{ dpr: sharp, shadows }]
+  for (let dpr = sharp - 0.25; dpr > 1; dpr -= 0.25) steps.push({ dpr, shadows })
+  if (sharp > 1) steps.push({ dpr: 1, shadows })
+  if (shadows) steps.push({ dpr: Math.min(sharp, 1), shadows: false })
+  if (tier !== 'high') steps.push({ dpr: 0.75, shadows: false })
+  return steps
+}
+
 export default function Scene() {
   const [tier] = useState(qualityTier)
   const low = tier !== 'high'
   // Sharpness: phones draw at up to 2x, so the small writing on the flags stays crisp on their tiny,
   // dense screens; computers at up to 1.5x (plenty on a big screen, and far lighter on a laptop's
   // graphics); 1x with no graphics chip at all.
-  const [dpr, setDpr] = useState(() => tier === 'minimal' ? 1 : Math.min(window.devicePixelRatio || 1, isPhone() ? 2 : 1.5))
-  const [effects, setEffects] = useState(tier === 'high') // extra shading and glow, on stronger devices only
-  const [shadows, setShadows] = useState(tier !== 'minimal')
+  const [steps] = useState(() => qualitySteps(tier))
+  const [step, setStep] = useState(0) // 0 is the best picture this device gets
+  const { dpr, shadows } = steps[step]
+  const pace = useRef({ good: 0, raisedAt: -Infinity, failed: {} })
   const [autoRotate, setAutoRotate] = useState(true)
   const selected = useStore((s) => s.selected)
   const traveling = useStore((s) => s.traveling)
   const hemi = useRef(), sunLight = useRef()
-  // The extra effects are downloaded separately (phones never need them). They are switched on only once
-  // the download is done, as a change to this whole scene: added from inside a <Suspense> they sometimes
-  // sat there unused, and the city kept its plainer look until the first click redrew everything.
-  const [Effects, setEffectsModule] = useState(null)
-  useEffect(() => {
-    if (!effects || Effects) return
-    let live = true
-    import('./Effects').then((m) => { if (live) setEffectsModule(() => m.default) })
-    return () => { live = false }
-  }, [effects, Effects])
 
   return (
     <>
     <Canvas
       dpr={dpr}
       shadows={shadows ? 'percentage' : false}
-      gl={{ antialias: !effects, toneMappingExposure: 0.95 }}
+      gl={{ antialias: true, toneMappingExposure: 0.95 }}
       camera={{ position: [5, 9, 16], fov: 36, near: 0.5, far: 1200 }}
       onPointerMissed={() => useStore.getState().select(null)}
     >
-      {/* If the frame rate drops, back off one step at a time until it runs smoothly: the extra effects,
-          then the sharpness down to 1x, then the shadows, then a last drop in sharpness */}
-      <PerformanceMonitor onDecline={() => {
-        if (effects) setEffects(false)
-        else if (dpr > 1) setDpr(Math.max(1, dpr - 0.25))
-        else if (shadows) setShadows(false)
-        else if (dpr > 0.75) setDpr(0.75)
-      }} />
+      {/* If the frame rate drops, step the picture down until it runs smoothly. Once it has run smoothly for
+          a while, step back up: a slow spell is often just the computer being busy with something else. A step
+          that turns out too heavy twice is not tried again, so the look doesn't keep changing back and forth. */}
+      <PerformanceMonitor
+        bounds={() => [40, 55]}
+        onDecline={() => {
+          const p = pace.current
+          if (performance.now() - p.raisedAt < 10000) p.failed[step] = (p.failed[step] ?? 0) + 1
+          p.good = 0
+          setStep((n) => Math.min(n + 1, steps.length - 1))
+        }}
+        onIncline={() => { // called about every 2.5 seconds while it runs smoothly
+          const p = pace.current
+          if (step === 0 || p.failed[step - 1] >= 2 || ++p.good < 3) return
+          p.good = 0
+          p.raisedAt = performance.now()
+          setStep((n) => Math.max(n - 1, 0))
+        }}
+      />
 
       <SkyDome sun={SUN} />
       {/* Haze around the district you are in: the rest of the island fades away (see FocusFog) */}
@@ -111,8 +126,6 @@ export default function Scene() {
         autoRotateSpeed={0.175}
         onStart={() => setAutoRotate(false)} // stop spinning once the visitor takes over
       />
-
-      {effects && Effects && <Effects />}
     </Canvas>
     </>
   )

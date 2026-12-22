@@ -4,9 +4,9 @@
 // Its horizon colour is exactly the colour of the haze that distant things
 // fade into, so the land melts into the sky with no visible line. three.js
 // gives the haze its colour in the colour space of wherever it is drawing
-// (the screen, or a buffer when the extra effects are on), so the sky picks
+// (the screen, or a buffer when it draws the reflections), so the sky picks
 // the haze colour the same way every frame; using one fixed value left a faint
-// line at the horizon whenever the effects were off (phones).
+// line at the horizon.
 
 import { useMemo } from 'react'
 import * as THREE from 'three'
