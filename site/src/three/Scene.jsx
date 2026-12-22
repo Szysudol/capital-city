@@ -159,17 +159,14 @@ function City({ low }) {
 
   const h = (x) => (x == null ? 0 : Math.min(Math.abs(x) * scale, MAX_HEIGHT * 1.2))
   const flagSize = portrait ? 1.3 : 1.15 // larger on phones, so the names can be read
-  let rises = {} // phones: extra pole height, so no flag covers another
-  if (portrait) {
-    const poles = {}
-    for (const metric of STREETS.flatMap((st) => st.metrics)) {
-      const v = shown(year, metric, per100)
-      const mine = h(v), other = rival ? h(shown(rival.year, metric, per100)) : 0
-      // (in a duel the shared flag stands on the taller of the two towers)
-      poles[metric] = { top: Math.max(mine, other), dx: rival ? (other > mine ? DUEL_DX : -DUEL_DX) : 0, size: flagSize * (v == null ? NO_TOWER_FLAG : 1) }
-    }
-    rises = poleRises(poles)
+  const poles = {}
+  for (const metric of STREETS.flatMap((st) => st.metrics)) {
+    const v = shown(year, metric, per100)
+    const mine = h(v), other = rival ? h(shown(rival.year, metric, per100)) : 0
+    // (in a duel the shared flag stands on the taller of the two towers)
+    poles[metric] = { top: Math.max(mine, other), dx: rival ? (other > mine ? DUEL_DX : -DUEL_DX) : 0, size: flagSize * (v == null ? NO_TOWER_FLAG : 1) }
   }
+  const rises = poleRises(poles, portrait) // extra pole height, so no flag covers another
 
   let order = 0
   return (
@@ -194,7 +191,7 @@ function City({ low }) {
               ticker={ticker}
               facing={facing}
               flagSize={flagSize}
-              flagLeft={portrait && fliesLeft(metric)}
+              flagLeft={fliesLeft(metric, portrait)}
               flagRise={rises[metric]}
               slim={rival ? 0.6 : 1}
               dx={rival ? -DUEL_DX : 0}
