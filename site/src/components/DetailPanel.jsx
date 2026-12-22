@@ -137,7 +137,9 @@ function SelectedCard({ metric }) {
   const { company, year, prev, list, mode, meta } = useCompanyYear()
   const ticker = useStore((s) => s.ticker)
   const period = useStore((s) => s.period)
-  const notes = useStore((s) => s.insights[`${ticker}-${mode}`]?.[period]?.[metric])
+  const all = useStore((s) => s.insights[`${ticker}-${mode}`]?.[period]?.[metric])
+  const reason = all?.find((n) => n.kind === 'reason') // from the company's filing, for an unusual profit
+  const notes = all?.filter((n) => n !== reason)
   const loaded = useStore((s) => !!s.insights[`${ticker}-${mode}`])
   const index = useStore((s) => s.index)
   const info = METRIC_INFO[metric]
@@ -173,6 +175,14 @@ function SelectedCard({ metric }) {
           Equal to <b>{perHundred(shown(year, metric, true))}</b> for every $100 of sales
           {prev && shown(prev, metric, true) != null && <> ({perHundred(shown(prev, metric, true))} {mode === 'annual' ? 'a year earlier' : `in ${periodLabel(prev.key)}`})</>}.
         </p>
+      )}
+
+      {reason && (
+        <section className="reason">
+          <h4>Where did the extra profit come from?</h4>
+          <p><Rich text={reason.text} /></p>
+          <a href={reason.source} target="_blank" rel="noreferrer">Source: {company.name}’s {reason.form} filing</a>
+        </section>
       )}
 
       <History list={list} metric={metric} period={period} />

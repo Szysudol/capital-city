@@ -1,6 +1,6 @@
 # Data quality report
 
-Generated 2026-12-15 23:19 UTC by `pipeline/build.py`. Do not edit by hand.
+Generated 2026-12-22 06:40 UTC by `pipeline/build.py`. Do not edit by hand.
 
 - **Tag used**: the XBRL tag each number came from, and for which calendar years.
 - **Missing**: the company reports this item in other years, but no full-year value was found for these years. Left blank on the site.
@@ -65,7 +65,7 @@ Years: 2015–2025. Quarters: 2015-Q3 to 2026-Q3 (45).
 | Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2015–2025) | — | — | 44 of 45 |
 | Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2015–2025) | — | — | 45 of 45 |
 | Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2025) | — | — | 44 of 45 |
-| Dividends | `PaymentsOfDividends` (2015–2017, 2022–2025) | 2018, 2019, 2020, 2021 | — | 14 of 45 |
+| Dividends | `PaymentsOfDividends` (2015–2017, 2022–2025) | 2018, 2019, 2020, 2021 | — | 16 of 45 |
 | Stock-based pay | `ShareBasedCompensation` (2015–2025) | — | — | 45 of 45 |
 | Acquisitions | — | — | all years | 0 of 45 |
 | Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2025) | — | — | 45 of 45 |
@@ -80,7 +80,7 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Revenue | `SalesRevenueNet` (2015)<br>`RevenueFromContractWithCustomerExcludingAssessedTax` (2016–2025) | — | — | 47 of 47 |
 | Cost of revenue | `CostOfGoodsAndServicesSold` (2015–2025) | — | — | 47 of 47 |
 | R&D | — | — | all years | 0 of 47 |
-| Sales, general & admin | — | 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025 | — | 0 of 47 |
+| Sales, general & admin | `MarketingExpense + GeneralAndAdministrativeExpense` (2015–2025) | — | — | 47 of 47 |
 | Operating profit | `OperatingIncomeLoss` (2015–2025) | — | — | 47 of 47 |
 | Net income | `NetIncomeLoss` (2015–2025) | — | — | 47 of 47 |
 | Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2015–2025) | — | — | 47 of 47 |
@@ -136,24 +136,24 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 
 ## Broadcom (AVGO)
 
-Years: 2018–2025. Quarters: 2018-Q1 to 2026-Q2 (34).
+Years: 2018–2026. Quarters: 2018-Q1 to 2026-Q3 (35).
 
 | Metric | Tag used (years) | Missing years | Not reported | Quarters found |
 |---|---|---|---|---|
-| Revenue | `RevenueFromContractWithCustomerExcludingAssessedTax` (2018–2025) | — | — | 34 of 34 |
-| Cost of revenue | `CostOfRevenue` (2018–2025) | — | — | 34 of 34 |
-| R&D | `ResearchAndDevelopmentExpense` (2018–2025) | — | — | 34 of 34 |
-| Sales, general & admin | `SellingGeneralAndAdministrativeExpense` (2018–2025) | — | — | 34 of 34 |
-| Operating profit | `OperatingIncomeLoss` (2018–2025) | — | — | 34 of 34 |
-| Net income | `NetIncomeLoss` (2018, 2022–2024)<br>`ProfitLoss` (2019–2021, 2025) | — | — | 34 of 34 |
-| Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2018–2025) | — | — | 33 of 34 |
-| Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2018–2025) | — | — | 33 of 34 |
-| Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2018–2025) | — | — | 34 of 34 |
-| Dividends | `PaymentsOfDividends` (2018–2025) | — | — | 34 of 34 |
-| Stock-based pay | `ShareBasedCompensation` (2018–2025) | — | — | 34 of 34 |
-| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2018–2025) | — | — | 28 of 34 |
-| Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2018–2025) | — | — | 34 of 34 |
-| Free cash flow (derived) | `operatingCashFlow - capex` (2018–2025) | — | — | 33 of 34 |
+| Revenue | `RevenueFromContractWithCustomerExcludingAssessedTax` (2018–2026) | — | — | 35 of 35 |
+| Cost of revenue | `CostOfRevenue` (2018–2026) | — | — | 35 of 35 |
+| R&D | `ResearchAndDevelopmentExpense` (2018–2026) | — | — | 35 of 35 |
+| Sales, general & admin | `SellingGeneralAndAdministrativeExpense` (2018–2026) | — | — | 35 of 35 |
+| Operating profit | `OperatingIncomeLoss` (2018–2026) | — | — | 35 of 35 |
+| Net income | `NetIncomeLoss` (2018, 2022–2024)<br>`ProfitLoss` (2019–2021, 2025–2026) | — | — | 35 of 35 |
+| Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2018–2026) | — | — | 34 of 35 |
+| Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2018–2026) | — | — | 34 of 35 |
+| Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2018–2026) | — | — | 35 of 35 |
+| Dividends | `PaymentsOfDividends` (2018–2026) | — | — | 35 of 35 |
+| Stock-based pay | `ShareBasedCompensation` (2018–2026) | — | — | 35 of 35 |
+| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2018–2026) | — | — | 28 of 35 |
+| Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2018–2026) | — | — | 35 of 35 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2018–2026) | — | — | 34 of 35 |
 
 ## AMD (AMD)
 
@@ -199,24 +199,24 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 
 ## Micron (MU)
 
-Years: 2015–2026. Quarters: 2015-Q1 to 2026-Q3 (47).
+Years: 2015–2026. Quarters: 2015-Q1 to 2026-Q4 (48).
 
 | Metric | Tag used (years) | Missing years | Not reported | Quarters found |
 |---|---|---|---|---|
-| Revenue | `SalesRevenueNet` (2015)<br>`Revenues` (2016)<br>`RevenueFromContractWithCustomerExcludingAssessedTax` (2017–2026) | — | — | 47 of 47 |
-| Cost of revenue | `CostOfGoodsAndServicesSold` (2015–2026) | — | — | 47 of 47 |
-| R&D | `ResearchAndDevelopmentExpense` (2015–2026) | — | — | 47 of 47 |
-| Sales, general & admin | `SellingGeneralAndAdministrativeExpense` (2015–2026) | — | — | 47 of 47 |
-| Operating profit | `OperatingIncomeLoss` (2015–2026) | — | — | 47 of 47 |
-| Net income | `NetIncomeLoss` (2015–2026) | — | — | 47 of 47 |
-| Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2015–2026) | — | — | 47 of 47 |
-| Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2015–2026) | — | — | 47 of 47 |
-| Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2026) | — | — | 46 of 47 |
-| Dividends | `PaymentsOfDividendsCommonStock` (2020–2026) | 2015, 2016, 2017, 2018, 2019 | — | 24 of 47 |
-| Stock-based pay | `ShareBasedCompensation` (2015–2026) | — | — | 47 of 47 |
-| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2019) | 2020, 2021, 2022, 2023, 2024, 2025, 2026 | — | 6 of 47 |
-| Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2026) | — | — | 47 of 47 |
-| Free cash flow (derived) | `operatingCashFlow - capex` (2015–2026) | — | — | 47 of 47 |
+| Revenue | `SalesRevenueNet` (2015)<br>`Revenues` (2016)<br>`RevenueFromContractWithCustomerExcludingAssessedTax` (2017–2026) | — | — | 48 of 48 |
+| Cost of revenue | `CostOfGoodsAndServicesSold` (2015–2026) | — | — | 48 of 48 |
+| R&D | `ResearchAndDevelopmentExpense` (2015–2026) | — | — | 48 of 48 |
+| Sales, general & admin | `SellingGeneralAndAdministrativeExpense` (2015–2026) | — | — | 48 of 48 |
+| Operating profit | `OperatingIncomeLoss` (2015–2026) | — | — | 48 of 48 |
+| Net income | `NetIncomeLoss` (2015–2026) | — | — | 48 of 48 |
+| Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2015–2026) | — | — | 48 of 48 |
+| Capital expenditures | `PaymentsToAcquirePropertyPlantAndEquipment` (2015–2026) | — | — | 48 of 48 |
+| Stock buybacks | `PaymentsForRepurchaseOfCommonStock` (2015–2026) | — | — | 47 of 48 |
+| Dividends | `PaymentsOfDividendsCommonStock` (2020–2026) | 2015, 2016, 2017, 2018, 2019 | — | 25 of 48 |
+| Stock-based pay | `ShareBasedCompensation` (2015–2026) | — | — | 48 of 48 |
+| Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2015–2019) | 2020, 2021, 2022, 2023, 2024, 2025, 2026 | — | 6 of 48 |
+| Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2026) | — | — | 48 of 48 |
+| Free cash flow (derived) | `operatingCashFlow - capex` (2015–2026) | — | — | 48 of 48 |
 
 ## Oracle (ORCL)
 
@@ -332,7 +332,7 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Revenue | `Revenues` (2015–2025) | — | — | 47 of 47 |
 | Cost of revenue | `CostOfRevenue` (2015–2025) | — | — | 47 of 47 |
 | R&D | `ResearchAndDevelopmentExpense` (2015–2025) | — | — | 47 of 47 |
-| Sales, general & admin | `SellingAndMarketingExpense + GeneralAndAdministrativeExpense` (2022–2025) | 2015, 2016, 2017, 2018, 2019, 2020, 2021 | — | 11 of 47 |
+| Sales, general & admin | `MarketingExpense + GeneralAndAdministrativeExpense` (2015–2021)<br>`SellingAndMarketingExpense + GeneralAndAdministrativeExpense` (2022–2025) | — | — | 47 of 47 |
 | Operating profit | `OperatingIncomeLoss` (2015–2025) | — | — | 47 of 47 |
 | Net income | `NetIncomeLoss` (2015–2025) | — | — | 47 of 47 |
 | Operating cash flow | `NetCashProvidedByUsedInOperatingActivities` (2015–2025) | — | — | 47 of 47 |
@@ -341,7 +341,7 @@ Years: 2015–2025. Quarters: 2015-Q1 to 2026-Q3 (47).
 | Dividends | — | — | all years | 0 of 47 |
 | Stock-based pay | `ShareBasedCompensation` (2015–2025) | — | — | 47 of 47 |
 | Acquisitions | `PaymentsToAcquireBusinessesNetOfCashAcquired` (2019–2025) | 2015, 2016, 2017, 2018 | — | 19 of 47 |
-| Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2022–2025) | 2015, 2016, 2017, 2018, 2019, 2020, 2021 | — | 11 of 47 |
+| Other operating costs (derived) | `revenue - costOfRevenue - rnd - sga - operatingIncome` (2015–2025) | — | — | 47 of 47 |
 | Free cash flow (derived) | `operatingCashFlow - capex` (2015–2025) | — | — | 47 of 47 |
 
 ## Uber (UBER)

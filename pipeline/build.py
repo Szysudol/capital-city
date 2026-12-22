@@ -58,6 +58,11 @@ def main():
     # 2. Automatic explanations (need every company, to compare them)
     notes = {mode: build_insights(clean, mode) for mode in ("annual", "quarterly")}
 
+    # Reasons from the filings, for profits that didn't come from the everyday business
+    for r in load(ROOT / "content" / "profit-reasons.json")["entries"]:
+        note = {"kind": "reason", "text": r["text"], "source": r["source"], "form": r["form"], "basis": []}
+        notes[r["mode"]][r["ticker"]][r["period"]]["netIncome"].insert(0, note)
+
     # 3. Write everything
     index_companies, reports = [], []
     periods = {"annual": set(), "quarterly": set()}

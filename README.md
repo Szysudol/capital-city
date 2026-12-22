@@ -33,7 +33,7 @@ Rules the pipeline follows:
 - **Never estimate.** If a figure can't be found reliably, it stays blank and is flagged. The site shows it as "n/a" (an empty lot in the city).
 - **Tag fallbacks.** Companies use different tags for the same item. [`pipeline/config/metrics.json`](pipeline/config/metrics.json) lists the tags to try for each metric, in order. The tag actually used for every company and year is logged in [`DATA_QUALITY.md`](DATA_QUALITY.md).
 - **Derived values are labelled.** Some values are simple arithmetic on reported numbers, and the site says so:
-  - "Sales & admin" for companies that report sales & marketing and G&A separately (the two are added together).
+  - "Sales & admin" for companies that report sales & marketing and G&A separately (the two are added together, including Amazon and Netflix, which tag the first part as "marketing").
   - "Free cash flow": operating cash flow minus capex.
   - "Other costs": revenue minus the listed costs minus operating profit. It is still calculated and logged in the data, but no longer has a tower (for most companies it was empty in most years).
 - **Restatements.** When a number appears in several filings, the most recently filed version is used. So when a later annual report restated a whole year (Microsoft's and Salesforce's 2016, after a 2018 change in how sales are counted), the year shows the restated total while its quarters keep the figures from the original quarterly reports, and the four quarters add up to a different number than the year.
@@ -57,7 +57,7 @@ Hand-entered numbers only fill gaps (SEC data always wins), and the site says wh
 
 ## How the explanations are made
 
-There is no AI and nothing paid involved. [`pipeline/insights.py`](pipeline/insights.py) runs after the data step and writes plain-English notes for every building, company and period. The notes cover:
+These are made by fixed rules, with no AI and nothing paid involved. [`pipeline/insights.py`](pipeline/insights.py) runs after the data step and writes plain-English notes for every building, company and period. The notes cover:
 
 - the change from a year earlier (and from the quarter before)
 - the share of revenue or profit margin, and the share of operating cash
@@ -71,6 +71,8 @@ There is no AI and nothing paid involved. [`pipeline/insights.py`](pipeline/insi
 
 Each note stores the exact numbers it is based on, and the site shows them under "Numbers behind this". A rule is skipped if any number it needs is missing, so a note never states a number that isn't in the data.
 
+**Where unusual profits came from.** Sometimes final profit is far above what the everyday business made (operating profit), because of a one-time gain or tax benefit. For those periods (final profit more than 1.4 times operating profit, and at least $3B above it), the "Final profit" details open with a short reason and a link to the filing it comes from. These are kept in [`content/profit-reasons.json`](content/profit-reasons.json), and were written with AI help by reading the filings, not by the rules above.
+
 **Written context** (reasons that can't be read from the numbers, like a product launch) can be kept in [`content/written-insights.json`](content/written-insights.json) with source links. The pipeline still copies it to `written.json`, but the site no longer shows it: each building's details stick to what the numbers show.
 
 ## How it works
@@ -82,7 +84,7 @@ SEC EDGAR  ──►  pipeline/ (Python)  ──►  site/public/data/*.json  �
 | Folder | What's in it |
 |---|---|
 | `pipeline/` | Python scripts (standard library only, nothing to install). Run `build.py` to fetch, clean and write the data. `quarterly.py` derives single quarters, `insights.py` writes the explanations. |
-| `content/` | Hand-written context (`written-insights.json`). |
+| `content/` | Written notes: `profit-reasons.json` (shown on the site) and `written-insights.json` (not shown). |
 | `pipeline/config/` | The company list with each company's building style and colours (`companies.json`), and the XBRL tag map (`metrics.json`). |
 | `pipeline/manual/` | Hand-entered, sourced numbers for gaps (e.g. pre-IPO years from an S-1). |
 | `site/` | The website: Vite + React, with the 3D city in React Three Fiber. |

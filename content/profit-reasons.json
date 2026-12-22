@@ -1,0 +1,133 @@
+{
+  "_note": "Why final profit was far above operating profit, for the periods where the gap was unusually big. Each reason is taken from the company's own filing (linked), and every number in it is in that filing or in the data. Shown at the top of the 'Final profit' details. Wrap key phrases in **double asterisks** to highlight them.",
+  "entries": [
+    {
+      "ticker": "GOOGL",
+      "mode": "quarterly",
+      "period": "2026-Q2",
+      "text": "Most of this **didn’t come from Alphabet’s everyday business**, which made $40.8B. It also booked **$99.0B in gains on shares it owns** (before tax), mainly in **SpaceX** and a private company it doesn’t name. Most of that is a rise in value on paper, not cash.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/goog-20260630.htm",
+      "form": "10-Q"
+    },
+    {
+      "ticker": "GOOGL",
+      "mode": "quarterly",
+      "period": "2026-Q1",
+      "text": "Alphabet’s everyday business made $39.7B. On top of that it booked **$36.9B in gains on shares it owns** (before tax), mostly because **private companies it invested in became worth more**. That is a rise in value on paper, not cash.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/goog-20260331.htm",
+      "form": "10-Q"
+    },
+    {
+      "ticker": "AMZN",
+      "mode": "quarterly",
+      "period": "2026-Q2",
+      "text": "Amazon’s everyday business made $27.5B. The rest is mostly a **$50.5B gain on its stake in Anthropic** (before tax), the AI company behind Claude, whose price went up when it raised money. That is a rise in value on paper, not cash.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000026/amzn-20260630.htm",
+      "form": "10-Q"
+    },
+    {
+      "ticker": "AMZN",
+      "mode": "quarterly",
+      "period": "2021-Q4",
+      "text": "Amazon’s everyday business made $3.5B. Most of the rest came from its stake in the electric-truck maker **Rivian, which went public in November 2021**. Amazon booked an **$11.8B gain** on it that year (before tax), a rise in value on paper, not cash.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "INTC",
+      "mode": "quarterly",
+      "period": "2022-Q1",
+      "text": "Intel **sold its remaining share of McAfee**, the antivirus company, for $4.6B in cash. All $4.6B counted as a gain (before tax), a **one-time boost** on top of what the everyday business made.",
+      "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000020/intc-20220402.htm",
+      "form": "10-Q"
+    },
+    {
+      "ticker": "INTC",
+      "mode": "annual",
+      "period": "2022",
+      "text": "Intel **sold its remaining share of McAfee**, the antivirus company, for $4.6B in cash. All $4.6B counted as a gain (before tax), a **one-time boost** on top of what the everyday business made.",
+      "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086323000006/intc-20221231.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "INTC",
+      "mode": "quarterly",
+      "period": "2025-Q3",
+      "text": "Intel **sold 51% of its chip business Altera** and booked a **$5.5B one-time gain** (before tax). Its everyday business made only $683M.",
+      "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000179/intc-20250927.htm",
+      "form": "10-Q"
+    },
+    {
+      "ticker": "TSLA",
+      "mode": "quarterly",
+      "period": "2023-Q4",
+      "text": "Tesla got a **one-time $5.9B tax benefit**. Now that it earns steady profits, it could count tax breaks it had saved up from earlier years, which will lower future tax bills. It adds to profit **but isn’t new cash**.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "TSLA",
+      "mode": "annual",
+      "period": "2023",
+      "text": "Tesla got a **one-time $5.9B tax benefit**. Now that it earns steady profits, it could count tax breaks it had saved up from earlier years, which will lower future tax bills. It adds to profit **but isn’t new cash**.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "UBER",
+      "mode": "quarterly",
+      "period": "2024-Q4",
+      "text": "Uber got a **one-time $6.4B tax benefit**. It now expects enough profit to use tax breaks saved up from earlier years, so it could count them all at once. It adds to profit **but isn’t new cash**.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "UBER",
+      "mode": "annual",
+      "period": "2024",
+      "text": "Uber got a **one-time $6.4B tax benefit** from tax breaks saved up in earlier years, plus **$1.8B in gains on shares it owns** (before tax), such as Grab and Aurora. Both add to profit **but aren’t new cash**.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1543151/000154315125000008/uber-20241231.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "UBER",
+      "mode": "quarterly",
+      "period": "2025-Q3",
+      "text": "Uber got a **$4.9B tax benefit** from tax breaks saved up in the Netherlands, plus **$1.5B in gains on shares it owns** (before tax), such as Didi and Grab. Both add to profit **but aren’t new cash**.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1543151/000154315125000033/uber-20250930.htm",
+      "form": "10-Q"
+    },
+    {
+      "ticker": "UBER",
+      "mode": "annual",
+      "period": "2025",
+      "text": "Uber got a **$5.0B tax benefit** from tax breaks saved up in the Netherlands, a year after a similar $6.4B one in the US. It adds to profit **but isn’t new cash**.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "ABNB",
+      "mode": "annual",
+      "period": "2023",
+      "text": "Airbnb got a **$2.9B tax benefit**. After steady profits, it could count tax breaks saved up from earlier years, which will lower future tax bills. It adds to profit **but isn’t new cash**.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1559720/000155972024000006/abnb-20231231.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "AVGO",
+      "mode": "annual",
+      "period": "2018",
+      "text": "Broadcom got an **$8.1B tax benefit** instead of a tax bill, mainly because of the **2017 US tax law** and moving its legal home to the US. Its everyday business made $5.1B.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016818000084/avgo-11042018x10k.htm",
+      "form": "10-K"
+    },
+    {
+      "ticker": "CRM",
+      "mode": "annual",
+      "period": "2020",
+      "text": "Two extras lifted this far above the $455M the everyday business made: a **one-time $2.0B tax benefit** from reorganizing its overseas companies, and **$2.2B in gains on shares it owns** (before tax), helped by two of them going public.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000008/crm-20210131.htm",
+      "form": "10-K"
+    }
+  ]
+}

@@ -78,6 +78,11 @@ def _source(fact, tag):
     return {"tag": tag, "form": fact["form"], "accn": fact["accn"], "filed": fact["filed"]}
 
 
+def all_tags(cfg):
+    """Every tag a metric can come from, including the ones only used in sums."""
+    return cfg["tags"] + [t for tags in cfg.get("sum_of", []) for t in tags]
+
+
 def normalize_company(companyfacts, metric_config, start_year):
     """Return (list of year records, set of tags that exist for this company)."""
     ends = fiscal_year_ends(companyfacts)
@@ -106,15 +111,17 @@ def normalize_company(companyfacts, metric_config, start_year):
                     entry = {"value": fact["val"], **_source(fact, tag)}
                     record["start"] = record["start"] or fact["start"]
                     break
-            if entry is None and cfg.get("sum_of"):
-                parts = [values(t).get(end) for t in cfg["sum_of"]]
+            for tags in cfg.get("sum_of", []):
+                if entry is not None:
+                    break
+                parts = [values(t).get(end) for t in tags]
                 if all(parts):
                     entry = {"value": sum(p["val"] for p in parts),
-                             "tag": " + ".join(cfg["sum_of"]), "derived": True,
+                             "tag": " + ".join(tags), "derived": True,
                              "form": parts[0]["form"], "accn": parts[0]["accn"],
                              "filed": max(p["filed"] for p in parts)}
             if entry is None:
-                used_ever = any(values(t) for t in cfg["tags"] + cfg.get("sum_of", []))
+                used_ever = any(values(t) for t in all_tags(cfg))
                 entry = {"value": None, "flag": "missing" if used_ever else "not_reported"}
             record["metrics"][name] = entry
 

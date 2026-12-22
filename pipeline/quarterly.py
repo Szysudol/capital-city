@@ -16,7 +16,7 @@ day, e.g. Nvidia's Q4 FY2025 (Nov 2024 - Jan 2025) -> 2024-Q4.
 
 from datetime import date, timedelta
 
-from normalize import ANNUAL_FORMS, add_derived, fiscal_year_ends, usd_facts
+from normalize import ANNUAL_FORMS, add_derived, all_tags, fiscal_year_ends, usd_facts
 
 QUARTERLY_FORMS = {"10-Q", "10-Q/A"}
 ALL_FORMS = ANNUAL_FORMS | QUARTERLY_FORMS
@@ -189,13 +189,23 @@ def normalize_quarters(companyfacts, metric_config, start_year):
                     if val is not None:
                         entry = {"value": val, "tag": tag, **src}
                         break
-                if entry is None and cfg.get("sum_of"):
-                    parts = [quarter_value(index(t), fy_start, q_start, q_end, prev_end) for t in cfg["sum_of"]]
+                if entry is None and cfg.get("mix_tags"):
+                    merged = {}  # all the tags together, the preferred ones first
+                    for tag in cfg["tags"]:
+                        for end, facts in index(tag).items():
+                            merged.setdefault(end, []).extend({**f, "tag": tag} for f in facts)
+                    val, src = quarter_value(merged, fy_start, q_start, q_end, prev_end)
+                    if val is not None:
+                        entry = {"value": val, "tag": _find(merged, fy_start, q_end)["tag"], **src}
+                for tags in cfg.get("sum_of", []):
+                    if entry is not None:
+                        break
+                    parts = [quarter_value(index(t), fy_start, q_start, q_end, prev_end) for t in tags]
                     if all(v is not None for v, _ in parts):
-                        entry = {"value": sum(v for v, _ in parts), "tag": " + ".join(cfg["sum_of"]),
+                        entry = {"value": sum(v for v, _ in parts), "tag": " + ".join(tags),
                                  **parts[0][1], "derived": True}
                 if entry is None:
-                    used = any(index(t) for t in cfg["tags"] + cfg.get("sum_of", []))
+                    used = any(index(t) for t in all_tags(cfg))
                     entry = {"value": None, "flag": "missing" if used else "not_reported"}
                 elif entry.get("derived") and entry["value"] < 0 and name in NEVER_NEGATIVE:
                     # e.g. a later filing restated the full year below the first nine months:

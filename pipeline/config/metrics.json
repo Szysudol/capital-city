@@ -1,5 +1,5 @@
 {
-  "_note": "Which XBRL tags hold each metric. For every year the pipeline tries the tags in order and uses the first one that has a value. 'sum_of' is a last-resort fallback: add these tags together (only if ALL of them exist for that year). The tag actually used is logged in DATA_QUALITY.md.",
+  "_note": "Which XBRL tags hold each metric. For every year the pipeline tries the tags in order and uses the first one that has a value. 'sum_of' is a last-resort fallback: add these tags together (only if ALL of them exist for that year), trying each list in turn. 'mix_tags' lets a quarter be worked out from two year-to-date totals filed under different tags in the list, for a company that renamed the same line mid-year. The tag actually used is logged in DATA_QUALITY.md.",
   "metrics": {
     "revenue": {
       "label": "Revenue", "group": "income",
@@ -16,7 +16,10 @@
     "sga": {
       "label": "Sales, general & admin", "group": "income",
       "tags": ["SellingGeneralAndAdministrativeExpense"],
-      "sum_of": ["SellingAndMarketingExpense", "GeneralAndAdministrativeExpense"]
+      "sum_of": [
+        ["SellingAndMarketingExpense", "GeneralAndAdministrativeExpense"],
+        ["MarketingExpense", "GeneralAndAdministrativeExpense"]
+      ]
     },
     "operatingIncome": {
       "label": "Operating profit", "group": "income",
@@ -40,7 +43,8 @@
     },
     "dividends": {
       "label": "Dividends", "group": "cash",
-      "tags": ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock"]
+      "tags": ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock", "PaymentsOfOrdinaryDividends"],
+      "mix_tags": true
     },
     "stockComp": {
       "label": "Stock-based pay", "group": "cash",
