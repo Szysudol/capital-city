@@ -71,7 +71,9 @@ export default function Scene() {
           that turns out too heavy twice is not tried again, so the look doesn't keep changing back and forth. */}
       <PerformanceMonitor
         bounds={() => [40, 55]}
-        onDecline={() => {
+        onDecline={({ fps }) => {
+          // about one frame a second isn't a slow device: the browser does that when another window covers the page
+          if (fps <= 3 && tier !== 'minimal') return
           const p = pace.current
           if (performance.now() - p.raisedAt < 10000) p.failed[step] = (p.failed[step] ?? 0) + 1
           p.good = 0
