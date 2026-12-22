@@ -44,10 +44,17 @@ def fetch_company_facts(cik, refresh=False):
         URL.format(cik=cik),
         headers={"User-Agent": user_agent(), "Accept-Encoding": "gzip"},
     )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        body = response.read()
-        if response.headers.get("Content-Encoding") == "gzip":
-            body = gzip.decompress(body)
+    for wait in (5, 20, None):  # the SEC is sometimes briefly unavailable: try three times
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                body = response.read()
+                if response.headers.get("Content-Encoding") == "gzip":
+                    body = gzip.decompress(body)
+            break
+        except OSError:
+            if wait is None:
+                raise
+            time.sleep(wait)
     path.write_bytes(body)
     time.sleep(0.2)  # stay well under the SEC's limit of 10 requests per second
     return json.loads(body)

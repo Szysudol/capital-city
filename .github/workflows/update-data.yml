@@ -1,0 +1,48 @@
+# Every Saturday: fetch the latest numbers from the SEC, check them, and if anything
+# is new, save them and publish the site. Can also be run by hand from the Actions tab.
+# It needs one repository secret, SEC_USER_AGENT (a name and email), because the SEC
+# asks every program to say who runs it.
+name: Update data
+
+on:
+  schedule:
+    - cron: '17 11 * * 6' # Saturdays, 11:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # to save the new numbers
+  actions: write  # to start the deploy
+
+concurrency:
+  group: update-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Fetch the latest numbers
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python pipeline/build.py --refresh
+      - name: Check them
+        id: check
+        run: python pipeline/check_update.py
+      - name: Save and publish
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/public/data DATA_QUALITY.md
+          git commit -m "Weekly data update"
+          git push origin HEAD:main
+          # a push made by a job doesn't start other jobs, so start the deploy here
+          gh workflow run deploy.yml --ref main

@@ -1,5 +1,5 @@
 # Builds the website and publishes it on GitHub Pages every time code is pushed
-# to the main branch. (Version 3 adds a weekly job that refreshes the SEC data.)
+# to the main branch. (update-data.yml refreshes the SEC data every week and then starts this.)
 name: Deploy site
 
 on:

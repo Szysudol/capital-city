@@ -20,7 +20,7 @@ Every building's height is a real dollar figure from the company's SEC filings, 
 
 Each district has five companies, so the comparisons between neighbours are fair: a company is grouped with the ones whose money works the same way. Each neighborhood button has its own plain black icon (`site/public/icons/`) and a coloured tag naming the kind of company, under a "Neighborhoods" heading (the companies row has a "Companies" heading too), and a card names the neighborhood while the camera flies there.
 
-Some histories are shorter: Broadcom from 2018 (when today's Broadcom Inc. started filing), Uber from 2019, Palantir from 2020, Airbnb from 2021, and Anthropic and SpaceX from 2023 (see below). The time machine only plays through the years the chosen company has numbers for. Still to come: a compare view, the rising/falling board, category and big-picture insights, and weekly auto-updates. See [the build plan](#roadmap).
+Some histories are shorter: Broadcom from 2018 (when today's Broadcom Inc. started filing), Uber from 2019, Palantir from 2020, Airbnb from 2021, and Anthropic and SpaceX from 2023 (see below). The time machine only plays through the years the chosen company has numbers for. Still to come: a compare view, the rising/falling board, and category and big-picture insights. See [the build plan](#roadmap).
 
 ---
 
@@ -138,13 +138,15 @@ Then open http://localhost:5173.
 
 The site is a plain static website, hosted free on **GitHub Pages**. GitHub Pages was chosen over Vercel because the code, the data and the automatic weekly data refresh (Version 3) all live in one GitHub repository, with no second service or account.
 
+**Weekly updates.** Every Saturday, [`update-data.yml`](.github/workflows/update-data.yml) fetches the latest numbers from the SEC, checks them with [`check_update.py`](pipeline/check_update.py), and publishes them if anything changed. If the new data looks broken (a company or period vanished, or more than 10 numbers went blank or changed by more than half), it stops, leaves the live site alone, and GitHub emails the owner. It needs a repository secret called `SEC_USER_AGENT`: a name and email, which the SEC asks every program to send. It never appears in the code or the logs. The written reasons for unusual profits (`profit-reasons.json`) are not updated automatically.
+
 Deployment is automatic. Every push to the `main` branch runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds the site and publishes it. One-time setup: in the repository on GitHub, go to **Settings → Pages → Source** and choose **GitHub Actions**.
 
 ## Roadmap
 
 1. **Version 1 (done):** pipeline for 5 companies (annual), company view, year time machine, 3D foundation. Also done early: quarterly data, the year/quarter switch, and automatic company-level explanations.
 2. **Version 2:** all 20 companies (done), a compare view, and automatic insights at the company and category level.
-3. **Version 3:** quarterly data (10-Q year-to-date figures converted to single quarters; Q4 = annual minus Q1–Q3), the rising/falling board, big-picture insights, and weekly auto-updates via GitHub Actions.
+3. **Version 3:** quarterly data (10-Q year-to-date figures converted to single quarters; Q4 = annual minus Q1–Q3), the rising/falling board, big-picture insights, and weekly auto-updates via GitHub Actions (done).
 4. **Version 4:** hand-written insights, polish, and the final design pass.
 
 Not investment advice. Numbers come straight from SEC filings; check [`DATA_QUALITY.md`](DATA_QUALITY.md) and the linked filings before relying on any figure.
