@@ -10,7 +10,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { easing } from 'maath'
 import * as THREE from 'three'
-import Building from './Building'
+import Building, { NO_TOWER_FLAG } from './Building'
+import { fliesLeft, poleRises } from './flagLayout'
 import SkyDome from './SkyDome'
 import Surroundings from './Surroundings'
 
@@ -24,6 +25,9 @@ import { shown, useCompanyYear, useRival, useStore } from '../store'
 const SUN = new THREE.Vector3(8, 4.6, 4.4).normalize()
 // How much the haze is pushed back (0 to 1); raised during flights between districts.
 const haze = { lift: 0 }
+
+// In a duel, how far each of a pair of towers stands from the middle of its lot
+const DUEL_DX = 0.34
 
 /** The picture settings to use, best first; each step is lighter than the one before: less sharp (down to 1x), then
  *  without shadows. Only weaker devices go below 1x, as that looks blurry. The colours are the same at every step. */
@@ -151,6 +155,20 @@ function City({ low }) {
   // the flags face the way the camera starts out (the city is turned on tall screens)
   const facing = facingFor(portrait)
 
+  const h = (x) => (x == null ? 0 : Math.min(Math.abs(x) * scale, MAX_HEIGHT * 1.2))
+  const flagSize = portrait ? 1.3 : 1.15 // larger on phones, so the names can be read
+  let rises = {} // phones: extra pole height, so no flag covers another
+  if (portrait) {
+    const poles = {}
+    for (const metric of STREETS.flatMap((st) => st.metrics)) {
+      const v = shown(year, metric, per100)
+      const mine = h(v), other = rival ? h(shown(rival.year, metric, per100)) : 0
+      // (in a duel the shared flag stands on the taller of the two towers)
+      poles[metric] = { top: Math.max(mine, other), dx: rival ? (other > mine ? DUEL_DX : -DUEL_DX) : 0, size: flagSize * (v == null ? NO_TOWER_FLAG : 1) }
+    }
+    rises = poleRises(poles)
+  }
+
   let order = 0
   return (
     <group rotation-y={portrait ? -Math.PI / 2 : 0}>
@@ -158,7 +176,6 @@ function City({ low }) {
       <group position={[origin.x, HILL, origin.z]}>{/* the towers stand on the hill */}
       {STREETS.flatMap((street) => street.metrics).map((metric) => {
         const v = shown(year, metric, per100)
-        const h = (x) => (x == null ? 0 : Math.min(Math.abs(x) * scale, MAX_HEIGHT * 1.2))
         const rv = rival ? shown(rival.year, metric, per100) : null
         // in a duel: the shared flag shows both amounts (it is only repainted when the writing changes)
         const pair = rival ? [{ name: meta.name, value: v, color: meta.color }, { name: rival.meta.name, value: rv, color: rival.meta.color }] : null
@@ -174,14 +191,16 @@ function City({ low }) {
               order={n}
               ticker={ticker}
               facing={facing}
-              flagSize={portrait ? 1.45 : 1.15} // larger on phones, so the names can be read
+              flagSize={flagSize}
+              flagLeft={portrait && fliesLeft(metric)}
+              flagRise={rises[metric]}
               slim={rival ? 0.6 : 1}
-              dx={rival ? -0.34 : 0}
+              dx={rival ? -DUEL_DX : 0}
               pair={pair}
             />
             {rival && (
               <Building metric={metric} value={rv} height={h(rv)} style={rival.meta.style} ready order={n} ticker={rival.ticker}
-                facing={facing} slim={0.6} dx={0.34} second />
+                facing={facing} slim={0.6} dx={DUEL_DX} second />
             )}
           </group>
         )

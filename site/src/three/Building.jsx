@@ -23,6 +23,7 @@ const outline = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.9, 0.02, 0.9))
 
 const PODIUM_W = 1.06, LOWER_W = 0.92, UPPER_W = 0.74
 const FLOOR_H = 0.1           // one storey
+export const NO_TOWER_FLAG = 0.65 // the flag's size where there is no number, so no tower
 const FIN = 0.045             // corner fin thickness
 
 /** A spring: moves s[key] towards target with a little overshoot, like a real object. */
@@ -39,7 +40,7 @@ export const pairTops = {}
 /** slim and dx: in a duel each lot holds two slimmer towers side by side (this one's width share, and how far it
  *  stands off the lot's middle). second: the rival's tower, which has no flag of its own. pair: the two amounts
  *  for the shared flag. */
-export default function Building({ metric, value: newValue, height, style: newStyle, ready, order, ticker, facing, flagSize = 1, slim = 1, dx = 0, second = false, pair = null }) {
+export default function Building({ metric, value: newValue, height, style: newStyle, ready, order, ticker, facing, flagSize = 1, flagLeft = false, flagRise = 0, slim = 1, dx = 0, second = false, pair = null }) {
   const flag = useRef()
   const root = useRef(), podium = useRef(), lower = useRef(), upper = useRef(), fins = useRef(), ledge = useRef()
   const crown = useRef(), roof = useRef()
@@ -187,7 +188,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
       const onOther = other && other.top > myTop
       flag.current.position.y = onOther ? other.top : myTop
       flag.current.position.x = onOther ? other.x - anim.dx : 0
-      flag.current.scale.setScalar((missing ? 0.65 : 1) * flagSize * anim.flag)
+      flag.current.scale.setScalar((missing ? NO_TOWER_FLAG : 1) * flagSize * anim.flag)
     }
     live[metric].top = HILL + 0.05 + anim.lift + top
 
@@ -231,7 +232,7 @@ export default function Building({ metric, value: newValue, height, style: newSt
             <mesh geometry={box} material={mats.plant} position={[0.12, 0.03, 0.08]} scale={[0.3, 0.09, 0.24]} castShadow />
             <mesh geometry={box} material={mats.plant} position={[0.2, 0.03, -0.18]} scale={[0.1, 0.05, 0.1]} castShadow />
           </group>
-          {!second && <Flag ref={flag} metric={metric} value={value} facing={facing} pair={pair} />}
+          {!second && <Flag ref={flag} metric={metric} value={value} facing={facing} pair={pair} left={flagLeft} rise={flagRise / ((missing ? NO_TOWER_FLAG : 1) * flagSize)} />}
         </group>
       </group>
     </group>

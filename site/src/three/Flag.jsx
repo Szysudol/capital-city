@@ -132,7 +132,10 @@ const PAINTS_PER_FRAME = 3
 const budget = { frame: -1, left: 0 }
 let fontReady = false // once the flag font has loaded, flags only repaint when their writing changes
 
-const Flag = forwardRef(function Flag({ metric, value, facing, pair }, ref) {
+/** left: it flies to the left of its pole. rise: extra pole height (see flagLayout.js). */
+const Flag = forwardRef(function Flag({ metric, value, facing, pair, left = false, rise = 0 }, ref) {
+  const pole = useRef(), top = useRef()
+  const reach = useRef({ rise })
   const row = STREETS.findIndex((s) => s.metrics.includes(metric))
   const selected = useStore((s) => s.selected === metric)
   const anySelected = useStore((s) => s.selected !== null)
@@ -188,8 +191,11 @@ const Flag = forwardRef(function Flag({ metric, value, facing, pair }, ref) {
 
   useEffect(() => () => { tex.dispose(); cloth.dispose(); ghost.dispose() }, [tex, cloth, ghost])
 
-  // Fade with its tower when another one is picked.
+  // Fade with its tower when another one is picked, and ease the pole to its height.
   useFrame((state, dt) => {
+    easing.damp(reach.current, 'rise', rise, 0.25, Math.min(dt, 1 / 30))
+    pole.current.scale.y = 1 + reach.current.rise / POLE
+    top.current.position.y = reach.current.rise
     if (pending.current) {
       const frame = state.clock.elapsedTime
       if (budget.frame !== frame) { budget.frame = frame; budget.left = PAINTS_PER_FRAME }
@@ -202,13 +208,17 @@ const Flag = forwardRef(function Flag({ metric, value, facing, pair }, ref) {
   return (
     <group ref={ref}>
       <group rotation-y={facing}>
-        <mesh geometry={poleGeo} material={poleMat} castShadow />
+        <mesh ref={pole} geometry={poleGeo} material={poleMat} castShadow />
+        <group ref={top}>
         <mesh geometry={knobGeo} material={knobMat} position-y={POLE + 0.02} />
+        <group position-x={left ? -(FLAG_W + 0.036) : 0}>
         <mesh geometry={clothGeo} material={cloth} castShadow />
         {/* the other side: the same writing, readable from behind */}
         <mesh geometry={clothGeo} material={cloth} rotation-y={Math.PI} position-x={FLAG_W + 0.036} />
         <mesh geometry={clothGeo} material={ghost} renderOrder={-1} />
         <mesh geometry={clothGeo} material={ghost} rotation-y={Math.PI} position-x={FLAG_W + 0.036} renderOrder={-1} />
+        </group>
+        </group>
       </group>
     </group>
   )
